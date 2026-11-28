@@ -189,15 +189,22 @@ or function could prove alone. Of 397 scenarios:
 - **C, in progress.** Done: the card editor opening with empty fields and
   cancelling without adding a card, once per card kind. `newCard.test.ts`
   proves both for all seven kinds, and the attack cancel scenario stays as the
-  journey (13 scenarios removed). `combat`'s attack, special-ability, armor,
-  empty-state and theme-class scenarios are proven by
-  `combatSections.test.ts`; the side-by-side, stacked and long-name scenarios
-  stay, because they need real layout (8 removed). Open: the display,
-  empty-state and theme-class scenarios in `ability-enhancements`,
-  `recovery-damage-track` and `character-display`'s item views; and right-pane navigation in the comparison view, which has no
+  journey (13 scenarios removed). `combat`'s attack, special-ability, armor
+  and empty-state scenarios are proven by `combatSections.test.ts`; the
+  side-by-side, stacked and long-name scenarios stay, because they need real
+  layout (8 removed). Open: the display and empty-state scenarios in
+  `ability-enhancements`, `recovery-damage-track` and `character-display`'s
+  item views; and right-pane navigation in the comparison view, which has no
   mirror of the left-pane unit test. The item components' unit tests cover
   edit and delete but not what a card shows, so each needs its unit test
   written first.
+- **Theme classes are not moved.** A check that a card carries `from-red-50`
+  passes even when Tailwind never generated that class, so it proves the
+  template, not the look; `docs/TODO.md` already records removing such tests
+  for that reason. `combat`'s two theme scenarios were deleted without a unit
+  replacement, and so will the class-only theme scenarios in
+  `ability-enhancements` and `recovery-damage-track`. "Visual Regression Tests
+  for Component Styling" in `docs/TODO.md` is what should guard the look.
 - **D, kept on purpose.** The add-button colour checks read computed CSS, and CI
   runs them against the production build, so they catch a Tailwind class that
   was never generated. `empty-fields-visibility` clicks an empty field, which

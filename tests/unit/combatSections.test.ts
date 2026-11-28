@@ -37,12 +37,6 @@ describe("Attacks section", () => {
     expect(screen.queryByTestId("attack-notes-0")).toBeNull();
   });
 
-  it("themes an attack card red", () => {
-    showAttacks([{ name: "Broadsword", damage: 6, modifier: 2, range: "Short" }]);
-
-    expect(screen.getByTestId("attack-item").className).toMatch(/\bfrom-red-50\b/);
-  });
-
   it("shows the character's armor beside the attacks", () => {
     showAttacks([], 2);
 
@@ -78,12 +72,6 @@ describe("Special abilities section", () => {
     expect(shownText("special-ability-name-Lightning Bolt")).toBe("Lightning Bolt");
     expect(shownText("special-ability-description-0")).toBe("Arcs to three targets");
     expect(shownText("special-ability-source-0")).toBe("Storm Lens artifact");
-  });
-
-  it("themes a special ability card teal", () => {
-    showSpecialAbilities([{ name: "Fire Affinity", source: "Focus", description: "Fire" }]);
-
-    expect(screen.getByTestId("special-ability-item").className).toMatch(/\bfrom-cyan-50\b/);
   });
 
   it("says when there are no special abilities", () => {
