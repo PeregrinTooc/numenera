@@ -26,7 +26,7 @@ import { initI18n, onLanguageChanged } from "@/i18n/index";
 import { migrateLegacyVersionDescriptions } from "@/services/versionDescriptionMigration";
 import { reconcileVersionHistory } from "@/services/versionHistoryReconciliation";
 import { registerAppEventListeners } from "./appEvents";
-import { installTestHooks } from "./testHooks";
+import { installTestHooks, markBootComplete } from "./testHooks";
 import { registerVersionKeyboardShortcuts } from "./versionNavigation";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
@@ -180,4 +180,5 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
   await initVersionHistory(ctx, initialCharacter, stored);
   await initConflictDetection(ctx, initialCharacter);
   registerVersionKeyboardShortcuts(ctx);
+  markBootComplete();
 }
