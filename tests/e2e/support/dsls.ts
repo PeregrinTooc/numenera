@@ -39,8 +39,6 @@ import { LanguageDsl } from "./language.js";
 import { PlaywrightLanguageDriver } from "./languageDriver.js";
 import { HealthDsl } from "./health.js";
 import { PlaywrightHealthDriver } from "./healthDriver.js";
-import { AbilitiesDsl } from "./abilities.js";
-import { PlaywrightAbilitiesDriver } from "./abilitiesDriver.js";
 import { CharacterImportDsl } from "./characterImport.js";
 import { PlaywrightCharacterImportDriver } from "./characterImportDriver.js";
 import { CardOrderDsl } from "./cardOrder.js";
@@ -78,7 +76,6 @@ export interface Dsls {
   saveIndicator: SaveIndicatorDsl;
   language: LanguageDsl;
   health: HealthDsl;
-  abilities: AbilitiesDsl;
   characterImport: CharacterImportDsl;
   cardOrder: CardOrderDsl;
   storageFailure: StorageFailureDsl;
@@ -150,12 +147,10 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     layoutImport: new LayoutImportDsl(new PlaywrightLayoutImportDriver(page, clock)),
     saveIndicator: new SaveIndicatorDsl(new PlaywrightSaveIndicatorDriver(page), character, clock),
     language,
-    health: new HealthDsl(new PlaywrightHealthDriver(page), setup),
-    abilities: new AbilitiesDsl(new PlaywrightAbilitiesDriver(page), character, setup),
+    health: new HealthDsl(new PlaywrightHealthDriver(page)),
     characterImport: new CharacterImportDsl(
       new PlaywrightCharacterImportDriver(page, clock),
-      character,
-      additionalFields
+      character
     ),
     cardOrder: new CardOrderDsl(new PlaywrightCardOrderDriver(page, viewport), setup),
     storageFailure: new StorageFailureDsl(new PlaywrightStorageFailureDriver(page)),

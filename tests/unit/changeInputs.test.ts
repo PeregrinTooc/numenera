@@ -97,8 +97,4 @@ describe("isInert", () => {
       expect(isInert(path)).toBe(false);
     }
   );
-
-  it("does not count the generated step catalog as inert: check:steps compares it with the steps", () => {
-    expect(isInert("tests/e2e/STEP_CATALOG.md")).toBe(false);
-  });
 });

@@ -1,27 +1,23 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { CARD_CONFIGS } from "./cardTestFixtures.js";
 
+export type TabKey = "Tab" | "Shift+Tab";
+
 export interface CardEditorDriver {
   startNew(kind: string): Promise<void>;
   startEditing(kind: string, name: string): Promise<void>;
   setField(kind: string, field: string, value: string): Promise<void>;
   save(): Promise<void>;
   cancel(): Promise<void>;
-  expectEmptyFields(kind: string): Promise<void>;
   pressTab(times: number): Promise<void>;
   pressShiftTab(times: number): Promise<void>;
+  tabThroughEveryControl(rounds: number, key: TabKey): Promise<void>;
   pressEscape(): Promise<void>;
   expectClosed(): Promise<void>;
-  expectFocusWithin(): Promise<void>;
   expectFirstFieldFocused(): Promise<void>;
   expectLastControlFocused(): Promise<void>;
   expectFieldFocused(kind: string, field: string): Promise<void>;
 }
-
-// What a freshly opened editor holds for fields that do not start blank.
-const INITIAL_VALUES: Record<string, Record<string, string>> = {
-  attack: { damage: "0", modifier: "0" },
-};
 
 // Domain field names that the editor labels differently.
 const FIELD_ALIASES: Record<string, Record<string, string>> = {
@@ -50,7 +46,7 @@ export class PlaywrightCardEditorDriver implements CardEditorDriver {
     await expect(this.editor).toBeVisible();
     // The editor moves focus into itself in a deferred call; keyboard input
     // sent before that lands outside the editor.
-    await expect(this.editor.locator(":focus")).toHaveCount(1);
+    await this.expectFocusWithin();
   }
 
   async startNew(kind: string): Promise<void> {
@@ -84,21 +80,21 @@ export class PlaywrightCardEditorDriver implements CardEditorDriver {
     await expect(this.editor).toBeHidden();
   }
 
-  async expectEmptyFields(kind: string): Promise<void> {
-    await expect(this.editor).toBeVisible();
-    for (const [field, testId] of Object.entries(CARD_CONFIGS[kind].fieldTestIds)) {
-      const input = this.page.locator(testId);
-      await expect(input).toBeVisible();
-      await expect(input).toHaveValue(INITIAL_VALUES[kind]?.[field] ?? "");
-    }
-  }
-
   async pressTab(times: number): Promise<void> {
     for (let i = 0; i < times; i++) await this.page.keyboard.press("Tab");
   }
 
   async pressShiftTab(times: number): Promise<void> {
     for (let i = 0; i < times; i++) await this.page.keyboard.press("Shift+Tab");
+  }
+
+  /** Fails at the first press that moves focus out of the editor. */
+  async tabThroughEveryControl(rounds: number, key: TabKey): Promise<void> {
+    const presses = (await this.editor.locator(FOCUSABLE_CONTROLS).count()) * rounds;
+    for (let i = 0; i < presses; i++) {
+      await this.page.keyboard.press(key);
+      await this.expectFocusWithin();
+    }
   }
 
   async pressEscape(): Promise<void> {
@@ -109,7 +105,7 @@ export class PlaywrightCardEditorDriver implements CardEditorDriver {
     await expect(this.editor).toBeHidden();
   }
 
-  async expectFocusWithin(): Promise<void> {
+  private async expectFocusWithin(): Promise<void> {
     await expect(this.editor.locator(":focus")).toHaveCount(1);
   }
 

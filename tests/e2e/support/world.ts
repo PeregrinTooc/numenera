@@ -20,7 +20,6 @@ import type { LayoutImportDsl } from "./layoutImport.js";
 import type { SaveIndicatorDsl } from "./saveIndicator.js";
 import type { LanguageDsl } from "./language.js";
 import type { HealthDsl } from "./health.js";
-import type { AbilitiesDsl } from "./abilities.js";
 import type { CharacterImportDsl } from "./characterImport.js";
 import type { CardOrderDsl } from "./cardOrder.js";
 import type { StorageFailureDsl } from "./storageFailure.js";
@@ -54,7 +53,6 @@ export interface CustomWorld extends World {
   saveIndicator: SaveIndicatorDsl;
   language: LanguageDsl;
   health: HealthDsl;
-  abilities: AbilitiesDsl;
   characterImport: CharacterImportDsl;
   cardOrder: CardOrderDsl;
   storageFailure: StorageFailureDsl;
@@ -87,7 +85,6 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   saveIndicator!: SaveIndicatorDsl;
   language!: LanguageDsl;
   health!: HealthDsl;
-  abilities!: AbilitiesDsl;
   characterImport!: CharacterImportDsl;
   cardOrder!: CardOrderDsl;
   storageFailure!: StorageFailureDsl;

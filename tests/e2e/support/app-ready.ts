@@ -12,7 +12,7 @@ declare global {
 /**
  * Wait for the character sheet page to be fully ready after a navigation:
  * rendered, the app's own initial persist-to-storage has landed, AND the
- * version history service is exposed.
+ * whole boot has finished.
  *
  * "load"/"domcontentloaded" fire before the app's async bootstrap
  * (renderCharacterSheet -> saveCharacterState, see src/main.ts) has run.
@@ -22,10 +22,11 @@ declare global {
  * no-ops. Waiting for both the rendered DOM and a persisted character
  * closes that window.
  *
- * The bootstrap also renders the sheet several IndexedDB reads before it
- * sets window.__versionHistoryService, so a step that buffers or squashes
- * versions as soon as the sheet is visible can run before the service
- * exists — on WebKit under CI load, often enough to flake.
+ * The bootstrap also renders the sheet long before it finishes: the version
+ * history service and, last of all, the undo/redo keyboard shortcuts come
+ * several IndexedDB reads later. A step that buffers versions or presses
+ * Ctrl+Z as soon as the sheet is visible can run before they exist — on
+ * WebKit under CI load, often enough to fail.
  */
 export async function waitForCharacterSheetReady(page: Page): Promise<void> {
   await page.waitForSelector('[data-testid="character-name"]');
@@ -34,7 +35,7 @@ export async function waitForCharacterSheetReady(page: Page): Promise<void> {
     const character = await window.__testStorage.loadCharacterState();
     return character !== null;
   });
-  await page.waitForFunction(() => Boolean(window.__versionHistoryService));
+  await page.waitForFunction(() => window.__bootComplete === true);
 }
 
 /**

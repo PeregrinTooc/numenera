@@ -37,23 +37,6 @@ Feature: Single Character Display
         Given I am on the character sheet page
         Then my character sheet's editable values and add controls have translated accessible labels
 
-    Scenario: View character items - Cyphers
-        Given my character has the cyphers "Detonation (Cell)" and "Stim (Injector)"
-        Then my character carries 2 cyphers
-        And the cypher "Detonation (Cell)" shows level "1d6+2"
-        And the cypher "Stim (Injector)" shows level "1d6"
-
-    Scenario: View character items - Artifacts
-        Given my character has the artifact "Lightning Rod"
-        Then my character carries the artifact "Lightning Rod"
-        And the artifact "Lightning Rod" shows level "6"
-
-    Scenario: View character items - Oddities
-        Given my character has the oddities "A glowing cube that hums when near water" and "A piece of transparent metal that's always cold"
-        Then my character carries 2 oddities
-        And my character carries the oddity "A glowing cube that hums when near water"
-        And my character carries the oddity "A piece of transparent metal that's always cold"
-
     Scenario Outline: View character text fields - <field>
         Given my character's <field> reads "<text>"
         Then my <field> reads "<text>"

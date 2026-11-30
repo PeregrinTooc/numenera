@@ -10,11 +10,11 @@
  *   node scripts/step-catalog.js           writes tests/e2e/STEP_CATALOG.md —
  *                                          the reference for feature-file
  *                                          authors (every phrase, how often it
- *                                          is used, where it is defined)
+ *                                          is used, where it is defined); not
+ *                                          committed, npm install runs this
  *   node scripts/step-catalog.js --check   exits 1 if any step definition is
  *                                          matched by no feature line (dead
- *                                          step) or if STEP_CATALOG.md is out
- *                                          of date — for pre-commit / CI
+ *                                          step) — for pre-commit / CI
  *
  * Matching converts each Cucumber expression to a regex: {string}, {int},
  * {float}, {word}, {} and custom {types} become wildcards, "(s)" optional
@@ -175,6 +175,27 @@ const undefinedSteps = featureSteps.filter((s) => !defs.some((d) => d.regexp.tes
 const deadDefs = defs.filter((d) => d.uses === 0);
 
 // ---------------------------------------------------------------------------
+// --check mode: dead steps fail
+// ---------------------------------------------------------------------------
+
+if (CHECK) {
+  if (deadDefs.length > 0) {
+    console.error(
+      `❌ ${deadDefs.length} of ${defs.length} step definitions match no feature line:\n`
+    );
+    for (const d of deadDefs) {
+      console.error(
+        `  tests/e2e/step-definitions/${d.file}:${d.line}  ${d.keyword} ${d.expression}`
+      );
+    }
+    console.error("\nDelete them, or add the scenario that needs them.\n");
+    process.exit(1);
+  }
+  console.log(`✅ All ${defs.length} step definitions are used.`);
+  process.exit(0);
+}
+
+// ---------------------------------------------------------------------------
 // Catalog output
 // ---------------------------------------------------------------------------
 
@@ -191,7 +212,9 @@ for (const d of defs) {
 const lines = [];
 lines.push("# Step Catalog");
 lines.push("");
-lines.push("<!-- GENERATED FILE — do not edit by hand. Regenerate with: npm run docs:steps -->");
+lines.push(
+  "<!-- GENERATED FILE — local and not committed. Created by npm install; regenerate with: npm run docs:steps -->"
+);
 lines.push("");
 lines.push("Every Cucumber step phrase the E2E suite understands, with how many feature");
 lines.push("lines use it and where it is implemented. **Search here before writing a new");
@@ -213,7 +236,7 @@ lines.push("- Generic steps (modal buttons, typing, badges, page reload) live in
 lines.push("  `common-steps.ts`. Feature-specific steps live in the file named after");
 lines.push("  the feature.");
 lines.push("- If no phrase fits, add the step definition to the matching file and run");
-lines.push("  `npm run docs:steps` so this catalog stays current.");
+lines.push("  `npm run docs:steps` to refresh your local copy of this catalog.");
 lines.push("");
 lines.push("## Summary");
 lines.push("");
@@ -259,34 +282,6 @@ function anchor(file) {
 
 const catalog = lines.join("\n") + "\n";
 const relOutput = path.relative(projectRoot, OUTPUT).replace(/\\/g, "/");
-
-// ---------------------------------------------------------------------------
-// --check mode: dead steps and a stale catalog both fail
-// ---------------------------------------------------------------------------
-
-if (CHECK) {
-  let failed = false;
-  if (deadDefs.length > 0) {
-    failed = true;
-    console.error(
-      `❌ ${deadDefs.length} of ${defs.length} step definitions match no feature line:\n`
-    );
-    for (const d of deadDefs) {
-      console.error(
-        `  tests/e2e/step-definitions/${d.file}:${d.line}  ${d.keyword} ${d.expression}`
-      );
-    }
-    console.error("\nDelete them, or add the scenario that needs them.\n");
-  }
-  const existing = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, "utf8") : "";
-  if (existing !== catalog) {
-    failed = true;
-    console.error(`❌ ${relOutput} is out of date. Run: npm run docs:steps`);
-  }
-  if (failed) process.exit(1);
-  console.log(`✅ All ${defs.length} step definitions are used and ${relOutput} is current.`);
-  process.exit(0);
-}
 
 fs.writeFileSync(OUTPUT, catalog);
 console.log(

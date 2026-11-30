@@ -34,6 +34,8 @@ declare global {
     /** The app's clock when `__useManualClock` is set; E2E drivers advance it. */
     __manualClock?: ManualClock;
     __autoSaveService?: AutoSaveService;
+    /** Set once boot has finished, keyboard shortcuts included; E2E waits for it. */
+    __bootComplete?: boolean;
   }
 }
 
@@ -43,6 +45,10 @@ export function createAppClock(): Clock {
   const clock = new ManualClock();
   window.__manualClock = clock;
   return clock;
+}
+
+export function markBootComplete(): void {
+  window.__bootComplete = true;
 }
 
 /** Expose storage, version-history and auto-save APIs for E2E tests (dev and production). */

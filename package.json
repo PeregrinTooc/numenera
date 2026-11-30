@@ -28,7 +28,8 @@
     "docs:steps": "node scripts/step-catalog.js",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,html}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,html}\"",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "node scripts/step-catalog.js"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

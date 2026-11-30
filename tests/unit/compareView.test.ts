@@ -1,6 +1,7 @@
 import { DEFAULT_START_MS, ManualClock } from "@/services/manualClock";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CompareView } from "@/components/CompareView";
+import { t } from "@/i18n/index";
 import { VersionState } from "@/services/versionState";
 import { createTestCharacter } from "../factories/character.js";
 import { seedVersions, setupRealVersionHistory } from "./helpers/realVersionHistory";
@@ -53,31 +54,39 @@ describe("CompareView", () => {
     ).toContain("5");
   });
 
-  it("moving the left pane's arrow does not move the right pane", async () => {
-    await setUpVersions(5);
-    const compareView = new CompareView({
-      versionState,
-      initialLeftIndex: 3,
-      initialRightIndex: 4,
-      onExit: vi.fn(),
-      onRestored: vi.fn(),
-    });
-    compareView.mount(getContainer());
+  it.each([
+    { moved: "left", other: "right", movedShows: 3, otherShows: 5 },
+    { moved: "right", other: "left", movedShows: 4, otherShows: 4 },
+  ])(
+    "moving the $moved pane's arrow does not move the $other pane",
+    async ({ moved, other, movedShows, otherShows }) => {
+      await setUpVersions(5);
+      const compareView = new CompareView({
+        versionState,
+        initialLeftIndex: 3,
+        initialRightIndex: 4,
+        onExit: vi.fn(),
+        onRestored: vi.fn(),
+      });
+      compareView.mount(getContainer());
 
-    (
-      getContainer().querySelector(
-        '[data-testid="compare-pane-left-backward"]'
-      ) as HTMLButtonElement
-    ).click();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+      (
+        getContainer().querySelector(
+          `[data-testid="compare-pane-${moved}-backward"]`
+        ) as HTMLButtonElement
+      ).click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(
-      getContainer().querySelector('[data-testid="compare-pane-left-counter"]')?.textContent
-    ).toContain("3");
-    expect(
-      getContainer().querySelector('[data-testid="compare-pane-right-counter"]')?.textContent
-    ).toContain("5");
-  });
+      const counter = (pane: string): string | null | undefined =>
+        getContainer().querySelector(`[data-testid="compare-pane-${pane}-counter"]`)?.textContent;
+      const ofFive = (version: number): string =>
+        t("versionHistory.versionCounter")
+          .replace("{{current}}", String(version))
+          .replace("{{total}}", "5");
+      expect(counter(moved)).toBe(ofFive(movedShows));
+      expect(counter(other)).toBe(ofFive(otherShows));
+    }
+  );
 
   it("disables a pane's restore button when it already shows the latest version", async () => {
     await setUpVersions(5);
