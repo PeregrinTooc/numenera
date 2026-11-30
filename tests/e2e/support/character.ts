@@ -321,10 +321,6 @@ export class CharacterDsl {
     await this.sheet.expectEntryShows(kind, name, value);
   }
 
-  async expectEntryField(kind: string, name: string, field: string, value: string): Promise<void> {
-    await this.sheet.expectEntryField(kind, name, field, value);
-  }
-
   async expectEmptySection(kind: string): Promise<void> {
     await this.sheet.expectEmptyState(kind);
   }

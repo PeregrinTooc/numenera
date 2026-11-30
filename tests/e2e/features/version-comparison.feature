@@ -43,15 +43,6 @@ Feature: Version Comparison View
         Then the navigator is hidden
 
     @not-phone
-    Scenario: Navigating the right pane does not move the left pane
-        Given comparison view is switched on in settings
-        And my character has a history of 5 versions
-        And I am viewing the comparison view
-        When I step the right pane back to the previous version
-        Then the right pane shows version 4
-        And the left pane shows version 4
-
-    @not-phone
     Scenario: Either pane can be moved to an arbitrary version
         Given comparison view is switched on in settings
         And my character has a history of 10 versions

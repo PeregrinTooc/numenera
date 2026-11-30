@@ -3,11 +3,10 @@
 Reviewed 2026-11-16 against Dave Farley's ATDD principles. This replaces the
 2026-11-13 review, whose first four recommendations have since been carried out.
 
-> **Status, 2026-11-20:** issues 1 and 2 are resolved, and so are the
+> **Status, 2026-11-30:** issues 1, 2 and 3 are resolved, and so are the
 > `CustomWorld` and hook-wiring items under "Further improvements". The work
-> that resolved issue 1 landed the same day as this review. Issue 3 has been
-> audited and its first two groups carried out; the third group and the
-> `@not-phone` audit are open. The text below keeps the findings as they were
+> that resolved issue 1 landed the same day as this review. The `@not-phone`
+> audit is open. The text below keeps the findings as they were
 > made; each section says what has changed since.
 
 > **Source note:** this review used the free-tier summaries of Dave Farley's
@@ -145,7 +144,7 @@ gesture language is legitimate. The leftovers are small and specific:
   section/label/value rows, reads better and is cheaper to extend.
   `check:i18n` and the unit tests already guard key coverage.
 
-### 3. Decide which layer proves each UI rule
+### 3. Decide which layer proves each UI rule — resolved
 
 _Reviewer's suggestion, not from Dave's material, and carried over from the
 previous review because it still applies._
@@ -163,12 +162,12 @@ browser (layout and geometry, drag and touch, focus, computed CSS, reloads,
 files, network, timing between services) or only proves a rule one component
 or function could prove alone. Of 397 scenarios:
 
-| Group                                                           | Scenarios | Action                                |
-| --------------------------------------------------------------- | --------- | ------------------------------------- |
-| **A. Redundant within e2e:** another scenario already proves it | 17        | Deleted                               |
-| **B. Already proven by unit tests,** nothing browser-only       | 12        | Deleted                               |
-| **C. Unit-provable, but no unit test yet**                      | about 45  | In progress: 40 removed, about 5 open |
-| **D. Needs a browser, or is the one journey for its rule**      | the rest  | Kept                                  |
+| Group                                                           | Scenarios | Action           |
+| --------------------------------------------------------------- | --------- | ---------------- |
+| **A. Redundant within e2e:** another scenario already proves it | 17        | Deleted          |
+| **B. Already proven by unit tests,** nothing browser-only       | 12        | Deleted          |
+| **C. Unit-provable, but no unit test yet**                      | about 45  | Done: 44 removed |
+| **D. Needs a browser, or is the one journey for its rule**      | the rest  | Kept             |
 
 - **A.** `data-validation.feature` is gone. Its first two scenarios repeated
   `character-file-import`. Its oddity scenario was covered by the import
@@ -186,7 +185,7 @@ or function could prove alone. Of 397 scenarios:
   pointer after a FIFO eviction, and read-only panes (`compareView`,
   `characterDiff`, `diffCharacterSheet`). The comparison colours stay in e2e,
   because only a browser computes them.
-- **C, in progress.** Done: the card editor opening with empty fields and
+- **C, done.** The card editor opening with empty fields and
   cancelling without adding a card, once per card kind. `newCard.test.ts`
   proves both for all seven kinds, and the attack cancel scenario stays as the
   journey (13 scenarios removed). `combat`'s attack, special-ability, armor
@@ -198,9 +197,10 @@ or function could prove alone. Of 397 scenarios:
   (6 removed). `recovery-damage-track` keeps editing the modifier and the two
   reload scenarios; its section, roll, status and modifier display scenarios
   are proven by `recoveryDamageDisplay.test.ts`, and its two theme scenarios
-  were class-only (13 removed). Open: `character-display`'s item views, and
-  right-pane navigation in the comparison view, which has no mirror of the
-  left-pane unit test.
+  were class-only (13 removed). `character-display`'s cypher, artifact and
+  oddity views are proven by `itemSections.test.ts`, and right-pane navigation
+  in the comparison view by the left-pane unit test, now run for both panes
+  with the full counter text (4 removed).
 - **Theme classes are not moved.** A check that a card carries `from-red-50`
   passes even when Tailwind never generated that class, so it proves the
   template, not the look; `docs/TODO.md` already records removing such tests
@@ -276,10 +276,10 @@ state. Nothing to change.
 3. **Move the remaining `CustomWorld` state into DSL objects** as part of each
    migration, and delete each field once its last user is gone. Done.
 4. **Audit scenarios that a unit test could prove** (issue 3) before adding any
-   more per-field e2e scenarios. Audited; groups A and B are done (29
-   scenarios removed), group C is open. Sorting the `@not-phone` scenarios into
+   more per-field e2e scenarios. Done: 73 scenarios removed
+   (29 in groups A and B, 44 in group C). Sorting the `@not-phone` scenarios into
    "not applicable" and "not yet working", and listing the second kind in
-   `docs/TODO.md`, is also open.
+   `docs/TODO.md`, is still open.
 
 ---
 

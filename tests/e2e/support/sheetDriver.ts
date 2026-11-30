@@ -39,7 +39,6 @@ export interface SheetDriver {
   createNewCharacter(): Promise<void>;
   expectNoConfirmationAsked(): Promise<void>;
   expectDiscardControlInTopLeftCorner(name: string): Promise<void>;
-  expectEntryField(kind: string, name: string, field: string, value: string): Promise<void>;
   expectEmptyState(kind: string): Promise<void>;
   expectSectionLeftOf(kind: string, other: string): Promise<void>;
   expectSectionAbove(kind: string, other: string): Promise<void>;
@@ -181,18 +180,8 @@ export class PlaywrightSheetDriver implements SheetDriver {
     expect(controlBox.y - entryBox.y).toBeLessThan(entryBox.height / 2);
   }
 
-  private field(kind: string, name: string, field: string): Locator {
-    return this.kindEntry(kind, name).locator(`[data-testid^="${kind}-${field}-"]`);
-  }
-
   private section(kind: string): Locator {
     return this.page.getByTestId(`${kebab(CARD_TYPE_TO_PROPERTY[kind])}-section`);
-  }
-
-  async expectEntryField(kind: string, name: string, field: string, value: string): Promise<void> {
-    const shown = this.field(kind, name, field);
-    await expect(shown).toBeVisible();
-    await expect(shown).toContainText(value);
   }
 
   async expectEmptyState(kind: string): Promise<void> {

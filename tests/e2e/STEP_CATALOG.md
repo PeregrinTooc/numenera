@@ -26,8 +26,8 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 
 ## Summary
 
-- Step definitions: **395** in 41 files
-- Feature step lines: **1446**
+- Step definitions: **393** in 41 files
+- Feature step lines: **1429**
 - Definitions with no feature usage: **0**
 - Feature lines matching no definition: **1**
 
@@ -48,7 +48,7 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 | [character-storage.steps.ts](#characterstoragestepsts) | 10 | 0 |
 | [clock.steps.ts](#clockstepsts) | 1 | 0 |
 | [collection-reordering.steps.ts](#collectionreorderingstepsts) | 4 | 0 |
-| [combat.steps.ts](#combatstepsts) | 9 | 0 |
+| [combat.steps.ts](#combatstepsts) | 7 | 0 |
 | [common-steps.ts](#commonstepsts) | 3 | 0 |
 | [export-enhancement.steps.ts](#exportenhancementstepsts) | 16 | 0 |
 | [grid-merge-split.steps.ts](#gridmergesplitstepsts) | 7 | 0 |
@@ -152,7 +152,7 @@ pattern this script does not understand):
 | Then | `{string} is still gone the next time I open my character` | 1 | 21 |
 | When | `I discard {string}` | 3 | 10 |
 | Then | `it was discarded without my being asked to confirm` | 1 | 28 |
-| Given | `my character has the {cardKind} {string} and {string}` | 6 | 3 |
+| Given | `my character has the {cardKind} {string} and {string}` | 4 | 3 |
 | Then | `my character's {cardKind} are only {string}` | 3 | 14 |
 | Then | `the discard control of {string} is in the top-left corner of its entry` | 1 | 32 |
 
@@ -166,8 +166,8 @@ pattern this script does not understand):
 | When | `I set its {word} to {string}` | 68 | 21 |
 | When | `I start a new {cardType}` | 23 | 10 |
 | When | `I start editing the {cardType} {string}` | 7 | 14 |
-| Then | `my character carries {int} {cardKind}` | 19 | 47 |
-| Then | `my character carries the {cardType} {string}` | 12 | 54 |
+| Then | `my character carries {int} {cardKind}` | 17 | 47 |
+| Then | `my character carries the {cardType} {string}` | 9 | 54 |
 | Given | `my character has {int} {cardKind}` | 18 | 3 |
 | Then | `the {cardType} {string} shows {string}` | 10 | 61 |
 | Then | `the add {cardType} button has a themed background colour` | 7 | 40 |
@@ -280,15 +280,13 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `I view my character on a phone` | 1 | 21 |
-| Given | `I view my character on a wide screen` | 1 | 17 |
-| Given | `my character has an attack whose name is {int} characters long without spaces` | 1 | 10 |
-| Given | `my character has the {cardType} {string}` | 1 | 3 |
-| Then | `my character's {cardKind} section says it is empty` | 5 | 32 |
-| Then | `my character's attack keeps its badges at the right edge of its card` | 1 | 53 |
-| Then | `the {cardKind} section sits above the {cardKind} section` | 1 | 46 |
-| Then | `the {cardKind} section sits left of the {cardKind} section` | 1 | 39 |
-| Then | `the {cardType} {string} shows {word} {string}` | 3 | 25 |
+| Given | `I view my character on a phone` | 1 | 14 |
+| Given | `I view my character on a wide screen` | 1 | 10 |
+| Given | `my character has an attack whose name is {int} characters long without spaces` | 1 | 3 |
+| Then | `my character's {cardKind} section says it is empty` | 5 | 18 |
+| Then | `my character's attack keeps its badges at the right edge of its card` | 1 | 39 |
+| Then | `the {cardKind} section sits above the {cardKind} section` | 1 | 32 |
+| Then | `the {cardKind} section sits left of the {cardKind} section` | 1 | 25 |
 
 ## common-steps.ts
 
@@ -597,19 +595,19 @@ pattern this script does not understand):
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
 | Then | `comparison view is still switched on in settings` | 1 | 45 |
-| Given | `comparison view is switched on in settings` | 18 | 4 |
-| Given | `I am viewing the comparison view` | 14 | 12 |
+| Given | `comparison view is switched on in settings` | 17 | 4 |
+| Given | `I am viewing the comparison view` | 13 | 12 |
 | When | `I move the {pane} pane to version {int}` | 4 | 30 |
 | When | `I restore the version in the {pane} pane` | 2 | 37 |
 | When | `I return to editing` | 2 | 41 |
-| When | `I step the {pane} pane back to the previous version` | 3 | 16 |
+| When | `I step the {pane} pane back to the previous version` | 2 | 16 |
 | When | `I step the {pane} pane forward to the next version` | 1 | 23 |
 | When | `I switch on comparison view in settings` | 2 | 8 |
 | Then | `my history gains a version restored from version {int}` | 2 | 64 |
 | Then | `the {pane} pane does not show the cypher {string}` | 2 | 103 |
 | Then | `the {pane} pane shows the background {string}` | 1 | 110 |
 | Then | `the {pane} pane shows the notes {string}` | 1 | 117 |
-| Then | `the {pane} pane shows version {int}` | 8 | 57 |
+| Then | `the {pane} pane shows version {int}` | 6 | 57 |
 | Then | `the {word} is highlighted yellow in both panes` | 1 | 82 |
 | Then | `the comparison header lists exactly these changes` | 3 | 71 |
 | Then | `the comparison header says there are no differences` | 1 | 78 |
@@ -642,7 +640,7 @@ pattern this script does not understand):
 | When | `I step back to the previous version` | 23 | 61 |
 | When | `I step forward to the next version` | 4 | 65 |
 | When | `I undo with Ctrl+Z` | 19 | 96 |
-| Given | `my character has a history of {int} versions` | 43 | 10 |
+| Given | `my character has a history of {int} versions` | 42 | 10 |
 | Given | `my character has a history of {int} versions with different data` | 1 | 17 |
 | Given | `my character has a portrait` | 3 | 49 |
 | Given | `my character has no history yet` | 5 | 3 |
