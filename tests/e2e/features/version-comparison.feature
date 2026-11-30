@@ -115,7 +115,6 @@ Feature: Version Comparison View
         And I am viewing the comparison view
         Then the right pane should show its cyphers in 1 column(s)
 
-    # Comparison view is unavailable below 768px by design (isPhoneViewport); phone behaviour is covered by "Comparison view is unavailable on phone-width viewports".
     @not-phone
     Scenario: A pane says so when background and notes are empty
         Given comparison view is switched on in settings

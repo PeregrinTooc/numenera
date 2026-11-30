@@ -6,8 +6,8 @@ Reviewed 2026-11-16 against Dave Farley's ATDD principles. This replaces the
 > **Status, 2026-11-30:** issues 1, 2 and 3 are resolved, and so are the
 > `CustomWorld` and hook-wiring items under "Further improvements". The work
 > that resolved issue 1 landed the same day as this review. The `@not-phone`
-> audit is open. The text below keeps the findings as they were
-> made; each section says what has changed since.
+> audit is done too, so nothing in this review is open. The text below keeps
+> the findings as they were made; each section says what has changed since.
 
 > **Source note:** this review used the free-tier summaries of Dave Farley's
 > ATDD lessons (103b, 203, 301, 302, 303, 305, 306, 308), not the full lessons.
@@ -223,10 +223,14 @@ or function could prove alone. Of 397 scenarios:
 - **Hook wiring was growing.** Resolved: `createDsls(page, device)` in
   `support/dsls.ts` builds every DSL and driver, and is the one place to swap
   drivers (lesson 305: the DSL is the stable interface; drivers are swappable).
-- **`@not-phone` (24 scenarios as of 2026-11-18) hides a coverage gap on two device profiles.**
-  Each exclusion is visible, which is honest. If any of them are "not yet made
-  to work on phone" rather than "not applicable on phone", track those by name
-  in `docs/TODO.md` so they don't become permanent.
+- **`@not-phone` might hide a coverage gap on two device profiles.** Each
+  exclusion is visible, which is honest. If any of them are "not yet made to
+  work on phone" rather than "not applicable on phone", track those by name in
+  `docs/TODO.md` so they don't become permanent. Resolved: the 15 scenarios
+  left after issue 3 are all in `version-comparison.feature` and all open the
+  comparison view, which does not exist below 768px by design. "Comparison view
+  is unavailable on phone-width viewports" covers phones. None is "not yet
+  working", so nothing goes into `docs/TODO.md`.
 - **Fixture-checking `Given` steps are gone.** The earlier review flagged
   `Given I have {int} cyphers` asserting `>=` against mock data. A grep of the
   step definitions finds no such comparison now. Keep the discipline: a
@@ -277,9 +281,8 @@ state. Nothing to change.
    migration, and delete each field once its last user is gone. Done.
 4. **Audit scenarios that a unit test could prove** (issue 3) before adding any
    more per-field e2e scenarios. Done: 73 scenarios removed
-   (29 in groups A and B, 44 in group C). Sorting the `@not-phone` scenarios into
-   "not applicable" and "not yet working", and listing the second kind in
-   `docs/TODO.md`, is still open.
+   (29 in groups A and B, 44 in group C). The `@not-phone` scenarios are all
+   "not applicable", so none goes into `docs/TODO.md`.
 
 ---
 
