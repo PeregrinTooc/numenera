@@ -26,8 +26,8 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 
 ## Summary
 
-- Step definitions: **411** in 41 files
-- Feature step lines: **1484**
+- Step definitions: **395** in 41 files
+- Feature step lines: **1446**
 - Definitions with no feature usage: **0**
 - Feature lines matching no definition: **1**
 
@@ -57,7 +57,7 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 | [layout-edit-mode.steps.ts](#layouteditmodestepsts) | 15 | 0 |
 | [layout-import-export.steps.ts](#layoutimportexportstepsts) | 18 | 0 |
 | [pwa-support.steps.ts](#pwasupportstepsts) | 8 | 0 |
-| [recovery-damage-track.steps.ts](#recoverydamagetrackstepsts) | 22 | 0 |
+| [recovery-damage-track.steps.ts](#recoverydamagetrackstepsts) | 6 | 0 |
 | [resource-tracker-editing.steps.ts](#resourcetrackereditingstepsts) | 7 | 0 |
 | [section-columns.steps.ts](#sectioncolumnsstepsts) | 10 | 0 |
 | [section-drop-preview.steps.ts](#sectiondroppreviewstepsts) | 11 | 0 |
@@ -213,7 +213,7 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `I am on the character sheet page` | 23 | 14 |
+| Given | `I am on the character sheet page` | 22 | 14 |
 | Given | `my character has every kind of entry` | 1 | 29 |
 | Given | `my character has these stats:` | 1 | 25 |
 | Given | `my character has this basic information:` | 1 | 18 |
@@ -410,28 +410,12 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Then | `all recovery checkboxes should be unchecked` | 1 | 108 |
-| When | `I change my recovery modifier to {int}` | 1 | 112 |
-| When | `I click the {string} recovery checkbox` | 1 | 116 |
-| When | `I select the {string} damage status` | 1 | 123 |
-| Then | `I should see {int} damage status options` | 1 | 49 |
-| Then | `I should see {int} recovery roll checkboxes` | 1 | 14 |
-| Then | `I should see {string} in the recovery section` | 3 | 97 |
-| Then | `I should see a section titled {string}` | 2 | 3 |
-| Then | `I should see damage status {string}` | 1 | 53 |
-| Then | `I should see damage status {string} with description {string}` | 2 | 57 |
-| Then | `I should see recovery roll {string} with time {string}` | 4 | 21 |
-| Then | `I should see the recovery modifier display {string}` | 1 | 7 |
-| Then | `the {string} radio button should be selected` | 4 | 68 |
-| Then | `the {string} radio button should not be selected` | 6 | 75 |
-| Then | `the {string} recovery checkbox should be checked` | 2 | 35 |
-| Then | `the {string} recovery checkbox should be unchecked` | 3 | 42 |
-| Given | `the character has {string} recovery used` | 1 | 28 |
-| Given | `the character has recovery modifier {int}` | 2 | 90 |
-| Given | `the character is {string}` | 3 | 64 |
-| Given | `the character is new` | 1 | 104 |
-| Then | `the damage track section should have red styling` | 1 | 86 |
-| Then | `the recovery rolls section should have green styling` | 1 | 82 |
+| When | `I change my recovery modifier to {int}` | 1 | 24 |
+| When | `I click the {string} recovery checkbox` | 1 | 28 |
+| When | `I select the {string} damage status` | 1 | 35 |
+| Then | `I should see {string} in the recovery section` | 1 | 17 |
+| Then | `the {string} radio button should be selected` | 1 | 10 |
+| Then | `the {string} recovery checkbox should be checked` | 1 | 3 |
 
 ## resource-tracker-editing.steps.ts
 

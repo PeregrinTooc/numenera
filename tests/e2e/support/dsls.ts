@@ -147,7 +147,7 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     layoutImport: new LayoutImportDsl(new PlaywrightLayoutImportDriver(page, clock)),
     saveIndicator: new SaveIndicatorDsl(new PlaywrightSaveIndicatorDriver(page), character, clock),
     language,
-    health: new HealthDsl(new PlaywrightHealthDriver(page), setup),
+    health: new HealthDsl(new PlaywrightHealthDriver(page)),
     characterImport: new CharacterImportDsl(
       new PlaywrightCharacterImportDriver(page, clock),
       character
