@@ -279,7 +279,11 @@ export class CharacterDsl {
     });
   }
 
-  async hasEntry(kind: string, name: string, properties: Record<string, string>): Promise<void> {
+  private async hasEntry(
+    kind: string,
+    name: string,
+    properties: Record<string, string>
+  ): Promise<void> {
     await this.setup.newCharacter({ [CARD_TYPE_TO_PROPERTY[kind]]: [cardWith(name, properties)] });
   }
 

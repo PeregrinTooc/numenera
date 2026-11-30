@@ -163,12 +163,12 @@ browser (layout and geometry, drag and touch, focus, computed CSS, reloads,
 files, network, timing between services) or only proves a rule one component
 or function could prove alone. Of 397 scenarios:
 
-| Group                                                           | Scenarios | Action                                             |
-| --------------------------------------------------------------- | --------- | -------------------------------------------------- |
-| **A. Redundant within e2e:** another scenario already proves it | 17        | Deleted                                            |
-| **B. Already proven by unit tests,** nothing browser-only       | 12        | Deleted                                            |
-| **C. Unit-provable, but no unit test yet**                      | about 45  | In progress: 21 moved to unit tests, about 24 open |
-| **D. Needs a browser, or is the one journey for its rule**      | the rest  | Kept                                               |
+| Group                                                           | Scenarios | Action                                 |
+| --------------------------------------------------------------- | --------- | -------------------------------------- |
+| **A. Redundant within e2e:** another scenario already proves it | 17        | Deleted                                |
+| **B. Already proven by unit tests,** nothing browser-only       | 12        | Deleted                                |
+| **C. Unit-provable, but no unit test yet**                      | about 45  | In progress: 27 removed, about 18 open |
+| **D. Needs a browser, or is the one journey for its rule**      | the rest  | Kept                                   |
 
 - **A.** `data-validation.feature` is gone. Its first two scenarios repeated
   `character-file-import`. Its oddity scenario was covered by the import
@@ -192,18 +192,20 @@ or function could prove alone. Of 397 scenarios:
   journey (13 scenarios removed). `combat`'s attack, special-ability, armor
   and empty-state scenarios are proven by `combatSections.test.ts`; the
   side-by-side, stacked and long-name scenarios stay, because they need real
-  layout (8 removed). Open: the display and empty-state scenarios in
-  `ability-enhancements`, `recovery-damage-track` and `character-display`'s
-  item views; and right-pane navigation in the comparison view, which has no
+  layout (8 removed). `ability-enhancements.feature` is gone: its cost, pool,
+  action, missing-property and empty-state scenarios are proven by
+  `abilitiesSection.test.ts`, and its pool-styling scenario was class-only
+  (6 removed). Open: the display and empty-state scenarios in
+  `recovery-damage-track` and `character-display`'s item views; and right-pane navigation in the comparison view, which has no
   mirror of the left-pane unit test. The item components' unit tests cover
   edit and delete but not what a card shows, so each needs its unit test
   written first.
 - **Theme classes are not moved.** A check that a card carries `from-red-50`
   passes even when Tailwind never generated that class, so it proves the
   template, not the look; `docs/TODO.md` already records removing such tests
-  for that reason. `combat`'s two theme scenarios were deleted without a unit
-  replacement, and so will the class-only theme scenarios in
-  `ability-enhancements` and `recovery-damage-track`. "Visual Regression Tests
+  for that reason. `combat`'s two theme scenarios and `ability-enhancements`'
+  pool styling were deleted without a unit replacement, and so will the
+  class-only theme scenarios in `recovery-damage-track`. "Visual Regression Tests
   for Component Styling" in `docs/TODO.md` is what should guard the look.
 - **D, kept on purpose.** The add-button colour checks read computed CSS, and CI
   runs them against the production build, so they catch a Tailwind class that

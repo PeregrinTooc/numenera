@@ -26,14 +26,13 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 
 ## Summary
 
-- Step definitions: **422** in 42 files
-- Feature step lines: **1509**
+- Step definitions: **411** in 41 files
+- Feature step lines: **1484**
 - Definitions with no feature usage: **0**
 - Feature lines matching no definition: **1**
 
 | Step file | Definitions | Unused |
 | --- | ---: | ---: |
-| [ability-enhancements.steps.ts](#abilityenhancementsstepsts) | 11 | 0 |
 | [additional-fields-editing.steps.ts](#additionalfieldseditingstepsts) | 5 | 0 |
 | [additional-fields-textarea.steps.ts](#additionalfieldstextareastepsts) | 13 | 0 |
 | [auto-save-indicator.steps.ts](#autosaveindicatorstepsts) | 13 | 0 |
@@ -82,22 +81,6 @@ These would be reported as *undefined* by Cucumber (or are matched by a
 pattern this script does not understand):
 
 - `section-rearrangement.feature:52` — I drag the "Cyphers" section onto the middle <side> of the "Items" section
-
-## ability-enhancements.steps.ts
-
-| Keyword | Phrase | Uses | Line |
-| --- | --- | ---: | ---: |
-| Then | `I should see the ability {string}` | 4 | 19 |
-| Then | `the ability {string} should have {pool} pool styling` | 3 | 65 |
-| Then | `the ability {string} should not show action indicator` | 1 | 58 |
-| Then | `the ability {string} should not show cost badge` | 1 | 44 |
-| Then | `the ability {string} should not show pool indicator` | 1 | 51 |
-| Then | `the ability {string} should show action {string}` | 2 | 37 |
-| Then | `the ability {string} should show cost {string}` | 2 | 23 |
-| Then | `the ability {string} should show pool {string}` | 2 | 30 |
-| Given | `the character has abilities with different pools:` | 1 | 10 |
-| Given | `the character has an ability {string} with:` | 4 | 3 |
-| Then | `the empty state should use translation keys` | 1 | 72 |
 
 ## additional-fields-editing.steps.ts
 
@@ -185,7 +168,7 @@ pattern this script does not understand):
 | When | `I start editing the {cardType} {string}` | 7 | 14 |
 | Then | `my character carries {int} {cardKind}` | 19 | 47 |
 | Then | `my character carries the {cardType} {string}` | 12 | 54 |
-| Given | `my character has {int} {cardKind}` | 19 | 3 |
+| Given | `my character has {int} {cardKind}` | 18 | 3 |
 | Then | `the {cardType} {string} shows {string}` | 10 | 61 |
 | Then | `the add {cardType} button has a themed background colour` | 7 | 40 |
 
@@ -230,7 +213,7 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `I am on the character sheet page` | 24 | 14 |
+| Given | `I am on the character sheet page` | 23 | 14 |
 | Given | `my character has every kind of entry` | 1 | 29 |
 | Given | `my character has these stats:` | 1 | 25 |
 | Given | `my character has this basic information:` | 1 | 18 |
@@ -301,7 +284,7 @@ pattern this script does not understand):
 | Given | `I view my character on a wide screen` | 1 | 17 |
 | Given | `my character has an attack whose name is {int} characters long without spaces` | 1 | 10 |
 | Given | `my character has the {cardType} {string}` | 1 | 3 |
-| Then | `my character's {cardKind} section says it is empty` | 6 | 32 |
+| Then | `my character's {cardKind} section says it is empty` | 5 | 32 |
 | Then | `my character's attack keeps its badges at the right edge of its card` | 1 | 53 |
 | Then | `the {cardKind} section sits above the {cardKind} section` | 1 | 46 |
 | Then | `the {cardKind} section sits left of the {cardKind} section` | 1 | 39 |

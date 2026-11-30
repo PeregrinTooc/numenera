@@ -65,8 +65,3 @@ defineParameterType({
 });
 
 // A pool as the ability styling classes name it, e.g. "might".
-defineParameterType({
-  name: "pool",
-  regexp: /might|speed|intellect/,
-  transformer: (s: string) => s,
-});
