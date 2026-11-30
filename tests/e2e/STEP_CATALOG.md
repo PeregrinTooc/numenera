@@ -26,8 +26,8 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 
 ## Summary
 
-- Step definitions: **456** in 42 files
-- Feature step lines: **1817**
+- Step definitions: **464** in 43 files
+- Feature step lines: **1835**
 - Definitions with no feature usage: **0**
 - Feature lines matching no definition: **1**
 
@@ -58,6 +58,7 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 | [import-error-messages.steps.ts](#importerrormessagesstepsts) | 2 | 0 |
 | [layout-edit-mode.steps.ts](#layouteditmodestepsts) | 15 | 0 |
 | [layout-import-export.steps.ts](#layoutimportexportstepsts) | 18 | 0 |
+| [pwa-support.steps.ts](#pwasupportstepsts) | 8 | 0 |
 | [recovery-damage-track.steps.ts](#recoverydamagetrackstepsts) | 22 | 0 |
 | [resource-tracker-editing.steps.ts](#resourcetrackereditingstepsts) | 7 | 0 |
 | [section-columns.steps.ts](#sectioncolumnsstepsts) | 10 | 0 |
@@ -230,7 +231,7 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `I am on the character sheet page` | 24 | 14 |
+| Given | `I am on the character sheet page` | 25 | 14 |
 | Given | `my character has every kind of entry` | 1 | 29 |
 | Given | `my character has these stats:` | 1 | 25 |
 | Given | `my character has this basic information:` | 1 | 18 |
@@ -315,7 +316,7 @@ pattern this script does not understand):
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
 | When | `I click the "New" button` | 3 | 3 |
-| When | `I reload the page` | 22 | 7 |
+| When | `I reload the page` | 25 | 7 |
 | When | `I reload the page immediately` | 1 | 11 |
 
 ## data-validation.steps.ts
@@ -451,6 +452,19 @@ pattern this script does not understand):
 | Then | `the import note should read {string}` | 1 | 55 |
 | Then | `the imported character should be shown` | 5 | 86 |
 
+## pwa-support.steps.ts
+
+| Keyword | Phrase | Uses | Line |
+| --- | --- | ---: | ---: |
+| When | `a newer version of the character sheet is published` | 1 | 19 |
+| When | `I accept the newer version` | 1 | 31 |
+| Given | `I have opened the character sheet before` | 3 | 7 |
+| When | `I lose my connection` | 2 | 11 |
+| Then | `I should be told that a newer version is available` | 1 | 27 |
+| Then | `the character sheet should be displayed` | 1 | 15 |
+| Then | `the character sheet should be installable as an app` | 1 | 3 |
+| Then | `the newer version of the character sheet should be running` | 1 | 35 |
+
 ## recovery-damage-track.steps.ts
 
 | Keyword | Phrase | Uses | Line |
@@ -483,10 +497,10 @@ pattern this script does not understand):
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
 | Then | `I am told why` | 1 | 45 |
-| When | `I change my {resourceName} to {int}` | 7 | 24 |
+| When | `I change my {resourceName} to {int}` | 8 | 24 |
 | When | `I try to change my {resourceName} to {string}` | 1 | 31 |
 | Given | `my character has {int} current XP and {int} total XP` | 3 | 3 |
-| Then | `my character sheet shows my {resourceName} as {int}` | 12 | 38 |
+| Then | `my character sheet shows my {resourceName} as {int}` | 13 | 38 |
 | Given | `my character was saved with a single legacy XP value of {int}` | 1 | 10 |
 | Given | `my character's {resourceName} is {int}` | 7 | 17 |
 
@@ -612,7 +626,7 @@ pattern this script does not understand):
 | --- | --- | ---: | ---: |
 | When | `I open the character sheet and watch its requests` | 2 | 3 |
 | Then | `nothing should have been requested from another site` | 1 | 7 |
-| Then | `the {string} and {string} fonts should be loaded` | 1 | 11 |
+| Then | `the {string} and {string} fonts should be loaded` | 2 | 11 |
 
 ## unreadable-character.steps.ts
 

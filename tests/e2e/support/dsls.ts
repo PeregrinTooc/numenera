@@ -53,6 +53,8 @@ import { SheetToolbarDsl } from "./sheetToolbar.js";
 import { PlaywrightSheetToolbarDriver } from "./sheetToolbarDriver.js";
 import { RequestsDsl } from "./requests.js";
 import { PlaywrightRequestsDriver } from "./requestsDriver.js";
+import { PwaDsl } from "./pwa.js";
+import { PlaywrightPwaDriver } from "./pwaDriver.js";
 import { PlaywrightClockDriver, type ClockDriver } from "./clockDriver.js";
 
 export interface Dsls {
@@ -83,6 +85,7 @@ export interface Dsls {
   unreadableCharacter: UnreadableCharacterDsl;
   toolbar: SheetToolbarDsl;
   requests: RequestsDsl;
+  pwa: PwaDsl;
 }
 
 /** The single place where the DSLs and their drivers are wired for one scenario's page. */
@@ -161,5 +164,6 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     ),
     toolbar: new SheetToolbarDsl(new PlaywrightSheetToolbarDriver(page)),
     requests: new RequestsDsl(new PlaywrightRequestsDriver(page)),
+    pwa: new PwaDsl(new PlaywrightPwaDriver(page), character),
   };
 }

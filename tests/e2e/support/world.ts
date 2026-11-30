@@ -27,6 +27,7 @@ import type { StorageFailureDsl } from "./storageFailure.js";
 import type { UnreadableCharacterDsl } from "./unreadableCharacter.js";
 import type { SheetToolbarDsl } from "./sheetToolbar.js";
 import type { RequestsDsl } from "./requests.js";
+import type { PwaDsl } from "./pwa.js";
 
 setDefaultTimeout(30000);
 
@@ -60,6 +61,7 @@ export interface CustomWorld extends World {
   unreadableCharacter: UnreadableCharacterDsl;
   toolbar: SheetToolbarDsl;
   requests: RequestsDsl;
+  pwa: PwaDsl;
 }
 
 export class CustomWorldConstructor extends World implements CustomWorld {
@@ -92,6 +94,7 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   unreadableCharacter!: UnreadableCharacterDsl;
   toolbar!: SheetToolbarDsl;
   requests!: RequestsDsl;
+  pwa!: PwaDsl;
 
   constructor(options: IWorldOptions) {
     super(options);
