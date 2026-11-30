@@ -1,5 +1,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { waitForCharacterSheetReady } from "./app-ready.js";
+import {
+  startNewCharacter,
+  waitForCharacterSheetReady,
+  waitForNewCharacterPersisted,
+} from "./app-ready.js";
 import { CARD_CONFIGS, CARD_TYPE_TO_PROPERTY } from "./cardTestFixtures.js";
 import { getTestId } from "./fields.js";
 import { assertNoRawI18nKeys, englishText } from "./i18nKeys.js";
@@ -34,6 +38,8 @@ export interface SheetDriver {
   expectEntryShows(kind: string, name: string, value: string): Promise<void>;
   expectAddControlThemed(kind: string): Promise<void>;
   reopen(): Promise<void>;
+  reopenImmediately(): Promise<void>;
+  createNewCharacter(): Promise<void>;
   expectNoConfirmationAsked(): Promise<void>;
   expectDiscardControlInTopLeftCorner(name: string): Promise<void>;
   expectEntryField(kind: string, name: string, field: string, value: string): Promise<void>;
@@ -45,7 +51,11 @@ export interface SheetDriver {
   expectSectionAbove(kind: string, other: string): Promise<void>;
   expectFirstEntryBadgesAtRightEdge(kind: string): Promise<void>;
   expectValueShows(valueName: string, value: string): Promise<void>;
+  expectValueDoesNotShow(valueName: string, value: string): Promise<void>;
   open(): Promise<void>;
+  startNewCharacter(): Promise<void>;
+  load(): Promise<void>;
+  expectCharacterDisplayed(): Promise<void>;
   expectValueIsPlainText(valueName: string): Promise<void>;
   expectNoUntranslatedText(): Promise<void>;
   expectControlsLabelled(): Promise<void>;
@@ -152,6 +162,17 @@ export class PlaywrightSheetDriver implements SheetDriver {
     await waitForCharacterSheetReady(this.page);
   }
 
+  /** Deliberately does not wait out the auto-save debounce: an edit still pending when the page unloads. */
+  async reopenImmediately(): Promise<void> {
+    await this.page.reload();
+    await waitForCharacterSheetReady(this.page);
+  }
+
+  async createNewCharacter(): Promise<void> {
+    await this.page.getByTestId("new-button").click();
+    await waitForNewCharacterPersisted(this.page);
+  }
+
   async expectNoConfirmationAsked(): Promise<void> {
     await expect(this.page.getByTestId("card-modal-backdrop")).toBeHidden();
   }
@@ -248,8 +269,24 @@ export class PlaywrightSheetDriver implements SheetDriver {
     await waitForCharacterSheetReady(this.page);
   }
 
+  async startNewCharacter(): Promise<void> {
+    await startNewCharacter(this.page, BASE_URL);
+  }
+
+  async load(): Promise<void> {
+    await this.page.getByTestId("load-button").click();
+  }
+
+  async expectCharacterDisplayed(): Promise<void> {
+    await expect(this.page.getByTestId("character-name")).toBeVisible();
+  }
+
   async expectValueShows(valueName: string, value: string): Promise<void> {
     await expect(this.valueLocator(valueName)).toHaveText(value);
+  }
+
+  async expectValueDoesNotShow(valueName: string, value: string): Promise<void> {
+    await expect(this.valueLocator(valueName)).not.toHaveText(value);
   }
 
   // A text node: any child element means the text was parsed as HTML.

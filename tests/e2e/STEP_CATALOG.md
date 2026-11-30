@@ -26,14 +26,14 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 
 ## Summary
 
-- Step definitions: **466** in 43 files
-- Feature step lines: **1806**
+- Step definitions: **464** in 43 files
+- Feature step lines: **1835**
 - Definitions with no feature usage: **0**
 - Feature lines matching no definition: **1**
 
 | Step file | Definitions | Unused |
 | --- | ---: | ---: |
-| [ability-enhancements.steps.ts](#abilityenhancementsstepsts) | 13 | 0 |
+| [ability-enhancements.steps.ts](#abilityenhancementsstepsts) | 11 | 0 |
 | [additional-fields-editing.steps.ts](#additionalfieldseditingstepsts) | 5 | 0 |
 | [additional-fields-textarea.steps.ts](#additionalfieldstextareastepsts) | 13 | 0 |
 | [auto-save-indicator.steps.ts](#autosaveindicatorstepsts) | 13 | 0 |
@@ -50,31 +50,31 @@ step in a `.feature` file** — if a phrase already exists, reuse it exactly.
 | [clock.steps.ts](#clockstepsts) | 1 | 0 |
 | [collection-reordering.steps.ts](#collectionreorderingstepsts) | 4 | 0 |
 | [combat.steps.ts](#combatstepsts) | 13 | 0 |
-| [common-steps.ts](#commonstepsts) | 4 | 0 |
+| [common-steps.ts](#commonstepsts) | 3 | 0 |
 | [data-validation.steps.ts](#datavalidationstepsts) | 7 | 0 |
 | [export-enhancement.steps.ts](#exportenhancementstepsts) | 21 | 0 |
 | [grid-merge-split.steps.ts](#gridmergesplitstepsts) | 7 | 0 |
-| [i18n.steps.ts](#i18nstepsts) | 30 | 0 |
+| [i18n.steps.ts](#i18nstepsts) | 28 | 0 |
 | [import-error-messages.steps.ts](#importerrormessagesstepsts) | 2 | 0 |
 | [layout-edit-mode.steps.ts](#layouteditmodestepsts) | 15 | 0 |
-| [layout-import-export.steps.ts](#layoutimportexportstepsts) | 15 | 0 |
+| [layout-import-export.steps.ts](#layoutimportexportstepsts) | 18 | 0 |
 | [pwa-support.steps.ts](#pwasupportstepsts) | 8 | 0 |
 | [recovery-damage-track.steps.ts](#recoverydamagetrackstepsts) | 22 | 0 |
 | [resource-tracker-editing.steps.ts](#resourcetrackereditingstepsts) | 7 | 0 |
-| [section-columns.steps.ts](#sectioncolumnsstepsts) | 8 | 0 |
+| [section-columns.steps.ts](#sectioncolumnsstepsts) | 10 | 0 |
 | [section-drop-preview.steps.ts](#sectiondroppreviewstepsts) | 11 | 0 |
-| [section-reordering.steps.ts](#sectionreorderingstepsts) | 7 | 0 |
+| [section-reordering.steps.ts](#sectionreorderingstepsts) | 4 | 0 |
 | [section-slide.steps.ts](#sectionslidestepsts) | 7 | 0 |
 | [section-touch-drag.steps.ts](#sectiontouchdragstepsts) | 7 | 0 |
-| [settings-gear.steps.ts](#settingsgearstepsts) | 18 | 0 |
+| [settings-gear.steps.ts](#settingsgearstepsts) | 16 | 0 |
 | [sheet-toolbar.steps.ts](#sheettoolbarstepsts) | 5 | 0 |
 | [stat-pool-editing.steps.ts](#statpooleditingstepsts) | 3 | 0 |
 | [storage-failure.steps.ts](#storagefailurestepsts) | 8 | 0 |
 | [third-party-requests.steps.ts](#thirdpartyrequestsstepsts) | 3 | 0 |
 | [unreadable-character.steps.ts](#unreadablecharacterstepsts) | 10 | 0 |
 | [value-editor.steps.ts](#valueeditorstepsts) | 18 | 0 |
-| [version-comparison.steps.ts](#versioncomparisonstepsts) | 24 | 0 |
-| [version-history.steps.ts](#versionhistorystepsts) | 53 | 0 |
+| [version-comparison.steps.ts](#versioncomparisonstepsts) | 26 | 0 |
+| [version-history.steps.ts](#versionhistorystepsts) | 54 | 0 |
 | [viewport.steps.ts](#viewportstepsts) | 2 | 0 |
 
 ## ⚠️ Feature lines with no matching step definition
@@ -88,19 +88,17 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Then | `I should see the ability {string}` | 4 | 31 |
-| Then | `the ability {string} should have intellect pool styling` | 1 | 98 |
-| Then | `the ability {string} should have might pool styling` | 1 | 84 |
-| Then | `the ability {string} should have speed pool styling` | 1 | 91 |
-| Then | `the ability {string} should not show action indicator` | 1 | 78 |
-| Then | `the ability {string} should not show cost badge` | 1 | 66 |
-| Then | `the ability {string} should not show pool indicator` | 1 | 72 |
-| Then | `the ability {string} should show action {string}` | 2 | 56 |
-| Then | `the ability {string} should show cost {string}` | 2 | 36 |
-| Then | `the ability {string} should show pool {string}` | 2 | 46 |
-| Given | `the character has abilities with different pools:` | 1 | 22 |
-| Given | `the character has an ability {string} with:` | 4 | 8 |
-| Then | `the empty state should use translation keys` | 1 | 108 |
+| Then | `I should see the ability {string}` | 4 | 19 |
+| Then | `the ability {string} should have {pool} pool styling` | 3 | 65 |
+| Then | `the ability {string} should not show action indicator` | 1 | 58 |
+| Then | `the ability {string} should not show cost badge` | 1 | 44 |
+| Then | `the ability {string} should not show pool indicator` | 1 | 51 |
+| Then | `the ability {string} should show action {string}` | 2 | 37 |
+| Then | `the ability {string} should show cost {string}` | 2 | 23 |
+| Then | `the ability {string} should show pool {string}` | 2 | 30 |
+| Given | `the character has abilities with different pools:` | 1 | 10 |
+| Given | `the character has an ability {string} with:` | 4 | 3 |
+| Then | `the empty state should use translation keys` | 1 | 72 |
 
 ## additional-fields-editing.steps.ts
 
@@ -127,26 +125,26 @@ pattern this script does not understand):
 | Then | `my {textarea} cannot be edited yet and looks clickable` | 3 | 57 |
 | Then | `my {textarea} holds all {int} characters` | 2 | 24 |
 | Then | `my {textarea} reads {string}` | 14 | 17 |
-| Then | `my empty {textarea} invites me to write with {string}` | 1 | 31 |
+| Then | `my empty {textarea} invites me to write with {string}` | 3 | 31 |
 | Then | `the on-screen keyboard comes up` | 1 | 72 |
 
 ## auto-save-indicator.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I note the current save timestamp` | 1 | 10 |
-| When | `I rapidly edit the character name multiple times` | 1 | 20 |
-| When | `I wait for {int} second(s)` | 1 | 16 |
-| Given | `the character sheet is displayed` | 6 | 5 |
-| Then | `the character should be saved only once after changes stop` | 1 | 97 |
-| Then | `the save indicator should be in the lower-right corner` | 1 | 120 |
-| Then | `the save indicator should be visible` | 2 | 67 |
-| Then | `the save indicator should contain {string}` | 3 | 80 |
-| Then | `the save indicator should have subtle styling` | 1 | 139 |
-| Then | `the save indicator should show a single timestamp` | 1 | 107 |
-| Then | `the save indicator should show a timestamp` | 1 | 72 |
-| Then | `the save indicator should still be visible` | 1 | 115 |
-| Then | `the save timestamp should be updated` | 2 | 88 |
+| When | `I note the current save timestamp` | 1 | 7 |
+| When | `I rapidly edit the character name multiple times` | 1 | 15 |
+| When | `I wait for {int} second(s)` | 1 | 11 |
+| Given | `the character sheet is displayed` | 6 | 3 |
+| Then | `the character should be saved exactly once after changes stop` | 1 | 38 |
+| Then | `the save indicator should be in the lower-right corner` | 1 | 50 |
+| Then | `the save indicator should be visible` | 2 | 19 |
+| Then | `the save indicator should contain {string}` | 3 | 27 |
+| Then | `the save indicator should have subtle styling` | 1 | 54 |
+| Then | `the save indicator should show a single timestamp` | 1 | 42 |
+| Then | `the save indicator should show a timestamp` | 1 | 23 |
+| Then | `the save indicator should still be visible` | 1 | 46 |
+| Then | `the save timestamp should be updated` | 2 | 34 |
 
 ## basic-info-editing.steps.ts
 
@@ -210,24 +208,24 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I drag ability {string} before ability {string}` | 2 | 27 |
-| When | `I drag ability {string} onto cypher {string}` | 1 | 79 |
-| When | `I drag cypher {string} into the abilities section` | 1 | 63 |
-| Then | `the abilities should be in order {string}` | 5 | 48 |
-| Given | `the character has {int} abilities named {string}` | 5 | 4 |
+| When | `I drag ability {string} before ability {string}` | 2 | 10 |
+| When | `I drag ability {string} onto cypher {string}` | 1 | 34 |
+| When | `I drag cypher {string} into the abilities section` | 1 | 27 |
+| Then | `the abilities should be in order {string}` | 5 | 20 |
+| Given | `the character has {int} abilities named {string}` | 5 | 3 |
 
 ## card-reordering.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I drag cypher {string} after cypher {string}` | 1 | 40 |
-| When | `I drag cypher {string} before cypher {string}` | 3 | 20 |
-| When | `I hover over cypher {string}` | 1 | 90 |
-| When | `I start dragging cypher {string}` | 2 | 65 |
-| Given | `the character has {int} cyphers named {string}` | 9 | 4 |
-| Then | `the cypher {string} should have a dragging visual state` | 1 | 126 |
-| Then | `the cyphers should be in order {string}` | 7 | 109 |
-| Then | `the cyphers should be visually in order {string}, {string}, {string}` | 1 | 137 |
+| When | `I drag cypher {string} after cypher {string}` | 1 | 25 |
+| When | `I drag cypher {string} before cypher {string}` | 3 | 18 |
+| When | `I hover over cypher {string}` | 1 | 36 |
+| When | `I start dragging cypher {string}` | 2 | 32 |
+| Given | `the character has {int} cyphers named {string}` | 9 | 11 |
+| Then | `the cypher {string} should have a dragging visual state` | 1 | 47 |
+| Then | `the cyphers should be in order {string}` | 7 | 40 |
+| Then | `the cyphers should be visually in order {string}, {string}, {string}` | 1 | 54 |
 
 ## character-display.steps.ts
 
@@ -248,37 +246,37 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Then | `a file export should be triggered` | 1 | 27 |
-| When | `I export the character` | 5 | 19 |
-| Given | `the character has name {string}` | 3 | 5 |
-| Then | `the exported file should contain all character properties` | 2 | 39 |
-| Then | `the exported file should have an exportDate` | 2 | 88 |
-| Then | `the exported file should have schemaVersion {string}` | 2 | 80 |
-| Then | `the exported file should have version {string}` | 2 | 72 |
-| Then | `the exported filename should be {string}` | 2 | 32 |
+| Then | `a file export should be triggered` | 1 | 11 |
+| When | `I export the character` | 5 | 7 |
+| Given | `the character has name {string}` | 3 | 3 |
+| Then | `the exported file should contain all character properties` | 2 | 22 |
+| Then | `the exported file should have an exportDate` | 2 | 40 |
+| Then | `the exported file should have schemaVersion {string}` | 2 | 33 |
+| Then | `the exported file should have version {string}` | 2 | 26 |
+| Then | `the exported filename should be {string}` | 2 | 15 |
 
 ## character-file-import.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I import a valid character file {string}` | 4 | 85 |
-| Then | `the character {string} should still be displayed` | 1 | 93 |
-| Then | `the previous character should be replaced` | 1 | 99 |
+| When | `I import a valid character file {string}` | 4 | 3 |
+| Then | `the character {string} should still be displayed` | 1 | 10 |
+| Then | `the previous character should be replaced` | 1 | 17 |
 
 ## character-storage.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `a character is currently displayed` | 2 | 4 |
-| Then | `all character data should be preserved` | 2 | 68 |
-| Then | `all character sections should show data` | 2 | 38 |
-| Then | `all sections should display empty state messages` | 2 | 14 |
-| When | `I click the "Load" button` | 2 | 28 |
-| Then | `the character {string} should be displayed` | 3 | 33 |
-| Given | `the character sheet is empty` | 4 | 24 |
-| Then | `the character sheet should show empty states` | 2 | 8 |
-| Then | `the character should be displayed` | 1 | 57 |
-| Then | `the same character should still be displayed` | 1 | 63 |
+| Given | `a character is currently displayed` | 2 | 3 |
+| Then | `all character data should be preserved` | 2 | 42 |
+| Then | `all character sections should show data` | 2 | 30 |
+| Then | `all sections should display empty state messages` | 2 | 11 |
+| When | `I click the "Load" button` | 2 | 19 |
+| Then | `the character {string} should be displayed` | 3 | 23 |
+| Given | `the character sheet is empty` | 4 | 15 |
+| Then | `the character sheet should show empty states` | 2 | 7 |
+| Then | `the character should be displayed` | 1 | 34 |
+| Then | `the same character should still be displayed` | 1 | 38 |
 
 ## clock.steps.ts
 
@@ -290,10 +288,10 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I drag {string} after {string} in the {string} collection` | 1 | 77 |
-| When | `I drag {string} before {string} in the {string} collection` | 1 | 65 |
-| Given | `the {string} collection holds {string}` | 2 | 53 |
-| Then | `the {string} collection should be in order {string}` | 2 | 93 |
+| When | `I drag {string} after {string} in the {string} collection` | 1 | 17 |
+| When | `I drag {string} before {string} in the {string} collection` | 1 | 10 |
+| Given | `the {string} collection holds {string}` | 2 | 3 |
+| Then | `the {string} collection should be in order {string}` | 2 | 24 |
 
 ## combat.steps.ts
 
@@ -317,182 +315,182 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I click the "New" button` | 3 | 5 |
-| When | `I press the Escape key` | 2 | 10 |
-| When | `I reload the page` | 24 | 14 |
-| When | `I reload the page immediately` | 1 | 27 |
+| When | `I click the "New" button` | 3 | 3 |
+| When | `I reload the page` | 25 | 7 |
+| When | `I reload the page immediately` | 1 | 11 |
 
 ## data-validation.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Then | `all character data should be correctly displayed` | 1 | 76 |
-| When | `I import a character file with tier {int}` | 1 | 53 |
-| When | `I import a valid character file with matching schema version` | 3 | 40 |
-| Then | `the character name should still be {string}` | 1 | 87 |
-| Then | `the character should be imported successfully` | 1 | 70 |
-| Then | `the tier should have been adjusted to {string}` | 1 | 63 |
-| Then | `the tier should still be {string}` | 1 | 95 |
+| Then | `all character data should be correctly displayed` | 1 | 25 |
+| When | `I import a character file with tier {int}` | 1 | 10 |
+| When | `I import a valid character file with matching schema version` | 3 | 3 |
+| Then | `the character name should still be {string}` | 1 | 29 |
+| Then | `the character should be imported successfully` | 1 | 21 |
+| Then | `the tier should have been adjusted to {string}` | 1 | 14 |
+| Then | `the tier should still be {string}` | 1 | 36 |
 
 ## export-enhancement.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Then | `a file download should be triggered` | 1 | 165 |
-| When | `I cancel the file save dialog` | 1 | 94 |
-| When | `I click the Export button` | 7 | 89 |
-| When | `I click the Quick Export button` | 1 | 100 |
-| When | `I click the Save As button` | 1 | 111 |
-| Then | `I should not see an {string} button` | 1 | 132 |
-| Then | `I should see a {string} button` | 2 | 127 |
-| Then | `I should see an {string} button` | 2 | 122 |
-| When | `I view the export buttons` | 1 | 85 |
-| Given | `my browser does not support File System Access API` | 1 | 43 |
-| Given | `my browser supports File System Access API` | 7 | 5 |
-| Then | `no file should be saved` | 1 | 204 |
-| Given | `the character name is {string}` | 1 | 71 |
-| Then | `the download filename should contain {string}` | 1 | 174 |
-| Then | `the download should have correct file structure` | 1 | 182 |
-| Then | `the Export button should still be visible` | 1 | 212 |
-| Then | `the export dialog should be triggered` | 1 | 230 |
-| Then | `the export dialog should be triggered with filename containing {string}` | 1 | 138 |
-| Then | `the exported data should have correct structure` | 1 | 151 |
-| Then | `the file should be saved without prompting` | 1 | 217 |
-| Then | `the suggested filename should be {string}` | 1 | 196 |
+| Then | `a file download should be triggered` | 1 | 58 |
+| When | `I cancel the file save dialog` | 1 | 23 |
+| When | `I click the Export button` | 7 | 19 |
+| When | `I click the Quick Export button` | 1 | 27 |
+| When | `I click the Save As button` | 1 | 31 |
+| Then | `I should not see an {string} button` | 1 | 43 |
+| Then | `I should see a {string} button` | 2 | 39 |
+| Then | `I should see an {string} button` | 2 | 35 |
+| When | `I view the export buttons` | 1 | 15 |
+| Given | `my browser does not support File System Access API` | 1 | 7 |
+| Given | `my browser supports File System Access API` | 7 | 3 |
+| Then | `no file should be saved` | 1 | 80 |
+| Given | `the character name is {string}` | 1 | 11 |
+| Then | `the download filename should contain {string}` | 1 | 62 |
+| Then | `the download should have correct file structure` | 1 | 69 |
+| Then | `the Export button should still be visible` | 1 | 84 |
+| Then | `the export dialog should be triggered` | 1 | 92 |
+| Then | `the export dialog should be triggered with filename containing {string}` | 1 | 47 |
+| Then | `the exported data should have correct structure` | 1 | 54 |
+| Then | `the file should be saved without prompting` | 1 | 88 |
+| Then | `the suggested filename should be {string}` | 1 | 73 |
 
 ## grid-merge-split.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `{string} and {string} are in a grid` | 4 | 58 |
-| Then | `{string} should be in its own row` | 9 | 77 |
-| When | `I drag the {string} section onto the {zone} of the {string} section` | 10 | 7 |
-| Then | `the {string} section should be the last section` | 2 | 48 |
-| Then | `the grid should show {string} on the left and {string} on the right` | 7 | 14 |
-| Then | `the layout should still be the default layout` | 3 | 32 |
-| Then | `the saved layout should pair {string} on the left and {string} on the right` | 1 | 40 |
+| Given | `{string} and {string} are in a grid` | 4 | 36 |
+| Then | `{string} should be in its own row` | 9 | 43 |
+| When | `I drag the {string} section onto the {zone} of the {string} section` | 11 | 4 |
+| Then | `the {string} section should be the last section` | 2 | 29 |
+| Then | `the grid should show {string} on the left and {string} on the right` | 7 | 11 |
+| Then | `the layout should still be the default layout` | 3 | 18 |
+| Then | `the saved layout should pair {string} on the left and {string} on the right` | 1 | 22 |
 
 ## i18n.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Then | `artifact level labels should display {string}` | 1 | 96 |
-| Then | `cypher level labels should display {string}` | 1 | 86 |
-| Given | `I am on the character sheet page with {string}` | 13 | 9 |
+| Then | `artifact level labels should display {string}` | 1 | 173 |
+| Then | `cypher level labels should display {string}` | 1 | 166 |
+| Given | `I am on the character sheet page with {string}` | 13 | 7 |
 | When | `I navigate to the page with {string}` | 1 | 14 |
-| Then | `the artifacts heading should be {string}` | 1 | 91 |
-| Then | `the background field label should be {string}` | 1 | 109 |
-| Then | `the cyphers heading should be {string}` | 1 | 81 |
-| Then | `the empty abilities message should be {string}` | 1 | 157 |
-| Then | `the empty artifacts message should be {string}` | 1 | 126 |
-| Then | `the empty background message should be {string}` | 1 | 136 |
-| Then | `the empty cyphers message should be {string}` | 1 | 121 |
-| Then | `the empty equipment message should be {string}` | 1 | 152 |
-| Then | `the empty notes message should be {string}` | 1 | 144 |
-| Then | `the empty oddities message should be {string}` | 1 | 131 |
-| Then | `the intellect stat should display {string}` | 1 | 55 |
-| Given | `the language is set to {string}` | 3 | 4 |
-| Then | `the language should remain German` | 1 | 162 |
-| Then | `the load button should display {string}` | 3 | 29 |
-| Then | `the might stat should display {string}` | 1 | 44 |
-| Then | `the new button should display {string}` | 3 | 34 |
-| Then | `the notes field label should be {string}` | 1 | 115 |
-| Then | `the oddities heading should be {string}` | 1 | 104 |
-| Then | `the page should declare its language as {string}` | 2 | 167 |
-| Then | `the page title should be {string}` | 2 | 24 |
-| Then | `the page title should be in English` | 2 | 19 |
-| Then | `the speed stat should display {string}` | 1 | 50 |
-| Then | `the stat current label should be {string}` | 1 | 74 |
-| Then | `the stat edge label should be {string}` | 1 | 67 |
-| Then | `the stat pool label should be {string}` | 1 | 60 |
-| Then | `the stats heading should be {string}` | 1 | 39 |
+| Then | `the artifacts heading should be {string}` | 1 | 82 |
+| Then | `the background field label should be {string}` | 1 | 96 |
+| Then | `the cyphers heading should be {string}` | 1 | 75 |
+| Then | `the empty abilities message should be {string}` | 1 | 138 |
+| Then | `the empty artifacts message should be {string}` | 1 | 117 |
+| Then | `the empty cyphers message should be {string}` | 1 | 110 |
+| Then | `the empty equipment message should be {string}` | 1 | 131 |
+| Then | `the empty oddities message should be {string}` | 1 | 124 |
+| Then | `the intellect stat should display {string}` | 1 | 68 |
+| Given | `the language is set to {string}` | 5 | 3 |
+| Then | `the language should remain German` | 1 | 25 |
+| Then | `the load button should display {string}` | 3 | 33 |
+| Then | `the might stat should display {string}` | 1 | 54 |
+| Then | `the new button should display {string}` | 3 | 40 |
+| Then | `the notes field label should be {string}` | 1 | 103 |
+| Then | `the oddities heading should be {string}` | 1 | 89 |
+| Then | `the page should declare its language as {string}` | 2 | 180 |
+| Then | `the page title should be {string}` | 2 | 29 |
+| Then | `the page title should be in English` | 2 | 21 |
+| Then | `the speed stat should display {string}` | 1 | 61 |
+| Then | `the stat current label should be {string}` | 1 | 159 |
+| Then | `the stat edge label should be {string}` | 1 | 152 |
+| Then | `the stat pool label should be {string}` | 1 | 145 |
+| Then | `the stats heading should be {string}` | 1 | 47 |
 
 ## import-error-messages.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I import a file without character data` | 2 | 6 |
-| Then | `the alert should read {string}` | 2 | 14 |
+| When | `I import a file without character data` | 2 | 3 |
+| Then | `the alert should read {string}` | 2 | 7 |
 
 ## layout-edit-mode.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I click the Edit Layout button` | 1 | 5 |
-| When | `I click the Exit Edit Layout button` | 2 | 10 |
-| When | `I click the Reset Layout button` | 1 | 15 |
-| Given | `I have customized the layout` | 8 | 91 |
-| Given | `I have the default layout` | 3 | 127 |
-| Given | `I open the settings panel` | 2 | 104 |
-| Then | `I should see layout edit mode is active` | 1 | 20 |
-| Then | `I should see the {string} button` | 1 | 67 |
-| Then | `I should see visual indicators on rearrangeable sections` | 1 | 30 |
-| Then | `it should be touch-friendly` | 1 | 78 |
-| Given | `layout edit mode is active` | 34 | 41 |
-| Then | `layout edit mode should be inactive` | 1 | 50 |
-| Then | `the {string} option should be enabled` | 1 | 118 |
-| Then | `the layout should return to the default arrangement` | 1 | 108 |
-| Then | `the visual indicators should be removed` | 1 | 60 |
+| When | `I click the Edit Layout button` | 1 | 3 |
+| When | `I click the Exit Edit Layout button` | 2 | 7 |
+| When | `I click the Reset Layout button` | 1 | 11 |
+| Given | `I have customized the layout` | 8 | 46 |
+| Given | `I have the default layout` | 5 | 71 |
+| Given | `I open the settings panel` | 2 | 59 |
+| Then | `I should see layout edit mode is active` | 1 | 15 |
+| Then | `I should see the {string} button` | 1 | 38 |
+| Then | `I should see visual indicators on rearrangeable sections` | 1 | 19 |
+| Then | `it should be touch-friendly` | 1 | 42 |
+| Given | `layout edit mode is active` | 34 | 26 |
+| Then | `layout edit mode should be inactive` | 1 | 30 |
+| Then | `the {string} option should be enabled` | 1 | 67 |
+| Then | `the layout should return to the default arrangement` | 1 | 63 |
+| Then | `the visual indicators should be removed` | 1 | 34 |
 
 ## layout-import-export.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I choose to {string}` | 4 | 103 |
-| When | `I dismiss the layout choice prompt with the Escape key` | 1 | 81 |
-| Given | `I have a character file with a different layout` | 5 | 38 |
-| Given | `I have a character file with the default layout` | 1 | 42 |
-| Given | `I have a character file with the default layout that sets the {string} section to {int} column(s)` | 1 | 50 |
-| Given | `I have a character file without a layout` | 1 | 46 |
-| Given | `I have set the {string} section to {int} column(s)` | 1 | 60 |
-| When | `I import the character file` | 8 | 69 |
-| Then | `I should not see a layout choice prompt` | 5 | 87 |
-| Then | `I should see a layout choice prompt` | 1 | 77 |
-| Then | `I should see options to {string} or {string}` | 1 | 91 |
-| Then | `the {string} option should have focus` | 1 | 99 |
-| Then | `the {string} section should be set to {int} column(s)` | 2 | 111 |
-| Then | `the exported file should contain the layout configuration` | 1 | 25 |
-| Then | `the imported character should be shown` | 5 | 107 |
+| When | `I choose to {string}` | 5 | 82 |
+| When | `I dismiss the layout choice prompt with the Escape key` | 1 | 63 |
+| Given | `I have a character file with a different layout` | 5 | 7 |
+| Given | `I have a character file with the default layout` | 1 | 11 |
+| Given | `I have a character file with the default layout that sets the {string} section to {int} column(s)` | 1 | 19 |
+| Given | `I have a character file with the default layout that sets the {string} section to {int} column(s) and an unknown section to {int} column(s)` | 2 | 26 |
+| Given | `I have a character file without a layout` | 1 | 15 |
+| Given | `I have saved the {string} section as {int} column(s) and an unknown section as {int} column(s)` | 1 | 44 |
+| Given | `I have set the {string} section to {int} column(s)` | 2 | 37 |
+| When | `I import the character file` | 10 | 51 |
+| Then | `I should not see a layout choice prompt` | 5 | 67 |
+| Then | `I should see a layout choice prompt` | 1 | 59 |
+| Then | `I should see options to {string} or {string}` | 1 | 71 |
+| Then | `the {string} option should have focus` | 1 | 78 |
+| Then | `the {string} section should be set to {int} column(s)` | 3 | 90 |
+| Then | `the exported file should contain the layout configuration` | 1 | 3 |
+| Then | `the import note should read {string}` | 1 | 55 |
+| Then | `the imported character should be shown` | 5 | 86 |
 
 ## pwa-support.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `a newer version of the character sheet is published` | 1 | 56 |
-| When | `I accept the newer version` | 1 | 74 |
-| Given | `I have opened the character sheet before` | 3 | 42 |
-| When | `I lose my connection` | 2 | 47 |
-| Then | `I should be told that a newer version is available` | 1 | 70 |
-| Then | `the character sheet should be displayed` | 1 | 51 |
-| Then | `the character sheet should be installable as an app` | 1 | 22 |
-| Then | `the newer version of the character sheet should be running` | 1 | 82 |
+| When | `a newer version of the character sheet is published` | 1 | 19 |
+| When | `I accept the newer version` | 1 | 31 |
+| Given | `I have opened the character sheet before` | 3 | 7 |
+| When | `I lose my connection` | 2 | 11 |
+| Then | `I should be told that a newer version is available` | 1 | 27 |
+| Then | `the character sheet should be displayed` | 1 | 15 |
+| Then | `the character sheet should be installable as an app` | 1 | 3 |
+| Then | `the newer version of the character sheet should be running` | 1 | 35 |
 
 ## recovery-damage-track.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Then | `all recovery checkboxes should be unchecked` | 1 | 145 |
-| When | `I change my recovery modifier to {int}` | 1 | 155 |
-| When | `I click the {string} recovery checkbox` | 1 | 159 |
-| When | `I select the {string} damage status` | 1 | 166 |
-| Then | `I should see {int} damage status options` | 1 | 48 |
-| Then | `I should see {int} recovery roll checkboxes` | 1 | 18 |
-| Then | `I should see {string} in the recovery section` | 3 | 133 |
-| Then | `I should see a section titled {string}` | 2 | 7 |
+| Then | `all recovery checkboxes should be unchecked` | 1 | 108 |
+| When | `I change my recovery modifier to {int}` | 1 | 112 |
+| When | `I click the {string} recovery checkbox` | 1 | 116 |
+| When | `I select the {string} damage status` | 1 | 123 |
+| Then | `I should see {int} damage status options` | 1 | 49 |
+| Then | `I should see {int} recovery roll checkboxes` | 1 | 14 |
+| Then | `I should see {string} in the recovery section` | 3 | 97 |
+| Then | `I should see a section titled {string}` | 2 | 3 |
 | Then | `I should see damage status {string}` | 1 | 53 |
-| Then | `I should see damage status {string} with description {string}` | 2 | 58 |
-| Then | `I should see recovery roll {string} with time {string}` | 4 | 23 |
-| Then | `I should see the recovery modifier display {string}` | 1 | 12 |
-| Then | `the {string} radio button should be selected` | 4 | 84 |
-| Then | `the {string} radio button should not be selected` | 6 | 90 |
-| Then | `the {string} recovery checkbox should be checked` | 2 | 36 |
+| Then | `I should see damage status {string} with description {string}` | 2 | 57 |
+| Then | `I should see recovery roll {string} with time {string}` | 4 | 21 |
+| Then | `I should see the recovery modifier display {string}` | 1 | 7 |
+| Then | `the {string} radio button should be selected` | 4 | 68 |
+| Then | `the {string} radio button should not be selected` | 6 | 75 |
+| Then | `the {string} recovery checkbox should be checked` | 2 | 35 |
 | Then | `the {string} recovery checkbox should be unchecked` | 3 | 42 |
-| Given | `the character has {string} recovery used` | 1 | 32 |
-| Given | `the character has recovery modifier {int}` | 2 | 112 |
-| Given | `the character is {string}` | 3 | 67 |
-| Given | `the character is new` | 1 | 138 |
-| Then | `the damage track section should have red styling` | 1 | 104 |
-| Then | `the recovery rolls section should have green styling` | 1 | 96 |
+| Given | `the character has {string} recovery used` | 1 | 28 |
+| Given | `the character has recovery modifier {int}` | 2 | 90 |
+| Given | `the character is {string}` | 3 | 64 |
+| Given | `the character is new` | 1 | 104 |
+| Then | `the damage track section should have red styling` | 1 | 86 |
+| Then | `the recovery rolls section should have green styling` | 1 | 82 |
 
 ## resource-tracker-editing.steps.ts
 
@@ -510,54 +508,53 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I switch the {string} section to {int} column\(s)` | 1 | 22 |
-| Then | `the {string} heading row should stay inside its frame` | 1 | 95 |
-| Then | `the {string} section should offer a column switch` | 1 | 36 |
-| Then | `the {string} section should offer no column switch` | 3 | 44 |
-| Then | `the {string} section should show its cards in {int} column\(s)` | 7 | 9 |
-| Then | `the armor badge should not cover the add attack button` | 1 | 81 |
-| Then | `the max cyphers badge should be left of the {string} heading` | 1 | 67 |
-| Then | `the shins badge should be left of the {string} heading` | 1 | 74 |
+| Then | `every ability card's badges should stay inside the card` | 1 | 63 |
+| When | `I switch the {string} section to {int} column\(s)` | 1 | 17 |
+| Then | `the {string} heading row should stay inside its frame` | 1 | 56 |
+| Then | `the {string} section should offer a column switch` | 1 | 24 |
+| Then | `the {string} section should offer no column switch` | 3 | 31 |
+| Then | `the {string} section should show its cards in {int} column\(s)` | 8 | 3 |
+| Then | `the {word} pane should show its cyphers in {int} column\(s)` | 1 | 10 |
+| Then | `the armor badge should not cover the add attack button` | 1 | 52 |
+| Then | `the max cyphers badge should be left of the {string} heading` | 1 | 38 |
+| Then | `the shins badge should be left of the {string} heading` | 1 | 45 |
 
 ## section-drop-preview.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I hold the {string} section over the {zone} of the {string} section` | 11 | 48 |
-| When | `I hold the {string} section over the {zone} of the {string} section as the window shows it` | 1 | 57 |
-| When | `I keep still for a moment` | 9 | 86 |
-| When | `I release the section outside the sheet` | 2 | 90 |
-| When | `I release the section where it is` | 1 | 103 |
-| Then | `no drop preview should be shown` | 1 | 140 |
-| Given | `the {string} section is at the top of the window` | 1 | 64 |
-| Then | `the {string} section should not have moved up or down on screen` | 1 | 73 |
-| Then | `the {string} section should preview {string} in its place` | 1 | 119 |
-| Then | `the {string} section should preview {string} on its right` | 1 | 109 |
-| Then | `the row of {string} should preview {string} below it` | 1 | 129 |
+| When | `I hold the {string} section over the {zone} of the {string} section` | 11 | 4 |
+| When | `I hold the {string} section over the {zone} of the {string} section as the window shows it` | 1 | 11 |
+| When | `I keep still for a moment` | 9 | 32 |
+| When | `I release the section outside the sheet` | 2 | 36 |
+| When | `I release the section where it is` | 1 | 40 |
+| Then | `no drop preview should be shown` | 1 | 65 |
+| Given | `the {string} section is at the top of the window` | 1 | 18 |
+| Then | `the {string} section should not have moved up or down on screen` | 1 | 25 |
+| Then | `the {string} section should preview {string} in its place` | 1 | 51 |
+| Then | `the {string} section should preview {string} on its right` | 1 | 44 |
+| Then | `the row of {string} should preview {string} below it` | 1 | 58 |
 
 ## section-reordering.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I exit layout edit mode` | 2 | 101 |
-| Given | `I have moved the {string} section to the top` | 1 | 74 |
-| Given | `I have reordered sections` | 1 | 6 |
-| Then | `the {string} section should appear before the {string} section` | 19 | 44 |
-| Then | `the {string} section should still be at the top` | 1 | 109 |
-| Then | `the layout should be saved` | 1 | 26 |
-| Then | `the sections should remain in the new order` | 1 | 36 |
+| When | `I exit layout edit mode` | 2 | 17 |
+| Given | `I have moved the {string} section to the top` | 1 | 10 |
+| Then | `the {string} section should appear before the {string} section` | 20 | 3 |
+| Then | `the {string} section should still be at the top` | 1 | 21 |
 
 ## section-slide.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I drop the held section onto the {zone} of the {string} section` | 1 | 58 |
-| Given | `I prefer reduced motion` | 1 | 54 |
-| Then | `no section should have slid` | 1 | 199 |
-| Given | `section slides are recorded` | 4 | 28 |
-| Then | `the {string} section should be drawn above the {string} section while they slide` | 1 | 159 |
-| Then | `the {string} section should slide back to where it was` | 1 | 141 |
-| Then | `the {string} section should slide into its new place` | 4 | 127 |
+| When | `I drop the held section onto the {zone} of the {string} section` | 1 | 12 |
+| Given | `I prefer reduced motion` | 1 | 8 |
+| Then | `no section should have slid` | 1 | 40 |
+| Given | `section slides are recorded` | 4 | 4 |
+| Then | `the {string} section should be drawn above the {string} section while they slide` | 1 | 33 |
+| Then | `the {string} section should slide back to where it was` | 1 | 26 |
+| Then | `the {string} section should slide into its new place` | 4 | 19 |
 
 ## section-touch-drag.steps.ts
 
@@ -575,34 +572,32 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `I am viewing an old version with the version navigator visible` | 1 | 102 |
-| Given | `I am viewing the character sheet` | 1 | 5 |
-| When | `I click outside the settings panel` | 1 | 53 |
-| When | `I click the British flag icon` | 1 | 78 |
-| When | `I click the German flag icon` | 5 | 74 |
-| When | `I click the settings gear icon` | 2 | 37 |
-| Given | `I have opened the settings panel` | 9 | 49 |
-| Then | `I should be able to click the settings gear icon` | 1 | 30 |
-| Then | `I should see a {string} option` | 1 | 109 |
-| Then | `I should see a settings gear icon in the header` | 1 | 22 |
-| Then | `I should see the settings panel` | 2 | 41 |
-| Then | `the {string} option should be disabled` | 1 | 115 |
-| Given | `the browser offers no secure-origin cryptography` | 1 | 10 |
-| Given | `the interface is in German` | 1 | 92 |
-| Then | `the interface should display in English` | 1 | 87 |
-| Then | `the interface should display in German` | 1 | 82 |
-| Then | `the settings gear icon should still be visible` | 1 | 26 |
-| Then | `the settings panel should close` | 4 | 45 |
+| Given | `I am viewing the character sheet` | 1 | 3 |
+| When | `I click outside the settings panel` | 1 | 31 |
+| When | `I click the British flag icon` | 1 | 43 |
+| When | `I click the German flag icon` | 5 | 39 |
+| When | `I click the settings gear icon` | 3 | 15 |
+| Given | `I have opened the settings panel` | 9 | 27 |
+| When | `I press the Escape key` | 2 | 35 |
+| Then | `I should see a {string} option` | 1 | 59 |
+| Then | `I should see a settings gear icon in the header` | 1 | 11 |
+| Then | `I should see the settings panel` | 3 | 19 |
+| Then | `the {string} option should be disabled` | 1 | 63 |
+| Given | `the browser offers no secure-origin cryptography` | 1 | 7 |
+| Given | `the interface is in German` | 1 | 55 |
+| Then | `the interface should display in English` | 1 | 51 |
+| Then | `the interface should display in German` | 1 | 47 |
+| Then | `the settings panel should close` | 4 | 23 |
 
 ## sheet-toolbar.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I scroll to the bottom of the page` | 1 | 33 |
-| Then | `the Edit Layout button should be in view` | 1 | 62 |
-| Then | `the Edit Layout button should not overlap the character sheet` | 1 | 51 |
-| Then | `the version navigator should be in view` | 1 | 58 |
-| Then | `the version navigator should not overlap the character sheet` | 1 | 44 |
+| When | `I scroll to the bottom of the page` | 1 | 3 |
+| Then | `the Edit Layout button should be in view` | 1 | 25 |
+| Then | `the Edit Layout button should not overlap the character sheet` | 1 | 14 |
+| Then | `the version navigator should be in view` | 1 | 21 |
+| Then | `the version navigator should not overlap the character sheet` | 1 | 7 |
 
 ## stat-pool-editing.steps.ts
 
@@ -616,37 +611,37 @@ pattern this script does not understand):
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| Given | `the browser storage is full` | 5 | 5 |
-| When | `the browser storage works again` | 1 | 13 |
-| Then | `the save indicator should be inside the viewport` | 1 | 43 |
-| Then | `the save indicator should not contain {string}` | 1 | 36 |
-| Then | `the save indicator should not report a storage problem` | 1 | 32 |
-| Then | `the save indicator should report that changes could not be saved` | 1 | 23 |
-| Then | `the save indicator should report that storage is full` | 5 | 17 |
-| Given | `writing to the browser storage fails` | 1 | 9 |
+| Given | `the browser storage is full` | 5 | 3 |
+| When | `the browser storage works again` | 1 | 11 |
+| Then | `the save indicator should be inside the viewport` | 1 | 37 |
+| Then | `the save indicator should not contain {string}` | 1 | 30 |
+| Then | `the save indicator should not report a storage problem` | 1 | 26 |
+| Then | `the save indicator should report that changes could not be saved` | 1 | 19 |
+| Then | `the save indicator should report that storage is full` | 5 | 15 |
+| Given | `writing to the browser storage fails` | 1 | 7 |
 
 ## third-party-requests.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I open the character sheet and watch its requests` | 2 | 5 |
-| Then | `nothing should have been requested from another site` | 1 | 15 |
-| Then | `the {string} and {string} fonts should be loaded` | 2 | 23 |
+| When | `I open the character sheet and watch its requests` | 2 | 3 |
+| Then | `nothing should have been requested from another site` | 1 | 7 |
+| Then | `the {string} and {string} fonts should be loaded` | 2 | 11 |
 
 ## unreadable-character.steps.ts
 
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
-| When | `I choose {string} for the unreadable character` | 2 | 37 |
-| When | `I download the unreadable character` | 1 | 44 |
-| Then | `I should be asked what to do with the unreadable character` | 4 | 25 |
-| Then | `I should not be asked about an unreadable character` | 4 | 33 |
-| Then | `no unreadable data should be kept` | 2 | 79 |
-| Given | `the browser holds the unparseable character text {string}` | 1 | 16 |
-| Then | `the downloaded file should be named like {string}` | 1 | 50 |
-| Then | `the downloaded file should contain exactly {string}` | 1 | 63 |
-| Then | `the kept unreadable data should be {string}` | 4 | 72 |
-| Given | `the stored character data is the unreadable text {string}` | 4 | 9 |
+| When | `I choose {string} for the unreadable character` | 2 | 28 |
+| When | `I download the unreadable character` | 1 | 35 |
+| Then | `I should be asked what to do with the unreadable character` | 4 | 17 |
+| Then | `I should not be asked about an unreadable character` | 4 | 24 |
+| Then | `no unreadable data should be kept` | 2 | 60 |
+| Given | `the browser holds the unparseable character text {string}` | 1 | 10 |
+| Then | `the downloaded file should be named like {string}` | 1 | 39 |
+| Then | `the downloaded file should contain exactly {string}` | 1 | 46 |
+| Then | `the kept unreadable data should be {string}` | 4 | 53 |
+| Given | `the stored character data is the unreadable text {string}` | 4 | 3 |
 
 ## value-editor.steps.ts
 
@@ -676,8 +671,8 @@ pattern this script does not understand):
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
 | Then | `comparison view is still switched on in settings` | 1 | 45 |
-| Given | `comparison view is switched on in settings` | 23 | 4 |
-| Given | `I am viewing the comparison view` | 19 | 12 |
+| Given | `comparison view is switched on in settings` | 25 | 4 |
+| Given | `I am viewing the comparison view` | 21 | 12 |
 | When | `I move the {pane} pane to version {int}` | 4 | 30 |
 | When | `I restore the version in the {pane} pane` | 3 | 37 |
 | When | `I return to editing` | 2 | 41 |
@@ -685,11 +680,13 @@ pattern this script does not understand):
 | When | `I step the {pane} pane forward to the next version` | 1 | 23 |
 | When | `I switch on comparison view in settings` | 2 | 8 |
 | Then | `my history gains a version restored from version {int}` | 2 | 79 |
-| Then | `nothing in the comparison view can be edited` | 1 | 132 |
+| Then | `nothing in the comparison view can be edited` | 1 | 146 |
 | Then | `the {pane} pane can restore its version` | 1 | 71 |
 | Then | `the {pane} pane cannot restore its version` | 1 | 75 |
 | Then | `the {pane} pane does not show the cypher {string}` | 4 | 125 |
 | Then | `the {pane} pane shows my character as it was in version {int}` | 1 | 64 |
+| Then | `the {pane} pane shows the background {string}` | 1 | 132 |
+| Then | `the {pane} pane shows the notes {string}` | 1 | 139 |
 | Then | `the {pane} pane shows version {int}` | 10 | 57 |
 | Then | `the {word} is highlighted yellow in both panes` | 1 | 97 |
 | Then | `the {word} is not highlighted in either pane` | 1 | 104 |
@@ -721,22 +718,23 @@ pattern this script does not understand):
 | When | `I return to the latest version` | 1 | 81 |
 | Then | `I see my character as it was in version {int}` | 12 | 201 |
 | When | `I step back {int} times in quick succession` | 1 | 70 |
-| When | `I step back to the previous version` | 25 | 62 |
+| When | `I step back to the previous version` | 26 | 62 |
 | When | `I step forward to the next version` | 4 | 66 |
 | When | `I undo with Ctrl+Z` | 19 | 97 |
-| Given | `my character has a history of {int} versions` | 47 | 11 |
+| Given | `my character has a history of {int} versions` | 48 | 11 |
 | Given | `my character has a history of {int} versions with different data` | 1 | 18 |
 | Given | `my character has a portrait` | 3 | 50 |
 | Given | `my character has no history yet` | 5 | 4 |
 | Then | `my character sheet shows the name it had before my edits` | 3 | 129 |
 | When | `my edits have settled into a version` | 26 | 85 |
 | When | `my edits start to be saved as a version` | 1 | 89 |
-| Given | `my history has a version in which I added the cypher {string}` | 1 | 245 |
+| Given | `my history has a version in which I added the cypher {string}` | 2 | 252 |
 | Given | `my history has a version in which I changed` | 1 | 231 |
 | Given | `my history has a version in which I changed my name to {string}, followed by one in which I changed my tier to {int}` | 1 | 238 |
-| Given | `my history has a version in which I changed the effect of the cypher {string}` | 1 | 259 |
-| Given | `my history has a version in which I removed the cypher {string}` | 1 | 252 |
-| Given | `my history has a version in which I renamed the cypher {string} to {string}` | 1 | 266 |
+| Given | `my history has a version in which I changed the effect of the cypher {string}` | 1 | 266 |
+| Given | `my history has a version in which I cleared my background and notes` | 1 | 245 |
+| Given | `my history has a version in which I removed the cypher {string}` | 1 | 259 |
+| Given | `my history has a version in which I renamed the cypher {string} to {string}` | 1 | 273 |
 | Given | `my history holds an old version recorded as {string} for a name change and an added ability` | 1 | 39 |
 | Given | `my history holds an old version recorded as {string} for an added cypher` | 2 | 32 |
 | Given | `my Might pool went from {int} to {int} to {int}` | 1 | 25 |
@@ -755,7 +753,7 @@ pattern this script does not understand):
 | Then | `the navigator describes this version as {string}` | 15 | 183 |
 | Then | `the navigator gives the age of this version as {string}` | 2 | 194 |
 | Then | `the navigator is hidden` | 2 | 117 |
-| Then | `the navigator shows version {int} of {int}` | 28 | 140 |
+| Then | `the navigator shows version {int} of {int}` | 29 | 140 |
 | Then | `the original version has been dropped` | 2 | 208 |
 
 ## viewport.steps.ts
@@ -763,5 +761,5 @@ pattern this script does not understand):
 | Keyword | Phrase | Uses | Line |
 | --- | --- | ---: | ---: |
 | Then | `the page should not scroll horizontally` | 2 | 12 |
-| Given | `the viewport is {int} pixels wide` | 38 | 9 |
+| Given | `the viewport is {int} pixels wide` | 41 | 9 |
 
