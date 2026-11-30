@@ -97,8 +97,9 @@ live entry in the catalog below, not an invented one.
 **Vocabulary:** every step phrase the suite already understands is listed in
 `tests/e2e/STEP_CATALOG.md`, with usage counts and the file that implements it.
 Search it before writing a step; reuse an existing phrase exactly rather than
-inventing a near-synonym. Regenerate with `npm run docs:steps`; `npm run
-check:steps` fails on unused step definitions or a stale catalog.
+inventing a near-synonym. The catalog is a local, generated file, not
+committed: `npm install` / `npm ci` creates it, and `npm run docs:steps`
+regenerates it. `npm run check:steps` fails on unused step definitions.
 
 ### Phrasing Conventions
 

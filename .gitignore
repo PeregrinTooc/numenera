@@ -18,4 +18,5 @@ mutation-test.log
 .DS_Store
 test-character.numenera
 graphify-out
+tests/e2e/STEP_CATALOG.md
 .superpowers/
