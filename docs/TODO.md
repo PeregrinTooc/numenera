@@ -69,16 +69,6 @@ checked template class names, not the look. Needs its own design (Rule 2).
   Cucumber on the Playwright library, so the comparison and baseline store are
   ours to write.
 
-### E2E: Vite Re-optimises Dependencies Mid-Run
-
-The first dev-mode E2E run after a commit that adds a new bare import (e.g.
-`lit-html/directives/if-defined.js`) can fail a few scenarios in the Before hook
-with "Execution context was destroyed": Vite discovers the dependency on first
-request, re-optimises and reloads the page. Starting the server in
-`scripts/e2e.js` with `optimizeDeps: { force: true }` scans imports up front at
-the cost of a few seconds per run. CI runs the production build and is not
-affected.
-
 ### Stop Growing a Home-Made Component Framework
 
 **Overview**  

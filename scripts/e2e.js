@@ -27,7 +27,11 @@ function freePort() {
 
 async function startServer(prod, port) {
   if (prod) return preview({ preview: { port, strictPort: true } });
-  const server = await createServer({ server: { port, strictPort: true } });
+  const server = await createServer({
+    server: { port, strictPort: true },
+    // A cached scan misses imports added since; finding one mid-run reloads the page under test.
+    optimizeDeps: { force: true },
+  });
   return server.listen();
 }
 
