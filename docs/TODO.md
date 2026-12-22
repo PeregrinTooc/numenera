@@ -72,25 +72,9 @@ checked template class names, not the look. Needs its own design (Rule 2).
 ### Stop Growing a Home-Made Component Framework
 
 **Overview**  
-lit-html renders the sheet, but getting state changes onto the screen is
-hand-built, and it is growing into a framework of its own (about 1,000 lines in
-`src/app/appEvents.ts`, `renderCharacterSheet.ts`,
-`components/helpers/{characterEvents,SheetSections,CollectionBehavior,CardEditorBehavior,cardFormFields}.ts`
-and `services/{modalService,modalContainer,modalBehavior,focusTrappingBehavior}.ts`):
+Step 1, one character store, is in flight: see `CURRENT_FEATURE.md`. What
+remains is hand-built infrastructure that is growing into a framework of its own:
 
-- **Re-rendering by hand-routed events.** Components dispatch
-  `character-updated`, `cyphers-updated`, `collection-updated`,
-  `recovery-updated` and `settings-updated`. A table in `appEvents.ts` maps
-  them to `rerenderSection`, and `SheetSections` gives each card section its
-  own lit-html root so it can be re-rendered alone. Comments there record the
-  bugs this produced: a double-render flash, listeners stacking once per
-  render, a section with "no host of its own". Every new section touches the
-  event name, the table and the render roots.
-- **Two ways of changing state.** Field edits build a new character
-  (`applyFieldUpdate`) and re-render the sheet; collections overwrite arrays on
-  the shared character object (`writeCollection`, `Object.assign`) and fire
-  events. `ctx.currentCharacter`, `ctx.characterBeforeUpdate` and
-  `versionState`'s latest character are kept in step by hand.
 - **A dialog system.** `ModalService`, `ModalContainer`, `ModalBehavior` and
   `FocusTrappingBehavior` rebuild what the native `<dialog>` element with
   `showModal()` provides: top layer, Escape, an inert page behind it.
@@ -101,17 +85,12 @@ interaction design, not framework creep, and stays.
 
 **Goals**
 
-1. **One character store.** One owner, immutable updates, subscribers
-   re-render on change. lit-html's diffing keeps whole-sheet re-renders cheap.
-   Keyed lists (lit's `repeat` directive) should remove the reorder flash the
-   per-section roots were added for. Removes the event-routing table and the
-   second update style.
-2. **Native `<dialog>` for modals.** Removes most of the modal and focus-trap
+1. **Native `<dialog>` for modals.** Removes most of the modal and focus-trap
    code. Decide first: with a native dialog, Tab can move focus to the
    browser's own controls, so `card-modal-focus-trap.feature` and
    `value-editor.feature`'s "Tabbing never leaves the editor" need a decision
    on whether that is acceptable.
-3. **Only if lifecycle pain remains after 1 and 2:** reconsider LitElement in
+2. **Only if lifecycle pain remains after the store and 1:** reconsider LitElement in
    light DOM (`createRenderRoot() { return this; }`). That answers the
    shadow-DOM objection in `docs/ARCHITECTURE.md`, the main reason it was
    rejected. Update the ARCHITECTURE decision record either way.
@@ -122,7 +101,7 @@ Each step is a refactor under the existing suite (Rule 6), done one at a time.
 
 - No new feature file: user-visible behaviour does not change, and the whole
   existing suite must stay green through each step.
-- Step 2 may change the focus-trap scenarios named above, depending on the
+- Step 1 may change the focus-trap scenarios named above, depending on the
   decision.
 
 ### Multiple Images
