@@ -9,7 +9,6 @@ import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 import type { CharacterVersion } from "@/types/versionHistory";
 import type { VersionHistoryService } from "@/services/versionHistoryService";
-import type { ConflictDetectionService } from "@/services/conflictDetectionService";
 import { SystemClock, type Clock } from "@/services/clock";
 import { ManualClock } from "@/services/manualClock";
 import type { AutoSaveService } from "@/services/autoSaveService";
@@ -28,7 +27,6 @@ declare global {
       clearVersions: () => Promise<void>;
     };
     __versionHistoryService?: VersionHistoryService | null;
-    __conflictDetectionService?: ConflictDetectionService | null;
     /** E2E flag, set before boot: run the app on a clock that moves only when advanced. */
     __useManualClock?: boolean;
     /** The app's clock when `__useManualClock` is set; E2E drivers advance it. */

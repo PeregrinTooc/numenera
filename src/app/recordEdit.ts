@@ -6,12 +6,10 @@ import { showContinuingNotice } from "./continuingNotice";
 import { syncVersionWarning } from "./versionBanner";
 
 /**
- * Tell conflict detection, version history and auto-save about a change the
- * user made. The store must already hold `after`: auto-save writes it.
+ * Tell version history and auto-save about a change the user made.
+ * The store must already hold `after`: auto-save writes it.
  */
 export function recordEdit(ctx: AppContext, before: Character, after: Character): void {
-  window.__conflictDetectionService?.markDirty(after);
-
   const service = activeHistoryService(ctx);
   if (ctx.versionState?.isViewingOldVersion()) {
     // Edits still waiting to be recorded were made to the latest version, not
