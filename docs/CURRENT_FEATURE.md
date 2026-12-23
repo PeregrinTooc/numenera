@@ -98,7 +98,8 @@ Each step is one commit with the whole suite green.
 2. **Cards.** `CollectionSection` and `CollectionDragReorder` use `edit`.
 3. **Recovery, damage, type, portrait, text fields.** Fixes bug 2.
 4. **Undo and redo.** Fixes bug 1.
-5. **Version navigation.** The store owns the displayed character. Fixes bug 4.
+5. **Version navigation.** The store owns the displayed character. Fixes bug 4
+   and adds the "Continuing from version …" notice (both locales).
 6. **Conflict detection** subscribes to the store. Fixes bug 3.
 7. **One render root.** Key the card lists, then drop the section roots, the
    events and what is left of the event table.
@@ -112,7 +113,8 @@ The existing suite guards the refactoring. New scenarios for the bugs:
 - `basic-info-editing.feature`: "An uploaded portrait appears at once" and
   "A removed portrait disappears at once"
 - `version-history-navigation.feature`: "An edit to an old version stays on screen
-  once it is recorded"
+  once it is recorded", "Editing an old version tells me I am continuing from it"
+  and "Undoing that edit returns me to the old version"
 - Conflict detection has no feature file yet: `tab-conflict.feature`, "Changing a
   card warns me when another tab has saved a newer version"
 
@@ -129,14 +131,20 @@ The existing suite guards the refactoring. New scenarios for the bugs:
 - **Unit tests** construct components with a character and listen for the old
   events (9 files), so they change with their component.
 
-## Decisions needed
+## Decisions
 
-1. **Fix the four bugs as part of this work?** Recommended: the store fixes each
-   almost for free, and keeping the refactoring strictly behaviour-preserving
-   would mean rebuilding the bugs.
-2. **Editing an old version:** the edited copy becomes the new latest character
-   and stays on screen. Recommended, because storage and history already do this.
-   The alternative is to make old versions read-only until restored.
+1. **Editing an old version continues from it** (decided 2026-12-23). The edited
+   copy becomes the latest character and stays on screen. On the first edit the
+   old-version banner gives way to a notice: "Continuing from version 1. Your
+   newer version is still in the history." Read-only old versions and a
+   confirmation dialog were rejected: Ctrl+Z steps from recent edits into older
+   versions without a break, so either would interrupt undoing and carrying on.
+   - The notice stays until it is dismissed or the user moves to another version.
+   - Undoing that first edit returns to the old version, and its banner with it.
+
+**Open:** fix bugs 1 to 3 as part of this work? Recommended: the store fixes each
+almost for free, and keeping the refactoring strictly behaviour-preserving would
+mean rebuilding the bugs.
 
 ## Progress
 
