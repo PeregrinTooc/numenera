@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render } from "lit-html";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { Character } from "@/types/character";
 import { setupTestContainer } from "./helpers/testSetup.js";
@@ -73,6 +74,26 @@ describe("CharacterSheet - Version History Integration", () => {
     characterSheet.mount(container);
 
     expect(container.querySelector(".parchment-container")).toBeTruthy();
+  });
+
+  it("draws the card sections as part of the sheet's own template", () => {
+    characterSheet.showCharacter({
+      ...mockCharacter,
+      cyphers: [{ name: "New Cypher", level: "1d6", effect: "Test effect" }],
+    });
+
+    render(characterSheet.render(), container);
+
+    expect(container.querySelector('[data-testid="cypher-item"]')).not.toBeNull();
+  });
+
+  it("opens the settings panel from the gear", () => {
+    characterSheet.mount(container);
+
+    container.querySelector<HTMLButtonElement>('[data-testid="settings-gear-button"]')?.click();
+
+    expect(container.querySelector('[data-testid="settings-panel"]')).not.toBeNull();
+    document.body.click();
   });
 
   it("keeps the rest of the sheet's DOM when a card changes", () => {

@@ -168,10 +168,7 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
   const { character: initialCharacter, stored } = await loadInitialCharacter();
 
   // Register the app-level event listeners once, before the first render
-  const appElement = document.getElementById("app");
-  if (appElement) {
-    registerAppEventListeners(ctx, appElement);
-  }
+  registerAppEventListeners(ctx);
 
   await ctx.actions.renderCharacterSheet(initialCharacter);
   await offerKeptUnreadableBackup(ctx);

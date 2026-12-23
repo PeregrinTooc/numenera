@@ -58,9 +58,8 @@ class CharacterStore {
   history, conflict detection. No component calls any of them.
 - **Components** read `store.get()` when they render and call `store.edit()`.
   One `CharacterSheet` lives for the whole session.
-- **Rendering.** Every change renders the whole sheet in one lit-html root. Card
-  lists are keyed with `repeat`. The per-section roots, `rerenderSection` and
-  the event table go.
+- **Rendering.** Every change renders the whole sheet in one lit-html root. The
+  per-section roots, `rerenderSection` and the event table go.
 - **Text being typed** in background and notes stays in the text area and is
   applied with `edit` on blur. A render in between leaves it alone, because
   lit-html only writes a value that differs from the one it wrote last.
@@ -90,8 +89,8 @@ Each step is one commit with the whole suite green.
 5. **Undo and redo.**
 6. **Version navigation.** The store owns the displayed character.
 7. **Conflict detection** subscribes to the store.
-8. **One render root.** Key the card lists, then drop the section roots, the
-   events and what is left of the event table.
+8. **One render root.** Drop the section roots, the events and what is left of
+   the event table.
 9. **Docs.** `ARCHITECTURE.md` (its card-collection section still describes
    `createAddHandler` and `createItemInstances`), `FEATURES.md`; delete this file.
 
@@ -105,11 +104,12 @@ scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
 
 ## Risks
 
-- **Reorder flash.** The section roots were added against it. Step 8 comes last
-  so it can be dropped alone if keyed lists do not prevent the flash.
-- **Card keys.** Cards have no id in the data model, and names can repeat. The
-  existing `repeat` in `Abilities.ts` is the starting point; step 8 must settle a
-  key that survives duplicates and reordering.
+- **Reorder flash.** The section roots were added against it, but do not prevent
+  it: a card that stays in the DOM animates its CSS `order` back after the drop
+  and shows a wrong order for about 150 ms. `Abilities.ts` avoids this because
+  its `repeat` key recreates the card when another name lands in its place. The
+  other lists flash with and without section roots; the cure is to keep `order`
+  out of the card transition, not to add keys.
 - **Unit tests** construct components with a character and listen for the old
   events (9 files), so they change with their component.
 
@@ -132,5 +132,5 @@ scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
 
 - [x] Plan approved
 - [x] Bugs fixed
-- [x] Steps 1–6
-- [ ] Steps 7–9
+- [x] Steps 1–6 and 8
+- [ ] Steps 7 and 9
