@@ -27,7 +27,7 @@ import { migrateLegacyVersionDescriptions } from "@/services/versionDescriptionM
 import { reconcileVersionHistory } from "@/services/versionHistoryReconciliation";
 import { registerAppEventListeners } from "./appEvents";
 import { installTestHooks, markBootComplete } from "./testHooks";
-import { registerVersionKeyboardShortcuts } from "./versionNavigation";
+import { registerUndoRedoShortcuts } from "./undoRedo";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 
@@ -177,6 +177,6 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
   await offerKeptUnreadableBackup(ctx);
   await initVersionHistory(ctx, initialCharacter, stored);
   await initConflictDetection(ctx, initialCharacter);
-  registerVersionKeyboardShortcuts(ctx);
+  registerUndoRedoShortcuts(ctx);
   markBootComplete();
 }

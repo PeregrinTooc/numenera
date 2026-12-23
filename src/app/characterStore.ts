@@ -1,11 +1,13 @@
 import type { Character } from "@/types/character";
 
 type EditListener = (before: Character, after: Character) => void;
+type ReplayListener = (character: Character) => void;
 
 /** Owns the character on screen. */
 export class CharacterStore {
   private character: Character | null = null;
-  private listeners: EditListener[] = [];
+  private editListeners: EditListener[] = [];
+  private replayListeners: ReplayListener[] = [];
 
   get(): Character {
     if (!this.character) throw new Error("No character is shown yet");
@@ -22,10 +24,20 @@ export class CharacterStore {
     const before = this.get();
     const after = change(before);
     this.character = after;
-    this.listeners.forEach((listener) => listener(before, after));
+    this.editListeners.forEach((listener) => listener(before, after));
+  }
+
+  /** Put back a character from the edit history (undo, redo): a change, but not a new edit. */
+  replay(character: Character): void {
+    this.character = character;
+    this.replayListeners.forEach((listener) => listener(character));
   }
 
   onEdit(listener: EditListener): void {
-    this.listeners.push(listener);
+    this.editListeners.push(listener);
+  }
+
+  onReplay(listener: ReplayListener): void {
+    this.replayListeners.push(listener);
   }
 }

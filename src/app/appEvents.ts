@@ -10,6 +10,12 @@ export function registerAppEventListeners(ctx: AppContext, app: HTMLElement): vo
     void ctx.actions.renderCharacterSheet(after, true);
   });
 
+  ctx.characterStore.onReplay((character) => {
+    void ctx.actions.renderCharacterSheet(character, true);
+    void ctx.actions.updateVersionNavigator(false);
+    ctx.autoSaveService.requestSave();
+  });
+
   // The settings panel lives in the sheet's header
   app.addEventListener("settings-updated", () => {
     ctx.currentSheet?.rerender();

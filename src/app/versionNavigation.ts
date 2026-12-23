@@ -3,11 +3,10 @@ import { VersionNavigator } from "@/components/VersionNavigator";
 import { loadComparisonViewEnabled } from "@/storage/comparisonViewPreference";
 import { isPhoneViewport } from "@/utils/viewport";
 import { openCompareView } from "./compareViewController";
-import { announceContinuation } from "./recordEdit";
 import type { AppContext } from "./appContext";
 
 /** Show the character `versionState` currently displays. */
-async function showDisplayedVersion(ctx: AppContext): Promise<void> {
+export async function showDisplayedVersion(ctx: AppContext): Promise<void> {
   if (!ctx.versionState) return;
   await ctx.actions.renderCharacterSheet(ctx.versionState.getDisplayedCharacter(), true);
   await ctx.actions.updateVersionNavigator(false);
@@ -83,73 +82,6 @@ export function registerVersionSquashedListener(ctx: AppContext): void {
       }
 
       await ctx.actions.updateVersionNavigator(true);
-    }
-  });
-}
-
-async function handleUndo(ctx: AppContext): Promise<void> {
-  const versionState = ctx.versionState;
-  if (!versionState) return;
-
-  const service = ctx.versionHistoryService;
-  const previousState = service?.undo();
-  if (service && previousState) {
-    const undidContinuation =
-      service.getBufferLength() === 0 && versionState.returnToContinuedVersion();
-    if (!undidContinuation) versionState.showAsLatest(previousState);
-
-    await showDisplayedVersion(ctx);
-    ctx.autoSaveService.requestSave();
-    return;
-  }
-
-  if (versionState.getCurrentVersionIndex() > 0) {
-    await versionState.navigateBackward();
-    await showDisplayedVersion(ctx);
-  }
-}
-
-async function handleRedo(ctx: AppContext): Promise<void> {
-  const versionState = ctx.versionState;
-  if (!versionState) return;
-
-  const service = ctx.versionHistoryService;
-  const redoesFirstEdit = service?.getBufferLength() === 0;
-  const redoneState = service?.redo();
-  if (redoneState) {
-    versionState.showAsLatest(redoneState);
-    await showDisplayedVersion(ctx);
-    if (redoesFirstEdit) announceContinuation(ctx, versionState);
-
-    ctx.autoSaveService.requestSave();
-    return;
-  }
-
-  if (versionState.isViewingOldVersion()) {
-    await versionState.navigateForward();
-    await showDisplayedVersion(ctx);
-  }
-}
-
-/** Where the shortcuts stay with the browser: text being typed, and dialogs. */
-const HAS_OWN_KEYBOARD_INPUT =
-  'input:not([type="checkbox"], [type="radio"]), textarea, [role="dialog"]';
-
-export function registerVersionKeyboardShortcuts(ctx: AppContext): void {
-  document.addEventListener("keydown", async (e: KeyboardEvent) => {
-    if ((e.target as HTMLElement).closest(HAS_OWN_KEYBOARD_INPUT)) return;
-
-    if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
-      e.preventDefault();
-      await handleUndo(ctx);
-    }
-
-    if (
-      ((e.ctrlKey || e.metaKey) && e.key === "y") ||
-      ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "z")
-    ) {
-      e.preventDefault();
-      await handleRedo(ctx);
     }
   });
 }

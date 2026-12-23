@@ -39,27 +39,21 @@ suite now guards the behaviour through every step below.
 `src/app/characterStore.ts` owns the character on screen:
 
 ```ts
-type ChangeKind = "edit" | "show";
-
-interface CharacterChange {
-  previous: Character;
-  current: Character;
-  kind: ChangeKind;
-}
-
 class CharacterStore {
   get(): Character;
   /** A user's change: rendered, saved, recorded in history, marked dirty. */
   edit(change: (character: Character) => Character): void;
+  /** Undo and redo: rendered and saved, but not a new edit. */
+  replay(character: Character): void;
   /** Another character takes the screen (load, import, navigation): rendered only. */
   show(character: Character): void;
-  subscribe(listener: (change: CharacterChange) => void): void;
+  onEdit(listener: (before: Character, after: Character) => void): void;
+  onReplay(listener: (character: Character) => void): void;
 }
 ```
 
 - **Immutable.** `edit` takes a function returning a new character; nothing
-  mutates the one in the store. `previous` replaces `characterBeforeUpdate` and
-  its `structuredClone` per render.
+  mutates the one in the store.
 - **Subscribers, registered once at boot:** the sheet, auto-save, version
   history, conflict detection. No component calls any of them.
 - **Components** read `store.get()` when they render and call `store.edit()`.
@@ -138,5 +132,5 @@ scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
 
 - [x] Plan approved
 - [x] Bugs fixed
-- [x] Steps 1–4
-- [ ] Steps 5–9
+- [x] Steps 1–5
+- [ ] Steps 6–9
