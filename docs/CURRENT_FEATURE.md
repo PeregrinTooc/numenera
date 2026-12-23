@@ -21,7 +21,12 @@ and [`character-files.feature`](../tests/e2e/features/character-files.feature).
 - Switching saves and records pending edits first, and leaves an old version.
 - Import asks **Replace** or **Add as a copy** for each name that already exists.
   When several characters share the name, each is offered for replacing.
-- Deleting removes the character, its history and its remembered export file.
+- Deleting removes the character, its history and its remembered export file. There
+  is no undo. The confirmation offers **Delete**, **Export, then delete** and
+  **Cancel**. If the open character is deleted, the first in the list opens.
+- **Export, then delete** always downloads the file, without asking where to save
+  it, and deletes as soon as the download is triggered. The files are tiny, so a
+  failing download is not expected.
 
 ## Storage: nothing is moved
 

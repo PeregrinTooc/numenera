@@ -108,16 +108,19 @@ Feature: Keeping several characters
         And I decide against deleting the character
         Then my characters are listed as "Kael" and "Mira"
 
-    Scenario: I can export a character before deleting it
+    Scenario: Exporting and deleting in one go
         When I delete "Mira"
-        And I choose to export the character first
-        Then the exported filename should be "mira.numenera"
-        And I am still asked whether to delete "Mira"
+        Then I can choose between "Delete", "Export, then delete" and "Cancel"
+        When I choose to export and then delete the character
+        Then a file named like "mira" should be downloaded
+        And my only character is "Kael"
 
-    Scenario: Deleting the open character opens another
-        When I delete "Kael"
+    Scenario: Deleting the open character opens the first in the list
+        Given I also have the character "Zed"
+        When I switch to "Mira"
+        And I delete "Mira"
         And I confirm deleting the character
-        Then the character "Mira" should be displayed
+        Then the character "Kael" should be displayed
 
     Scenario: Deleting my last character leaves me a blank one
         Given I have deleted "Mira"
