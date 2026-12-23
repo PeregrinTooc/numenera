@@ -224,20 +224,20 @@ wires the modules together. The modules take the context as a parameter and neve
 import `main.ts`; rendering and version navigation call each other through
 `ctx.actions`, so there is no import cycle.
 
-| Module                     | Responsibility                                                   |
-| -------------------------- | ---------------------------------------------------------------- |
-| `appContext.ts`            | `AppContext` / `AppActions` types and `createAppContext()`       |
-| `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`, conflict detection setup    |
-| `renderCharacterSheet.ts`  | Renders the sheet, field-update handler                          |
-| `recordEdit.ts`            | Reports every edit to history, conflict detection and auto-save  |
-| `versionBanner.ts`         | Old-version warning banner and read-only button state            |
-| `continuingNotice.ts`      | Notice that an edit continues from an old version                |
-| `versionNavigation.ts`     | Version navigator, squash listener, undo/redo keyboard shortcuts |
-| `compareViewController.ts` | Opens and closes the Comparison View                             |
-| `fileActions.ts`           | Import, export, quick export and save-as handlers                |
-| `appEvents.ts`             | App-level `character-updated` / section re-render listeners      |
-| `saveFeedback.ts`          | Save indicator updates and storage-write-failure display         |
-| `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations    |
+| Module                     | Responsibility                                                    |
+| -------------------------- | ----------------------------------------------------------------- |
+| `appContext.ts`            | `AppContext` / `AppActions` types and `createAppContext()`        |
+| `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`, conflict detection setup     |
+| `renderCharacterSheet.ts`  | Renders the sheet, field-update handler                           |
+| `recordEdit.ts`            | Reports every edit to history, conflict detection and auto-save   |
+| `versionBanner.ts`         | Old-version warning banner and read-only button state             |
+| `continuingNotice.ts`      | Notice that an edit continues from an old version                 |
+| `versionNavigation.ts`     | Version navigator, squash listener, undo/redo keyboard shortcuts  |
+| `compareViewController.ts` | Opens and closes the Comparison View                              |
+| `fileActions.ts`           | Import, export, quick export and save-as handlers                 |
+| `appEvents.ts`             | Records and renders edits; app-level `character-updated` listener |
+| `saveFeedback.ts`          | Save indicator updates and storage-write-failure display          |
+| `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations     |
 
 ### Component Hierarchy
 

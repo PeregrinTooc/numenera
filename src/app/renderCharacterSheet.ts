@@ -4,26 +4,31 @@ import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
-import { applyFieldUpdate } from "@/utils/characterFieldUpdate";
 import { createFileActions } from "./fileActions";
 import { syncVersionWarning } from "./versionBanner";
 import { hideContinuingNotice } from "./continuingNotice";
-import { recordEdit } from "./recordEdit";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 
-async function handleFieldUpdate(
-  ctx: AppContext,
-  character: Character,
-  field: string,
-  value: string | number
-): Promise<void> {
-  const updatedCharacter = applyFieldUpdate(character, field, value);
-
-  ctx.currentCharacter = updatedCharacter;
-  recordEdit(ctx, character, updatedCharacter);
-
-  void renderCharacterSheet(ctx, updatedCharacter, true);
+function createSheet(ctx: AppContext, character: Character, app: HTMLElement): CharacterSheet {
+  const fileActions = createFileActions(ctx, app);
+  return new CharacterSheet(
+    character,
+    ctx.clock,
+    async () => {
+      void renderCharacterSheet(ctx, FULL_CHARACTER);
+      await saveCharacterState(FULL_CHARACTER);
+    },
+    async () => {
+      void renderCharacterSheet(ctx, NEW_CHARACTER);
+      await saveCharacterState(NEW_CHARACTER);
+    },
+    fileActions.handleLoadFromFile,
+    fileActions.handleExport,
+    (change) => ctx.characterStore.edit(change),
+    fileActions.handleQuickExport,
+    fileActions.handleSaveAs
+  );
 }
 
 export async function renderCharacterSheet(
@@ -34,7 +39,7 @@ export async function renderCharacterSheet(
   const app = document.getElementById("app");
   if (!app) return;
 
-  ctx.currentCharacter = character;
+  ctx.characterStore.show(character);
 
   // Keep VersionState's latestCharacter current so "Return to latest" and the
   // post-squash auto-navigate reflect the session's edits. Skip while viewing a
@@ -43,33 +48,10 @@ export async function renderCharacterSheet(
     ctx.versionState.setLatestCharacter(character);
   }
 
-  const needsNewSheet = !ctx.currentSheet || !ctx.currentSheet.isForCharacter(character);
-
-  if (needsNewSheet) {
-    const fileActions = createFileActions(ctx, character, app);
-    ctx.currentSheet = new CharacterSheet(
-      character,
-      ctx.clock,
-      async () => {
-        void renderCharacterSheet(ctx, FULL_CHARACTER);
-        await saveCharacterState(FULL_CHARACTER);
-      },
-      async () => {
-        void renderCharacterSheet(ctx, NEW_CHARACTER);
-        await saveCharacterState(NEW_CHARACTER);
-      },
-      fileActions.handleLoadFromFile,
-      fileActions.handleExport,
-      (field, value) => handleFieldUpdate(ctx, character, field, value),
-      fileActions.handleQuickExport,
-      fileActions.handleSaveAs
-    );
-  }
-
-  if (ctx.currentSheet) {
-    ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
-    ctx.currentSheet.mount(app);
-  }
+  ctx.currentSheet ??= createSheet(ctx, character, app);
+  ctx.currentSheet.showCharacter(character);
+  ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
+  ctx.currentSheet.mount(app);
 
   // Skip immediate save only when explicitly requested (e.g., during field updates that use debounced auto-save)
   if (!skipImmediateSave) {
@@ -85,7 +67,5 @@ export async function renderCharacterSheet(
   syncVersionWarning(ctx);
 
   // This must happen AFTER rendering but BEFORE any component can dispatch character-updated
-  ctx.characterBeforeUpdate = ctx.currentCharacter
-    ? globalThis.structuredClone(ctx.currentCharacter)
-    : null;
+  ctx.characterBeforeUpdate = globalThis.structuredClone(ctx.characterStore.get());
 }

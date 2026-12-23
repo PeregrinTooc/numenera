@@ -36,7 +36,7 @@ describe("file actions: importing a character", () => {
       character: mockCharacter,
     });
 
-    await createFileActions(ctx, mockCharacter, document.body).handleLoadFromFile();
+    await createFileActions(ctx, document.body).handleLoadFromFile();
 
     expect(ctx.actions.renderCharacterSheet).toHaveBeenCalled();
     clock.advance(99);

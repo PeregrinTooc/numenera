@@ -21,7 +21,7 @@ describe("ItemsBox", () => {
 
   describe("Shins Badge", () => {
     it("should display shins value", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const shinsBadge = container.querySelector('[data-testid="shins-badge"]') as HTMLElement;
@@ -30,7 +30,7 @@ describe("ItemsBox", () => {
     });
 
     it("should open edit modal when shins badge clicked", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const shinsBadge = container.querySelector('[data-testid="shins-badge"]') as HTMLElement;
@@ -43,7 +43,7 @@ describe("ItemsBox", () => {
 
   describe("Equipment Management", () => {
     it("should display empty state when no equipment", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const emptyState = container.querySelector('[data-testid="empty-equipment"]') as HTMLElement;
@@ -56,7 +56,7 @@ describe("ItemsBox", () => {
         { name: "Shield", description: "Protective gear" },
       ];
 
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const equipmentList = container.querySelector(
@@ -69,7 +69,7 @@ describe("ItemsBox", () => {
     });
 
     it("should render add equipment button", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const addButton = container.querySelector(
@@ -112,7 +112,7 @@ describe("ItemsBox", () => {
 
   describe("Artifacts Management", () => {
     it("should display empty state when no artifacts", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const emptyState = container.querySelector('[data-testid="empty-artifacts"]') as HTMLElement;
@@ -122,7 +122,7 @@ describe("ItemsBox", () => {
     it("should display artifacts list when items exist", () => {
       mockCharacter.artifacts = [{ name: "Ancient Ring", level: "5", effect: "Grants power" }];
 
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const artifactsList = container.querySelector(
@@ -132,7 +132,7 @@ describe("ItemsBox", () => {
     });
 
     it("should render add artifact button", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const addButton = container.querySelector(
@@ -170,7 +170,7 @@ describe("ItemsBox", () => {
 
   describe("Oddities Management", () => {
     it("should display empty state when no oddities", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const emptyState = container.querySelector('[data-testid="empty-oddities"]') as HTMLElement;
@@ -180,7 +180,7 @@ describe("ItemsBox", () => {
     it("should display oddities list when items exist", () => {
       mockCharacter.oddities = ["Strange cube", "Glowing orb"];
 
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const odditiesList = container.querySelector('[data-testid="oddities-list"]') as HTMLElement;
@@ -188,7 +188,7 @@ describe("ItemsBox", () => {
     });
 
     it("should render add oddity button", () => {
-      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate);
+      const itemsBox = new ItemsBox(mockCharacter, onFieldUpdate, vi.fn());
       render(itemsBox.render(), container);
 
       const addButton = container.querySelector(

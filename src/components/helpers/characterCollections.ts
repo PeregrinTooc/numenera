@@ -12,11 +12,11 @@ export function readCollection<T>(character: Character, key: CharacterCollection
   return items as T[];
 }
 
-/** Replace a collection on the character by key (immutable-update callers pass a new array). */
-export function writeCollection<T>(
+/** A copy of the character with the collection replaced. */
+export function withCollection<T>(
   character: Character,
   key: CharacterCollectionKey,
   items: T[]
-): void {
-  Object.assign(character, { [key]: items });
+): Character {
+  return { ...character, [key]: items };
 }

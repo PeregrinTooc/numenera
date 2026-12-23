@@ -5,7 +5,7 @@ import { testContainerAddButton } from "./helpers/containerTestSuite.js";
 
 testContainerAddButton<SpecialAbility>({
   componentName: "SpecialAbilities",
-  createComponent: (character) => new SpecialAbilities(character),
+  createComponent: (character) => new SpecialAbilities(character, vi.fn()),
   addButtonTestId: "add-special-ability-button",
   collectionKey: "specialAbilities",
   mockItems: [

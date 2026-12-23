@@ -1,6 +1,6 @@
 import { html, TemplateResult } from "lit-html";
 import { repeat } from "lit-html/directives/repeat.js";
-import { Ability, Character } from "@/types/character";
+import { Ability, Character, EditCharacter } from "@/types/character";
 import { AbilityItem } from "./AbilityItem.js";
 import { t } from "@/i18n/index";
 import { CollectionSection } from "./helpers/CollectionBehavior.js";
@@ -13,12 +13,15 @@ export class Abilities {
     section: "abilities",
     itemTestId: "ability-item",
     matchItemTestIdPrefix: true,
-    getCollection: () => this.character.abilities,
-    setCollection: (items) => (this.character.abilities = items as Character["abilities"]),
+    itemCount: () => this.character.abilities.length,
+    onReorder: (from, to) => this.abilities.reorder(from, to),
   });
 
-  constructor(private character: Character) {
-    this.abilities = new CollectionSection(character, {
+  constructor(
+    private character: Character,
+    edit: EditCharacter
+  ) {
+    this.abilities = new CollectionSection(character, edit, {
       collectionKey: "abilities",
       ItemComponentClass: AbilityItem,
       emptyItem: { name: "", description: "" },

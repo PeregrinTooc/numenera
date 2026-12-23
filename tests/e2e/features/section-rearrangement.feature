@@ -17,6 +17,13 @@ Feature: Section Re-arrangement
     Then layout edit mode should be inactive
     And the visual indicators should be removed
 
+  Scenario: Layout edit mode stays open while the character changes
+    Given layout edit mode is active
+    When I change my tier to 5
+    Then I should see layout edit mode is active
+    When I undo with Ctrl+Z
+    Then I should see layout edit mode is active
+
   Scenario: Leaving layout edit mode keeps the new section order
     Given layout edit mode is active
     And I drag the "Cyphers" section onto the top edge of the "Abilities" section

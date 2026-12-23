@@ -9,6 +9,7 @@ import type { CompareView } from "@/components/CompareView";
 import type { VersionState } from "@/services/versionState";
 import type { VersionHistoryService } from "@/services/versionHistoryService";
 import type { Clock } from "@/services/clock";
+import { CharacterStore } from "./characterStore";
 import { createAppClock } from "./testHooks";
 import type { Character } from "@/types/character";
 
@@ -28,8 +29,8 @@ export interface AppActions {
 export interface AppContext {
   /** Sheet instance, kept across re-renders to preserve its state. */
   currentSheet: CharacterSheet | null;
-  /** Character shown right now; auto-save persists it unless it is an old version. */
-  currentCharacter: Character | null;
+  /** The character on screen; auto-save persists it unless it is an old version. */
+  readonly characterStore: CharacterStore;
   /** Snapshot taken after each render, the "before" side of version-history diffs. */
   characterBeforeUpdate: Character | null;
   versionState: VersionState | null;
@@ -55,7 +56,7 @@ export function createAppContext(): AppContext {
 
   const ctx: AppContext = {
     currentSheet: null,
-    currentCharacter: null,
+    characterStore: new CharacterStore(),
     characterBeforeUpdate: null,
     versionState: null,
     versionHistoryService: null,
@@ -68,10 +69,8 @@ export function createAppContext(): AppContext {
       // Storage holds the latest character, also while an old version is on screen
       const character = ctx.versionState?.isViewingOldVersion()
         ? ctx.versionState.getLatestCharacter()
-        : ctx.currentCharacter;
-      if (character) {
-        await saveCharacterState(character);
-      }
+        : ctx.characterStore.get();
+      await saveCharacterState(character);
     }, clock),
     saveIndicator: new SaveIndicator(),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },

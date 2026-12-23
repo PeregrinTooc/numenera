@@ -8,18 +8,3 @@ export function notifyCharacterUpdated(target: EventTarget, character: Character
     new CustomEvent("character-updated", { detail: character, bubbles: true, composed: true })
   );
 }
-
-/**
- * Ask #app to re-render a collection (via `updatedEvent` when the collection has its
- * own targeted event, else `collection-updated`), then to auto-save.
- */
-export function notifyCollectionUpdated(section: string, updatedEvent?: string): void {
-  const appElement = document.getElementById("app");
-  if (!appElement) return;
-  appElement.dispatchEvent(
-    updatedEvent
-      ? new CustomEvent(updatedEvent)
-      : new CustomEvent("collection-updated", { detail: { section } })
-  );
-  appElement.dispatchEvent(new CustomEvent("character-updated"));
-}

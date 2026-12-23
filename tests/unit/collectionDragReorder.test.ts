@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CollectionDragReorder } from "@/components/helpers/CollectionDragReorder";
+import { reorderArray } from "@/components/helpers/DragDropBehavior";
 import type { CollectionDragReorderConfig } from "@/components/helpers/CollectionDragReorder";
 
 function fire(target: HTMLElement, type: "dragstart" | "dragover" | "drop"): void {
@@ -9,16 +10,11 @@ function fire(target: HTMLElement, type: "dragstart" | "dragover" | "drop"): voi
 describe("CollectionDragReorder", () => {
   let collection: string[];
   let app: HTMLElement;
-  let events: { name: string; detail: unknown }[];
 
   beforeEach(() => {
     collection = ["a", "b", "c"];
     document.body.innerHTML = '<div id="app"></div>';
     app = document.getElementById("app") as HTMLElement;
-    events = [];
-    for (const name of ["collection-updated", "cyphers-updated", "character-updated"]) {
-      app.addEventListener(name, (e) => events.push({ name, detail: (e as CustomEvent).detail }));
-    }
   });
 
   function setup(
@@ -38,8 +34,8 @@ describe("CollectionDragReorder", () => {
     const drag = new CollectionDragReorder({
       section: "things",
       itemTestId: "thing-item",
-      getCollection: () => collection,
-      setCollection: (items) => (collection = items as string[]),
+      itemCount: () => collection.length,
+      onReorder: (from, to) => (collection = reorderArray(collection, from, to)),
       ...options,
     });
     list.addEventListener("dragstart", (e) => drag.handleDragStart(e));
@@ -56,10 +52,9 @@ describe("CollectionDragReorder", () => {
     fire(items[1], "drop");
 
     expect(collection).toBe(before);
-    expect(events).toEqual([]);
   });
 
-  it("reorders and dispatches collection-updated with the section by default", () => {
+  it("moves the dragged item to where it is dropped", () => {
     const { items } = setup();
 
     fire(items[0], "dragstart");
@@ -67,20 +62,6 @@ describe("CollectionDragReorder", () => {
     fire(items[2], "drop");
 
     expect(collection).toEqual(["b", "c", "a"]);
-    expect(events).toEqual([
-      { name: "collection-updated", detail: { section: "things" } },
-      { name: "character-updated", detail: null },
-    ]);
-  });
-
-  it("dispatches the configured updatedEvent instead of collection-updated", () => {
-    const { items } = setup({ updatedEvent: "cyphers-updated" });
-
-    fire(items[0], "dragstart");
-    fire(items[1], "drop");
-
-    expect(collection).toEqual(["b", "a", "c"]);
-    expect(events.map((e) => e.name)).toEqual(["cyphers-updated", "character-updated"]);
   });
 
   it("matches item test ids by prefix when matchItemTestIdPrefix is set", () => {

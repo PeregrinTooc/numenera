@@ -53,10 +53,8 @@ async function initConflictDetection(ctx: AppContext, initialCharacter: Characte
   });
 
   window.addEventListener("version-squashed", async () => {
-    if (ctx.currentCharacter) {
-      await conflictDetectionService.notifyVersionSaved(ctx.currentCharacter);
-      conflictDetectionService.clearDirty();
-    }
+    await conflictDetectionService.notifyVersionSaved(ctx.characterStore.get());
+    conflictDetectionService.clearDirty();
   });
 }
 

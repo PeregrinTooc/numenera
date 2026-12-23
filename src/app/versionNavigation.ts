@@ -6,21 +6,10 @@ import { openCompareView } from "./compareViewController";
 import { announceContinuation } from "./recordEdit";
 import type { AppContext } from "./appContext";
 
-/**
- * Show the character `versionState` currently displays on a brand-new sheet.
- * Clearing `currentSheet` forces a fresh CharacterSheet for that character.
- */
-async function showDisplayedVersion(ctx: AppContext, freshSheet: boolean): Promise<void> {
+/** Show the character `versionState` currently displays. */
+async function showDisplayedVersion(ctx: AppContext): Promise<void> {
   if (!ctx.versionState) return;
-  const displayedCharacter = ctx.versionState.getDisplayedCharacter();
-
-  if (freshSheet) {
-    ctx.currentSheet = null;
-    ctx.currentCharacter = displayedCharacter;
-  }
-
-  await ctx.actions.renderCharacterSheet(displayedCharacter, true);
-
+  await ctx.actions.renderCharacterSheet(ctx.versionState.getDisplayedCharacter(), true);
   await ctx.actions.updateVersionNavigator(false);
 }
 
@@ -54,13 +43,13 @@ export async function updateVersionNavigator(ctx: AppContext, shouldReload = fal
     }
 
     await ctx.versionState.navigateBackward();
-    await showDisplayedVersion(ctx, true);
+    await showDisplayedVersion(ctx);
   };
 
   const handleNavigateForward = async (): Promise<void> => {
     if (!ctx.versionState) return;
     await ctx.versionState.navigateForward();
-    await showDisplayedVersion(ctx, true);
+    await showDisplayedVersion(ctx);
   };
 
   const options = {
@@ -109,14 +98,14 @@ async function handleUndo(ctx: AppContext): Promise<void> {
       service.getBufferLength() === 0 && versionState.returnToContinuedVersion();
     if (!undidContinuation) versionState.showAsLatest(previousState);
 
-    await showDisplayedVersion(ctx, true);
+    await showDisplayedVersion(ctx);
     ctx.autoSaveService.requestSave();
     return;
   }
 
   if (versionState.getCurrentVersionIndex() > 0) {
     await versionState.navigateBackward();
-    await showDisplayedVersion(ctx, false);
+    await showDisplayedVersion(ctx);
   }
 }
 
@@ -129,7 +118,7 @@ async function handleRedo(ctx: AppContext): Promise<void> {
   const redoneState = service?.redo();
   if (redoneState) {
     versionState.showAsLatest(redoneState);
-    await showDisplayedVersion(ctx, true);
+    await showDisplayedVersion(ctx);
     if (redoesFirstEdit) announceContinuation(ctx, versionState);
 
     ctx.autoSaveService.requestSave();
@@ -138,7 +127,7 @@ async function handleRedo(ctx: AppContext): Promise<void> {
 
   if (versionState.isViewingOldVersion()) {
     await versionState.navigateForward();
-    await showDisplayedVersion(ctx, false);
+    await showDisplayedVersion(ctx);
   }
 }
 

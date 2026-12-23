@@ -5,7 +5,6 @@ import { Attacks } from "@/components/Attacks";
 import { CyphersBox } from "@/components/CyphersBox";
 import { ItemsBox } from "@/components/ItemsBox";
 import { SpecialAbilities } from "@/components/SpecialAbilities";
-import { clearCharacterState } from "@/storage/storageFactory";
 import type { Character } from "@/types/character";
 import { createTestCharacter } from "../factories/character.js";
 import { setupTestContainer } from "./helpers/testSetup.js";
@@ -28,21 +27,21 @@ interface NewCardCase {
 }
 
 const CASES: NewCardCase[] = [
-  { kind: "cypher", collection: "cyphers", section: (c) => new CyphersBox(c, vi.fn()) },
-  { kind: "equipment", collection: "equipment", section: (c) => new ItemsBox(c, vi.fn()) },
-  { kind: "artifact", collection: "artifacts", section: (c) => new ItemsBox(c, vi.fn()) },
-  { kind: "oddity", collection: "oddities", section: (c) => new ItemsBox(c, vi.fn()) },
+  { kind: "cypher", collection: "cyphers", section: (c) => new CyphersBox(c, vi.fn(), vi.fn()) },
+  { kind: "equipment", collection: "equipment", section: (c) => new ItemsBox(c, vi.fn(), vi.fn()) },
+  { kind: "artifact", collection: "artifacts", section: (c) => new ItemsBox(c, vi.fn(), vi.fn()) },
+  { kind: "oddity", collection: "oddities", section: (c) => new ItemsBox(c, vi.fn(), vi.fn()) },
   {
     kind: "attack",
     collection: "attacks",
-    section: (c) => new Attacks(c, vi.fn()),
+    section: (c) => new Attacks(c, vi.fn(), vi.fn()),
     startValues: { "edit-attack-damage": "0", "edit-attack-modifier": "0" },
   },
-  { kind: "ability", collection: "abilities", section: (c) => new Abilities(c) },
+  { kind: "ability", collection: "abilities", section: (c) => new Abilities(c, vi.fn()) },
   {
     kind: "special-ability",
     collection: "specialAbilities",
-    section: (c) => new SpecialAbilities(c),
+    section: (c) => new SpecialAbilities(c, vi.fn()),
   },
 ];
 
@@ -58,8 +57,7 @@ describe.each(CASES)("Starting a new $kind", ({ kind, collection, section, start
     ];
   }
 
-  beforeEach(async () => {
-    await clearCharacterState();
+  beforeEach(() => {
     character = createTestCharacter();
     render(section(character).render(), getContainer());
     fireEvent.click(screen.getByTestId(`add-${kind}-button`));

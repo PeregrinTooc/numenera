@@ -15,11 +15,14 @@ describe("Cypher and item sections", () => {
   const getContainer = setupTestContainer();
 
   function showCyphers(overrides: Partial<Character>): void {
-    render(new CyphersBox(createTestCharacter(overrides), vi.fn()).render(), getContainer());
+    render(
+      new CyphersBox(createTestCharacter(overrides), vi.fn(), vi.fn()).render(),
+      getContainer()
+    );
   }
 
   function showItems(overrides: Partial<Character>): void {
-    render(new ItemsBox(createTestCharacter(overrides), vi.fn()).render(), getContainer());
+    render(new ItemsBox(createTestCharacter(overrides), vi.fn(), vi.fn()).render(), getContainer());
   }
 
   it("shows each cypher with its level", () => {

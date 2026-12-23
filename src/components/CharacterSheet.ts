@@ -1,5 +1,5 @@
 import { html, nothing, render, TemplateResult } from "lit-html";
-import { Character } from "@/types/character";
+import { Character, EditCharacter } from "@/types/character";
 import { Header } from "./Header.js";
 import { SheetSections } from "@/components/helpers/SheetSections";
 import { changeLanguage } from "@/i18n/index";
@@ -47,7 +47,7 @@ export class CharacterSheet {
     private onNew: () => void,
     private onImport: () => void,
     private onExport: () => void,
-    private onFieldUpdate: (field: string, value: string | number) => void,
+    private edit: EditCharacter,
     private onQuickExport?: () => void,
     private onSaveAs?: () => void
   ) {
@@ -72,14 +72,10 @@ export class CharacterSheet {
       (lang: string) => changeLanguage(lang),
       () => this.resetLayoutToDefault()
     );
-    this.sections = new SheetSections(this.character, this.onFieldUpdate);
+    this.sections = new SheetSections(this.character, this.edit);
 
     this.layout = loadLayout();
     this.sectionColumns = loadSectionColumns();
-  }
-
-  rerenderSection(sectionId: SectionId): void {
-    this.sections.rerenderSection(sectionId, this.mountedContainer());
   }
 
   private renderLayoutItem(item: LayoutItem, rowIndex: number): TemplateResult {
@@ -190,12 +186,11 @@ export class CharacterSheet {
     return this.layout;
   }
 
-  /**
-   * Check whether this sheet was built for the given character instance,
-   * used by main.ts to decide whether a fresh CharacterSheet is needed.
-   */
-  isForCharacter(character: Character): boolean {
-    return this.character === character;
+  /** Show `character` from the next render on; layout and edit mode stay as they are. */
+  showCharacter(character: Character): void {
+    if (character === this.character) return;
+    this.character = character;
+    this.sections = new SheetSections(character, this.edit);
   }
 
   /**

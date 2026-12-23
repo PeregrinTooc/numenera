@@ -1,8 +1,7 @@
-import { notifyCollectionUpdated } from "./characterEvents.js";
-import { reorderArray, previewOrderEquals } from "./DragDropBehavior.js";
+import { previewOrderEquals } from "./DragDropBehavior.js";
 
 export interface CollectionDragReorderConfig {
-  /** Section name; the collection-updated detail and, by default, the `<section>-list` test id prefix */
+  /** Section name; by default also the `<section>-list` test id prefix */
   section: string;
   /** data-testid of each draggable item element */
   itemTestId: string;
@@ -10,12 +9,9 @@ export interface CollectionDragReorderConfig {
   matchItemTestIdPrefix?: boolean;
   /** data-testid of the list container; defaults to `<section>-list` */
   listTestId?: string;
-  /** Event dispatched on #app after a reorder instead of `collection-updated` (e.g. `cyphers-updated`) */
-  updatedEvent?: string;
-  /** Reads the current collection */
-  getCollection: () => unknown[];
-  /** Replaces the collection with the reordered one */
-  setCollection: (items: unknown[]) => void;
+  itemCount: () => number;
+  /** Moves the item at `from` to `to` */
+  onReorder: (from: number, to: number) => void;
 }
 
 interface DragState {
@@ -68,7 +64,7 @@ export class CollectionDragReorder {
     const newOrder = this.calculatePreviewOrder(
       state.draggedIndex,
       targetIndex,
-      this.config.getCollection().length
+      this.config.itemCount()
     );
     if (!previewOrderEquals(state.previewOrder, newOrder)) {
       state.previewOrder = newOrder;
@@ -104,11 +100,8 @@ export class CollectionDragReorder {
       return;
     }
 
-    this.config.setCollection(reorderArray(this.config.getCollection(), draggedIndex, targetIndex));
-
     this.handleDragEnd();
-
-    notifyCollectionUpdated(this.config.section, this.config.updatedEvent);
+    this.config.onReorder(draggedIndex, targetIndex);
   }
 
   handleDragEnd(): void {

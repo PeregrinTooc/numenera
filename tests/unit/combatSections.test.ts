@@ -15,7 +15,10 @@ describe("Attacks section", () => {
   const getContainer = setupTestContainer();
 
   function showAttacks(attacks: Attack[], armor = 0): void {
-    render(new Attacks(createTestCharacter({ attacks, armor }), vi.fn()).render(), getContainer());
+    render(
+      new Attacks(createTestCharacter({ attacks, armor }), vi.fn(), vi.fn()).render(),
+      getContainer()
+    );
   }
 
   it("shows every property of an attack", () => {
@@ -55,7 +58,7 @@ describe("Special abilities section", () => {
 
   function showSpecialAbilities(specialAbilities: SpecialAbility[]): void {
     render(
-      new SpecialAbilities(createTestCharacter({ specialAbilities })).render(),
+      new SpecialAbilities(createTestCharacter({ specialAbilities }), vi.fn()).render(),
       getContainer()
     );
   }

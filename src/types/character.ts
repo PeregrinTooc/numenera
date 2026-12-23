@@ -87,3 +87,6 @@ export interface Character {
     notes: string;
   };
 }
+
+/** Applies a change the user made; `change` returns a new character. */
+export type EditCharacter = (change: (character: Character) => Character) => void;

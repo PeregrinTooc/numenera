@@ -7,7 +7,7 @@ import { syncVersionWarning } from "./versionBanner";
 
 /**
  * Tell conflict detection, version history and auto-save about a change the
- * user made. `ctx.currentCharacter` must already be `after`: auto-save writes it.
+ * user made. The store must already hold `after`: auto-save writes it.
  */
 export function recordEdit(ctx: AppContext, before: Character, after: Character): void {
   window.__conflictDetectionService?.markDirty(after);
