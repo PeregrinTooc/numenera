@@ -5,11 +5,9 @@
 // can evict the oldest version under the 99-version FIFO cap and shift
 // every later index down by one (see versionState.ts).
 //
-// Deliberately never touches VersionState's own currentVersionIndex /
-// displayedCharacter - it only calls the pure/explicit-index methods
-// (getCharacterAtVersion, getVersionIdAtIndex, findVersionIndexById,
-// restoreVersionAtIndex), so opening and closing Comparison View never
-// disturbs the single-pane navigation state underneath it.
+// Stepping a pane deliberately never touches VersionState's own
+// currentVersionIndex, so opening and closing Comparison View never disturbs
+// the single-pane navigation state underneath it.
 
 import { html, render, TemplateResult } from "lit-html";
 import type { VersionState } from "@/services/versionState";
@@ -23,7 +21,7 @@ export interface CompareViewProps {
   initialLeftIndex: number;
   initialRightIndex: number;
   onExit: () => void;
-  /** Called after a restore creates a new version, so the caller can refresh anything reading version count/position outside this view. */
+  /** Called once a restored version has become the latest one. */
   onRestored: () => void;
 }
 

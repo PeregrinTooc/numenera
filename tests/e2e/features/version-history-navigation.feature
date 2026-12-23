@@ -131,6 +131,14 @@ Feature: Version History Navigation
         When I go to version 2
         Then my portrait is unchanged
 
+    Scenario: A restored version is still there when I come back
+        Given my character has a history of 3 versions
+        And I go to version 1
+        When I restore this version
+        And I open my character again
+        Then I see my character as it was in version 1
+        And the navigator shows version 4 of 4
+
     Scenario: Restoring an old version keeps the current portrait
         Given my character has a history of 3 versions
         And my character has a portrait

@@ -1,5 +1,6 @@
 import { ensureBodyContainer } from "./bodyContainer";
 import { CompareView } from "@/components/CompareView";
+import { showRestoredVersion } from "./showVersion";
 import type { AppContext } from "./appContext";
 
 export function openCompareView(ctx: AppContext): void {
@@ -14,13 +15,7 @@ export function openCompareView(ctx: AppContext): void {
     initialLeftIndex: leftIndex,
     initialRightIndex: rightIndex,
     onExit: () => closeCompareView(ctx),
-    onRestored: () => {
-      // A restore inside Comparison View creates a new version in storage
-      // without touching versionState's own single-pointer position, so the
-      // navigator/banner behind this overlay would otherwise show a stale
-      // version count once revealed again.
-      void ctx.actions.updateVersionNavigator(true);
-    },
+    onRestored: () => void showRestoredVersion(ctx, versionState.getLatestCharacter()),
   });
 
   const compareViewContainer = ensureBodyContainer("compare-view-container");
