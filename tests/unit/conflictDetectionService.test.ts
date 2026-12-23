@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { DEFAULT_START_MS, ManualClock } from "@/services/manualClock";
 import { ConflictDetectionService, type ConflictDetail } from "@/services/conflictDetectionService";
+import { generateETag } from "@/utils/etag";
 import { createTestCharacter } from "../factories/character";
 import {
   installMockBroadcastChannel,
@@ -43,10 +44,6 @@ describe("ConflictDetectionService", () => {
       timestamp: clock.now(),
       characterName: "Remote Character",
     });
-  }
-
-  function otherTabRequestsLatest(channel: MockBroadcastChannel): void {
-    channel.receive({ type: "request-latest", tabId: "other-tab-123" });
   }
 
   describe("initialization", () => {
@@ -100,6 +97,18 @@ describe("ConflictDetectionService", () => {
       service.close();
     });
 
+    it("raises no conflict when another tab saves the character this tab holds", async () => {
+      const { service, channel } = openService();
+      const held = createTestCharacter({ name: "Held" });
+      await service.setCurrentEtag(held);
+
+      unrecordedChanges = true;
+      otherTabSavesVersion(channel, await generateETag(held));
+
+      expect(conflicts).toHaveLength(0);
+      service.close();
+    });
+
     it("raises no conflict over a newer version while there are still none", () => {
       const { service, channel } = openService();
 
@@ -107,53 +116,6 @@ describe("ConflictDetectionService", () => {
       service.checkForStaleState();
 
       expect(conflicts).toHaveLength(0);
-      service.close();
-    });
-  });
-
-  describe("ETag management", () => {
-    it("should start with null ETag", () => {
-      const { service, channel } = openService();
-
-      otherTabRequestsLatest(channel);
-
-      expect(channel.posted("respond-latest")).toHaveLength(0);
-      service.close();
-    });
-
-    it("should set ETag when setCurrentEtag is called", async () => {
-      const { service, channel } = openService();
-
-      await service.setCurrentEtag(createTestCharacter({ name: "Test Character" }));
-      otherTabRequestsLatest(channel);
-
-      const responses = channel.posted("respond-latest");
-      expect(responses).toHaveLength(1);
-      expect(typeof responses[0].etag).toBe("string");
-      service.close();
-    });
-
-    it("stamps its answer with the time it was asked", async () => {
-      const { service, channel } = openService();
-      await service.setCurrentEtag(createTestCharacter({ name: "Test Character" }));
-      clock.advance(5_000);
-
-      otherTabRequestsLatest(channel);
-
-      expect(channel.posted("respond-latest")[0].timestamp).toBe(DEFAULT_START_MS + 5_000);
-      service.close();
-    });
-
-    it("should generate different ETags for different characters", async () => {
-      const { service, channel } = openService();
-
-      await service.setCurrentEtag(createTestCharacter({ name: "Character 1" }));
-      otherTabRequestsLatest(channel);
-      await service.setCurrentEtag(createTestCharacter({ name: "Character 2" }));
-      otherTabRequestsLatest(channel);
-
-      const [first, second] = channel.posted("respond-latest");
-      expect(first.etag).not.toBe(second.etag);
       service.close();
     });
   });
@@ -178,19 +140,16 @@ describe("ConflictDetectionService", () => {
       service.close();
     });
 
-    it("should update current ETag after saving", async () => {
+    it("raises no conflict when another tab saves the character this tab saved last", async () => {
       const { service, channel } = openService();
+      const saved = createTestCharacter({ name: "Saved" });
+      await service.setCurrentEtag(createTestCharacter({ name: "Original" }));
+      await service.notifyVersionSaved(saved);
 
-      otherTabRequestsLatest(channel);
-      expect(channel.posted("respond-latest")).toHaveLength(0);
+      unrecordedChanges = true;
+      otherTabSavesVersion(channel, await generateETag(saved));
 
-      await service.notifyVersionSaved(createTestCharacter({ name: "Test Character" }));
-      otherTabRequestsLatest(channel);
-
-      const [saved] = channel.posted("version-saved");
-      const [response] = channel.posted("respond-latest");
-      expect(response.etag).toBe(saved.etag);
-
+      expect(conflicts).toHaveLength(0);
       service.close();
     });
 

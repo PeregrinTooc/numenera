@@ -18,8 +18,8 @@ export interface VersionSquashedDetail {
   character: Character;
 }
 
-function emit(name: string, detail?: VersionSquashedDetail): void {
-  window.dispatchEvent(new CustomEvent(name, { detail }));
+function emitVersionSquashed(detail: VersionSquashedDetail): void {
+  window.dispatchEvent(new CustomEvent("version-squashed", { detail }));
 }
 
 export const SQUASH_DELAY_MS = 5000;
@@ -112,7 +112,7 @@ export class VersionHistoryService {
       await this.persistSquash(latest.character, squashedCount);
       this.dropSquashedAndRearm(squashedCount, latest.character);
 
-      emit("version-squashed", { character: latest.character });
+      emitVersionSquashed({ character: latest.character });
     } catch (error) {
       // Log-and-continue is deliberate: the character itself was auto-saved,
       // and reconcileVersionHistory rebuilds the missing version on next boot.
@@ -152,8 +152,6 @@ export class VersionHistoryService {
     } else {
       this.cancelTimer();
     }
-
-    emit("undo-completed");
 
     return result;
   }

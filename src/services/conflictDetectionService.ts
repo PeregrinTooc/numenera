@@ -32,12 +32,6 @@ export class ConflictDetectionService {
       case "version-saved":
         this.handleVersionSaved(message);
         break;
-      case "request-latest":
-        this.handleRequestLatest(message);
-        break;
-      case "respond-latest":
-        this.handleRespondLatest(message);
-        break;
       case "tab-opened":
         window.dispatchEvent(new CustomEvent("tab-opened", { detail: { tabId: message.tabId } }));
         break;
@@ -62,29 +56,6 @@ export class ConflictDetectionService {
             etag: message.etag,
             timestamp: message.timestamp,
             characterName: message.characterName,
-          },
-        })
-      );
-    }
-  }
-
-  private handleRequestLatest(_message: ConflictMessage): void {
-    if (this.currentEtag) {
-      this.transport.broadcast({
-        type: "respond-latest",
-        etag: this.currentEtag,
-        timestamp: this.clock.now(),
-      });
-    }
-  }
-
-  private handleRespondLatest(message: ConflictMessage): void {
-    if (message.etag && message.etag !== this.currentEtag) {
-      window.dispatchEvent(
-        new CustomEvent("newer-version-available", {
-          detail: {
-            etag: message.etag,
-            timestamp: message.timestamp,
           },
         })
       );
