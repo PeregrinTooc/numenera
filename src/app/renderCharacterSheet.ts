@@ -8,23 +8,8 @@ import { applyFieldUpdate } from "@/utils/characterFieldUpdate";
 import { createFileActions } from "./fileActions";
 import { syncVersionWarning } from "./versionBanner";
 import { hideContinuingNotice } from "./continuingNotice";
-import { recordEdit } from "./recordEdit";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
-
-async function handleFieldUpdate(
-  ctx: AppContext,
-  character: Character,
-  field: string,
-  value: string | number
-): Promise<void> {
-  const updatedCharacter = applyFieldUpdate(character, field, value);
-
-  ctx.currentCharacter = updatedCharacter;
-  recordEdit(ctx, character, updatedCharacter);
-
-  void renderCharacterSheet(ctx, updatedCharacter, true);
-}
 
 export async function renderCharacterSheet(
   ctx: AppContext,
@@ -34,7 +19,7 @@ export async function renderCharacterSheet(
   const app = document.getElementById("app");
   if (!app) return;
 
-  ctx.currentCharacter = character;
+  ctx.characterStore.show(character);
 
   // Keep VersionState's latestCharacter current so "Return to latest" and the
   // post-squash auto-navigate reflect the session's edits. Skip while viewing a
@@ -60,7 +45,8 @@ export async function renderCharacterSheet(
       },
       fileActions.handleLoadFromFile,
       fileActions.handleExport,
-      (field, value) => handleFieldUpdate(ctx, character, field, value),
+      (field, value) =>
+        ctx.characterStore.edit((current) => applyFieldUpdate(current, field, value)),
       fileActions.handleQuickExport,
       fileActions.handleSaveAs
     );
@@ -85,7 +71,5 @@ export async function renderCharacterSheet(
   syncVersionWarning(ctx);
 
   // This must happen AFTER rendering but BEFORE any component can dispatch character-updated
-  ctx.characterBeforeUpdate = ctx.currentCharacter
-    ? globalThis.structuredClone(ctx.currentCharacter)
-    : null;
+  ctx.characterBeforeUpdate = globalThis.structuredClone(ctx.characterStore.get());
 }

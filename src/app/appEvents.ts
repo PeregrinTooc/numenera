@@ -12,9 +12,10 @@ const COLLECTION_UPDATED_SECTION_IDS: Record<string, SectionId> = {
 };
 
 function handleCharacterUpdated(ctx: AppContext): void {
-  if (ctx.currentCharacter && ctx.characterBeforeUpdate) {
-    recordEdit(ctx, ctx.characterBeforeUpdate, ctx.currentCharacter);
-    ctx.characterBeforeUpdate = globalThis.structuredClone(ctx.currentCharacter);
+  if (ctx.characterBeforeUpdate) {
+    const character = ctx.characterStore.get();
+    recordEdit(ctx, ctx.characterBeforeUpdate, character);
+    ctx.characterBeforeUpdate = globalThis.structuredClone(character);
   }
 
   // NOTE: No re-render here - specific event listeners handle rendering:
@@ -27,6 +28,11 @@ function handleCharacterUpdated(ctx: AppContext): void {
 // render would stack them (each render builds a new closure that
 // removeEventListener cannot match), firing the handler once per prior render.
 export function registerAppEventListeners(ctx: AppContext, app: HTMLElement): void {
+  ctx.characterStore.onEdit((before, after) => {
+    recordEdit(ctx, before, after);
+    void ctx.actions.renderCharacterSheet(after, true);
+  });
+
   app.addEventListener("cyphers-updated", () => {
     ctx.currentSheet?.rerenderSection("cyphers");
   });

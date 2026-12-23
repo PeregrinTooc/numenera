@@ -16,7 +16,6 @@ async function showDisplayedVersion(ctx: AppContext, freshSheet: boolean): Promi
 
   if (freshSheet) {
     ctx.currentSheet = null;
-    ctx.currentCharacter = displayedCharacter;
   }
 
   await ctx.actions.renderCharacterSheet(displayedCharacter, true);
