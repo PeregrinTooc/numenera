@@ -10,20 +10,20 @@ export interface ConflictDetail {
   localEtag: string;
   remoteEtag: string;
   remoteTimestamp: number;
-  localCharacter: Character;
   resolve: (resolution: ConflictResolution) => void;
 }
 
 export class ConflictDetectionService {
   private transport: CrossTabChannel;
   private currentEtag: string | null = null;
-  private pendingCharacter: Character | null = null;
-  private hasDirtyChanges: boolean = false;
-  // Remote update received while not dirty; lets us detect stale state when
-  // the user starts editing
+  // Remote update received while nothing here was unrecorded; lets us detect
+  // stale state when the user starts editing
   private remoteVersionReceived: { etag: string; timestamp: number } | null = null;
 
-  constructor(private readonly clock: Clock) {
+  constructor(
+    private readonly clock: Clock,
+    private readonly hasUnrecordedChanges: () => boolean
+  ) {
     this.transport = new CrossTabChannel((message) => this.handleMessage(message));
   }
 
@@ -51,9 +51,7 @@ export class ConflictDetectionService {
       return;
     }
 
-    const hasLocalChanges = this.pendingCharacter || this.hasDirtyChanges;
-
-    if (hasLocalChanges && this.currentEtag !== message.etag) {
+    if (this.hasUnrecordedChanges() && this.currentEtag !== message.etag) {
       this.emitConflict(message.etag, message.timestamp);
     } else {
       this.remoteVersionReceived = { etag: message.etag, timestamp: message.timestamp };
@@ -98,7 +96,6 @@ export class ConflictDetectionService {
       localEtag: this.currentEtag || "",
       remoteEtag,
       remoteTimestamp,
-      localCharacter: this.pendingCharacter || ({} as Character),
       resolve: (resolution: ConflictResolution) => {
         this.resolveConflict(resolution, remoteEtag);
       },
@@ -123,7 +120,6 @@ export class ConflictDetectionService {
   public async notifyVersionSaved(character: Character): Promise<void> {
     const etag = await generateETag(character as unknown as Record<string, unknown>);
     this.currentEtag = etag;
-    this.pendingCharacter = null;
 
     this.transport.broadcast({
       type: "version-saved",
@@ -137,25 +133,14 @@ export class ConflictDetectionService {
     this.currentEtag = await generateETag(character as unknown as Record<string, unknown>);
   }
 
-  /**
-   * If we received a remote update while not dirty (stale state),
-   * this will emit a conflict event.
-   */
-  public markDirty(character?: Character): void {
-    this.hasDirtyChanges = true;
-    if (character) {
-      this.pendingCharacter = character;
-    }
+  /** Emit a conflict when the user's changes build on a state another tab has since replaced. */
+  public checkForStaleState(): void {
+    if (!this.remoteVersionReceived || !this.hasUnrecordedChanges()) return;
 
-    if (this.remoteVersionReceived && this.remoteVersionReceived.etag !== this.currentEtag) {
+    if (this.remoteVersionReceived.etag !== this.currentEtag) {
       this.emitConflict(this.remoteVersionReceived.etag, this.remoteVersionReceived.timestamp);
       this.remoteVersionReceived = null;
     }
-  }
-
-  public clearDirty(): void {
-    this.hasDirtyChanges = false;
-    this.pendingCharacter = null;
   }
 
   public close(): void {

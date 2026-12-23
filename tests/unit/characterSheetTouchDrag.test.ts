@@ -72,6 +72,17 @@ describe("CharacterSheet touch long-press drag", () => {
     expect(section("cyphers").classList.contains("dragging")).toBe(true);
   });
 
+  it("takes the focus out of a text field before the sheet is rearranged", () => {
+    const notes = document.querySelector<HTMLTextAreaElement>('[data-testid="character-notes"]')!;
+    notes.focus();
+
+    touch(section("cyphers"), "touchstart", [{ x: 20, y: 500 }]);
+    clock.advance(250);
+
+    expect(document.activeElement).not.toBe(notes);
+    expect(notes.readOnly).toBe(true);
+  });
+
   it("a touch that moves before the hold elapses never activates and is not prevented", () => {
     touch(section("cyphers"), "touchstart", [{ x: 20, y: 500 }]);
     const move = touch(section("cyphers"), "touchmove", [{ x: 20, y: 450 }]);

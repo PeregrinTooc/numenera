@@ -276,3 +276,16 @@ Feature: Section Re-arrangement
     When I swipe from the "Cyphers" section towards the "Abilities" section
     Then the "Abilities" section should appear before the "Cyphers" section
     And the page should have scrolled
+
+  # Needs a finger on the screen, which only the touch profile (Pixel 5) provides.
+  @touch
+  Scenario: Picking up a section finishes the text I was writing
+    Given the viewport is 768 pixels wide
+    And layout edit mode is active
+    When I tap my notes
+    And I type "Still writing" in my notes
+    And I long-press the "Cyphers" section and hold it over the bottom edge of the "Items" section until the sheet shows the result
+    Then my notes cannot be edited yet and looks clickable
+    When I drag it above the "Abilities" section and release it
+    Then my notes reads "Still writing"
+    And the "Cyphers" section should appear before the "Abilities" section

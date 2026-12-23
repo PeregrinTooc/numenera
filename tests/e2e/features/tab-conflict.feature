@@ -16,3 +16,24 @@ Feature: Conflicting Changes in Two Tabs
         When I discard "Detonation (Cell)"
         And a name change to "Elsewhere" is recorded in the other tab
         Then I am warned about conflicting changes
+
+    Scenario: Undoing my change leaves nothing to conflict with
+        When I change my name to "Mine"
+        And I undo with Ctrl+Z
+        And a name change to "Elsewhere" is recorded in the other tab
+        Then I am offered the newer version
+        And I am not warned about conflicting changes
+
+    Scenario: Changing an old version warns me, although an earlier change was just recorded
+        Given I change my name to "Recorded"
+        And my edits have settled into a version
+        And I change my name to "Still waiting"
+        And I go to version 1
+        When I change my name to "From the old version"
+        And a name change to "Elsewhere" is recorded in the other tab
+        Then I am warned about conflicting changes
+
+    Scenario: An imported character counts as a change of mine
+        When I import a valid character file "test-hero.numenera"
+        And a name change to "Elsewhere" is recorded in the other tab
+        Then I am warned about conflicting changes

@@ -143,6 +143,18 @@ Feature: Version Comparison View
         Then my history gains a version restored from version 3
 
     @not-phone
+    Scenario: I go on editing the version I restored
+        Given comparison view is switched on in settings
+        And my character has a history of 3 versions
+        And I am viewing the comparison view
+        When I restore the version in the left pane
+        And I return to editing
+        Then I see my character as it was in version 2
+        When I open my character again
+        Then I see my character as it was in version 2
+        And the navigator shows version 4 of 4
+
+    @not-phone
     Scenario: Return to editing closes comparison view
         Given comparison view is switched on in settings
         And my character has a history of 3 versions

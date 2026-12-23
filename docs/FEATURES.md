@@ -415,7 +415,7 @@ All features listed below have full BDD test coverage and are verified working.
     the latest character, and a dismissible notice names the version it came
     from. Undoing that edit returns to the old version
   - Multi-tab conflict detection ([tab-conflict.feature](../tests/e2e/features/tab-conflict.feature)):
-    every kind of edit counts as a local change
+    every edit or import not yet recorded in the history counts as a local change
     - BroadcastChannel API for cross-tab communication
     - ETag-based conflict detection
     - Conflict resolution modal UI

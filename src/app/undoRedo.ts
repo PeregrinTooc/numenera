@@ -1,5 +1,5 @@
 import { announceContinuation } from "./recordEdit";
-import { showVersion } from "./versionNavigation";
+import { showVersion } from "./showVersion";
 import type { AppContext } from "./appContext";
 
 /** Undo the last unrecorded edit, or else step back to the previous version. */

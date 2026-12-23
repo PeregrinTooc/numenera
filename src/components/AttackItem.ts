@@ -101,7 +101,7 @@ export class AttackItem {
       <div
         data-testid="attack-item"
         data-index="${this.index}"
-        class="attack-item-card bg-gradient-to-br from-red-50 to-orange-50 border-2 border-red-200 rounded-lg p-4 shadow-sm hover:shadow-md hover:border-red-300 transition-all relative"
+        class="attack-item-card bg-gradient-to-br from-red-50 to-orange-50 border-2 border-red-200 rounded-lg p-4 shadow-sm hover:shadow-md hover:border-red-300 transition relative"
         draggable="true"
       >
         ${renderCardButtons({

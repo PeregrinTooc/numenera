@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type JSHandle, type Locator, type Page } from "@playwright/test";
 import { waitForSaveComplete } from "./save.js";
 import type { ViewportDriver } from "./viewportDriver.js";
 
@@ -13,12 +13,15 @@ export type DropEdge = "before" | "after";
 export interface CardOrderDriver {
   waitForSection(collection: string): Promise<void>;
   dragOnto(source: CardRef, target: CardRef, edge: DropEdge): Promise<void>;
+  /** Hold a card over another until the preview shows the given order, then drop it. */
+  dropOncePreviewed(source: CardRef, target: CardRef, preview: string[]): Promise<void>;
   dragIntoSectionOf(source: CardRef, collection: string): Promise<void>;
   startDragging(card: CardRef): Promise<void>;
   hoverOver(card: CardRef): Promise<void>;
   expectDragging(card: CardRef): Promise<void>;
   expectOrder(collection: string, names: string[]): Promise<void>;
   expectVisualOrder(collection: string, names: string[]): Promise<void>;
+  expectOrderSinceDrop(names: string[]): Promise<void>;
 }
 
 interface CollectionLocators {
@@ -68,6 +71,19 @@ const COLLECTIONS: Record<string, CollectionLocators> = {
 const NEAR_EDGE_PX = 5;
 const NEAR_LEFT_PX = 10;
 
+/** How the cards of a collection are laid out. */
+interface CardLayout {
+  order: () => string[];
+  /** The card that received the latest dragover. */
+  heldOver: () => string;
+  /** Every order shown from the drop on, also while cards were still moving. */
+  ordersSinceDrop: string[][];
+}
+
+function withoutDecoration(name: string): string {
+  return name.replace(/^\W+|\W+$/g, "");
+}
+
 /** The whole name, ignoring decoration around it such as an icon. */
 function exactly(name: string): RegExp {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -83,6 +99,8 @@ function locators(collection: string): CollectionLocators {
 }
 
 export class PlaywrightCardOrderDriver implements CardOrderDriver {
+  private ordersSinceDrop: string[][] = [];
+
   constructor(
     private page: Page,
     private viewport: ViewportDriver
@@ -111,6 +129,37 @@ export class PlaywrightCardOrderDriver implements CardOrderDriver {
       await sourceCard.dragTo(targetCard, { targetPosition: await dropPoint(targetCard, edge) });
     });
     await expect(sourceCard).not.toHaveAttribute("data-dragging", "true");
+    await waitForSaveComplete(this.page);
+  }
+
+  async dropOncePreviewed(source: CardRef, target: CardRef, preview: string[]): Promise<void> {
+    await this.viewport.withFullHeight(async () => {
+      const layout = await this.watchLayout(source.collection);
+      await this.card(source).hover();
+      const box = await this.card(target).boundingBox();
+      if (!box) throw new Error("Could not find the card to hold over");
+      await this.page.mouse.down();
+      // A held card reports dragovers all the time; Playwright's mouse only when it moves.
+      let nudge = 0;
+      const keepHolding = async (): Promise<void> => {
+        nudge = 1 - nudge;
+        await this.page.mouse.move(box.x + box.width / 2 + nudge, box.y + box.height / 2);
+      };
+      // The preview puts the held card itself under the pointer. A browser drops only
+      // on what has accepted a dragover, so wait until that card has received one.
+      await expect
+        .poll(async () => {
+          await keepHolding();
+          const [order, heldOver] = await layout.evaluate((cards) => [
+            cards.order(),
+            cards.heldOver(),
+          ]);
+          return { order: order.map(withoutDecoration), heldOver: withoutDecoration(heldOver) };
+        })
+        .toEqual({ order: preview, heldOver: source.name });
+      await this.page.mouse.up();
+      this.ordersSinceDrop = await layout.evaluate((cards) => cards.ordersSinceDrop);
+    });
     await waitForSaveComplete(this.page);
   }
 
@@ -168,11 +217,54 @@ export class PlaywrightCardOrderDriver implements CardOrderDriver {
             })),
           nameSelector
         );
-        return shown
-          .sort((a, b) => a.order - b.order)
-          .map(({ name }) => name.replace(/^\W+|\W+$/g, ""));
+        return shown.sort((a, b) => a.order - b.order).map(({ name }) => withoutDecoration(name));
       })
       .toEqual(names);
+  }
+
+  async expectOrderSinceDrop(names: string[]): Promise<void> {
+    const shown = new Set(
+      this.ordersSinceDrop.map((order) => order.map(withoutDecoration).join(", "))
+    );
+    expect([...shown]).toEqual([names.join(", ")]);
+  }
+
+  private async watchLayout(collection: string): Promise<JSHandle<CardLayout>> {
+    const { itemSelector, nameSelector } = locators(collection);
+    return this.page.evaluateHandle(
+      ({ itemSelector, nameSelector }) => {
+        const nameOf = (card: Element): string =>
+          card.querySelector(nameSelector)?.textContent ?? "";
+        // Offsets, unlike bounding boxes, leave out the cards' hover and drag transforms.
+        const order = (): string[] =>
+          [...document.querySelectorAll<HTMLElement>(itemSelector)]
+            .sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft)
+            .map(nameOf);
+        let heldOver = "";
+        document.addEventListener("dragover", (e) => {
+          const card = (e.target as Element).closest(itemSelector);
+          heldOver = card ? nameOf(card) : "";
+        });
+        const ordersSinceDrop: string[][] = [];
+        // Step through the transitions that move cards instead of watching frames:
+        // after a simulated drag WebKit can stop drawing them for an idle page.
+        const recordOrders = (): void => {
+          const moves = document
+            .getAnimations()
+            .filter((a) => a instanceof window.CSSTransition && a.transitionProperty === "order");
+          for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
+            for (const move of moves) {
+              move.currentTime = progress * Number(move.effect?.getComputedTiming().endTime);
+            }
+            ordersSinceDrop.push(order());
+          }
+        };
+        document.addEventListener("drop", recordOrders);
+        document.addEventListener("dragend", recordOrders);
+        return { order, heldOver: () => heldOver, ordersSinceDrop };
+      },
+      { itemSelector, nameSelector }
+    );
   }
 }
 

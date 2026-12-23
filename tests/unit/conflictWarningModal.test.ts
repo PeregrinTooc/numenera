@@ -3,7 +3,6 @@ import { ManualClock } from "@/services/manualClock";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
 import type { ConflictDetail } from "@/services/conflictDetectionService";
 import { t } from "@/i18n/index";
-import { createTestCharacter } from "../factories/character";
 import { setupTestContainer } from "./helpers/testSetup.js";
 
 describe("ConflictWarningModal", () => {
@@ -38,7 +37,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -72,7 +70,6 @@ describe("ConflictWarningModal", () => {
           localEtag: "local-etag",
           remoteEtag: "remote-etag",
           remoteTimestamp: Date.now(),
-          localCharacter: createTestCharacter(),
           resolve: resolveHandler,
         },
       });
@@ -93,7 +90,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: resolveHandler,
           },
         })
@@ -115,7 +111,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -134,7 +129,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -154,7 +148,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: resolveHandler,
           },
         })
@@ -178,7 +171,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: resolveHandler,
           },
         })
@@ -201,7 +193,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -227,7 +218,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: resolveHandler,
           },
         })
@@ -249,7 +239,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -268,7 +257,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-1",
             remoteEtag: "remote-1",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -282,7 +270,6 @@ describe("ConflictWarningModal", () => {
             localEtag: "local-2",
             remoteEtag: "remote-2",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })

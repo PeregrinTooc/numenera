@@ -11,6 +11,7 @@ describe("ConflictDetectionService", () => {
   let clock: ManualClock;
   let restoreBroadcastChannel: () => void;
   let conflicts: ConflictDetail[];
+  let unrecordedChanges: boolean;
   const onConflict = (event: Event): void => {
     conflicts.push((event as CustomEvent<ConflictDetail>).detail);
   };
@@ -19,6 +20,7 @@ describe("ConflictDetectionService", () => {
     clock = new ManualClock();
     restoreBroadcastChannel = installMockBroadcastChannel();
     conflicts = [];
+    unrecordedChanges = false;
     window.addEventListener("version-conflict", onConflict);
   });
 
@@ -29,7 +31,7 @@ describe("ConflictDetectionService", () => {
   });
 
   function openService(): { service: ConflictDetectionService; channel: MockBroadcastChannel } {
-    const service = new ConflictDetectionService(clock);
+    const service = new ConflictDetectionService(clock, () => unrecordedChanges);
     return { service, channel: MockBroadcastChannel.latest() };
   }
 
@@ -78,8 +80,8 @@ describe("ConflictDetectionService", () => {
     });
   });
 
-  describe("dirty state tracking", () => {
-    it("should start with clean state", () => {
+  describe("unrecorded changes", () => {
+    it("raises no conflict while there are none", () => {
       const { service, channel } = openService();
 
       otherTabSavesVersion(channel);
@@ -88,50 +90,23 @@ describe("ConflictDetectionService", () => {
       service.close();
     });
 
-    it("should mark as dirty when markDirty is called", () => {
+    it("raises a conflict when another tab saves while there are some", () => {
       const { service, channel } = openService();
 
-      service.markDirty();
+      unrecordedChanges = true;
       otherTabSavesVersion(channel);
 
       expect(conflicts).toHaveLength(1);
       service.close();
     });
 
-    it("should clear dirty state when clearDirty is called", () => {
+    it("raises no conflict over a newer version while there are still none", () => {
       const { service, channel } = openService();
 
-      service.markDirty();
-      service.clearDirty();
       otherTabSavesVersion(channel);
+      service.checkForStaleState();
 
       expect(conflicts).toHaveLength(0);
-      service.close();
-    });
-
-    it("should store pending character when markDirty is called with character", () => {
-      const { service, channel } = openService();
-      const mockCharacter = createTestCharacter({ name: "Test Character" });
-
-      service.markDirty(mockCharacter);
-      otherTabSavesVersion(channel);
-
-      expect(conflicts).toHaveLength(1);
-      expect(conflicts[0].localCharacter).toBe(mockCharacter);
-      service.close();
-    });
-
-    it("should clear pending character when clearDirty is called", () => {
-      const { service, channel } = openService();
-      const mockCharacter = createTestCharacter({ name: "Test Character" });
-
-      service.markDirty(mockCharacter);
-      service.clearDirty();
-      service.markDirty();
-      otherTabSavesVersion(channel);
-
-      expect(conflicts).toHaveLength(1);
-      expect(conflicts[0].localCharacter).toEqual({});
       service.close();
     });
   });
@@ -225,24 +200,11 @@ describe("ConflictDetectionService", () => {
       otherTabSavesVersion(channel);
       clock.advance(60_000);
 
-      service.markDirty(createTestCharacter({ name: "Local Changes" }));
+      unrecordedChanges = true;
+      service.checkForStaleState();
 
       expect(conflicts).toHaveLength(1);
       expect(conflicts[0].remoteTimestamp).toBe(DEFAULT_START_MS);
-      service.close();
-    });
-
-    it("should clear pending character after saving", async () => {
-      const { service, channel } = openService();
-      const mockCharacter = createTestCharacter({ name: "Test Character" });
-
-      service.markDirty(mockCharacter);
-      await service.notifyVersionSaved(mockCharacter);
-      otherTabSavesVersion(channel);
-
-      expect(conflicts).toHaveLength(1);
-      expect(conflicts[0].localCharacter).toEqual({});
-
       service.close();
     });
   });

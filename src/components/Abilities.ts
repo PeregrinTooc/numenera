@@ -1,5 +1,4 @@
 import { html, TemplateResult } from "lit-html";
-import { repeat } from "lit-html/directives/repeat.js";
 import { Ability, Character, EditCharacter } from "@/types/character";
 import { AbilityItem } from "./AbilityItem.js";
 import { t } from "@/i18n/index";
@@ -52,11 +51,7 @@ export class Abilities {
           listTestId: "abilities-list",
           listClassName: "section-card-grid",
           drag: this.drag,
-          items: repeat(
-            this.abilities.items(),
-            (_item, index) => `ability-${index}-${this.character.abilities[index]?.name || index}`,
-            (item) => item.render()
-          ),
+          items: this.abilities.items().map((item) => item.render()),
         })}
       </div>
     `;

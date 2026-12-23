@@ -70,7 +70,7 @@ export class SpecialAbilityItem {
       <div
         data-testid="special-ability-item"
         data-index="${this.index}"
-        class="special-ability-item-card bg-gradient-to-br from-cyan-50 to-teal-50 border-2 border-teal-200 rounded-lg p-4 shadow-sm hover:shadow-md hover:border-teal-300 transition-all relative pr-8 pl-8"
+        class="special-ability-item-card bg-gradient-to-br from-cyan-50 to-teal-50 border-2 border-teal-200 rounded-lg p-4 shadow-sm hover:shadow-md hover:border-teal-300 transition relative pr-8 pl-8"
         draggable="true"
       >
         ${renderCardButtons({
