@@ -148,6 +148,12 @@ Feature: Keeping several characters
         Then I am told that "Kael" was deleted
         And the character "Mira" should be displayed
 
+    Scenario: Exporting and deleting in another tab includes what I just changed here
+        Given "Mira" is open in another tab
+        When I change my tier to 4
+        And "Kael" is exported and then deleted in the other tab
+        Then the file downloaded there holds "Kael" with tier 4
+
     # Damaged data
 
     Scenario: A damaged character does not take the others with it

@@ -27,6 +27,10 @@ and [`character-files.feature`](../tests/e2e/features/character-files.feature).
 - **Export, then delete** always downloads the file, without asking where to save
   it, and deletes as soon as the download is triggered. The files are tiny, so a
   failing download is not expected.
+- Exporting from the list reads the stored character, not a copy in memory, so it
+  includes edits made in another tab. Auto-save stores an edit after 300 ms; a tab
+  that is hidden stores it at once, as phones freeze hidden tabs. A tab whose
+  character is deleted drops its waiting save, which would bring the character back.
 
 ## Storage: nothing is moved
 
