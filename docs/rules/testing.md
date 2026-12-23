@@ -351,7 +351,7 @@ it("saves a renamed cypher", async () => {
 vi.mock("@/storage/storageFactory");
 it("saves a renamed cypher", () => {
   // ...
-  expect(persistCharacterState).toHaveBeenCalled();
+  expect(saveCharacterState).toHaveBeenCalled();
 });
 ```
 

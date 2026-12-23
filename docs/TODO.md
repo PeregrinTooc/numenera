@@ -72,8 +72,9 @@ checked template class names, not the look. Needs its own design (Rule 2).
 ### Stop Growing a Home-Made Component Framework
 
 **Overview**  
-Step 1, one character store, is in flight: see `CURRENT_FEATURE.md`. What
-remains is hand-built infrastructure that is growing into a framework of its own:
+The character has a single store (see
+[ARCHITECTURE.md](./ARCHITECTURE.md#6-one-character-store)). What remains is
+hand-built infrastructure that is growing into a framework of its own:
 
 - **A dialog system.** `ModalService`, `ModalContainer`, `ModalBehavior` and
   `FocusTrappingBehavior` rebuild what the native `<dialog>` element with
@@ -186,7 +187,6 @@ Let the gamemaster prepare cards (cyphers, artifacts...) and export them as file
 ## 🔗 Related Documentation
 
 - **[FEATURES.md](./FEATURES.md)** - Completed and documented features
-- **[CURRENT_FEATURE.md](./CURRENT_FEATURE.md)** - Feature currently being implemented
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)** - System architecture and design decisions
 - **[DEPLOYMENT.md](./DEPLOYMENT.md)** - Deployment and hosting setup
 
