@@ -200,6 +200,9 @@ export class SectionDragController {
   }
 
   private handleTouchDragActivate(sectionId: SectionId): void {
+    // Moving a focused text field would blur it, and so save it, in the middle
+    // of a render. A mouse drag has taken the focus already; a touch has not.
+    (document.activeElement as HTMLElement | null)?.blur();
     this.draggedSectionId = sectionId;
     this.setIntent(null);
     this.host.requestRender();
