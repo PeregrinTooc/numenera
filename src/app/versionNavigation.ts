@@ -131,20 +131,13 @@ async function handleRedo(ctx: AppContext): Promise<void> {
   }
 }
 
+/** Where the shortcuts stay with the browser: text being typed, and dialogs. */
+const HAS_OWN_KEYBOARD_INPUT =
+  'input:not([type="checkbox"], [type="radio"]), textarea, [role="dialog"]';
+
 export function registerVersionKeyboardShortcuts(ctx: AppContext): void {
   document.addEventListener("keydown", async (e: KeyboardEvent) => {
-    // Check if a modal or input is focused (don't intercept shortcuts in inputs)
-    const target = e.target as HTMLElement;
-    const isInInput =
-      target &&
-      (target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.isContentEditable ||
-        target.closest('[role="dialog"]'));
-
-    if (isInInput) {
-      return;
-    }
+    if ((e.target as HTMLElement).closest(HAS_OWN_KEYBOARD_INPUT)) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
       e.preventDefault();

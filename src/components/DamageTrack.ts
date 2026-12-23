@@ -27,7 +27,7 @@ export class DamageTrack {
               name="damage-track"
               data-testid="damage-healthy"
               value="healthy"
-              ?checked=${impairment === "healthy"}
+              .checked=${impairment === "healthy"}
               @change=${() => this.onFieldUpdate?.("healthy")}
               class="damage-radio mt-1 w-5 h-5 text-green-600 border-green-400 focus:ring-green-500"
             />
@@ -46,7 +46,7 @@ export class DamageTrack {
               name="damage-track"
               data-testid="damage-impaired"
               value="impaired"
-              ?checked=${impairment === "impaired"}
+              .checked=${impairment === "impaired"}
               @change=${() => this.onFieldUpdate?.("impaired")}
               class="damage-radio mt-1 w-5 h-5 text-yellow-600 border-yellow-400 focus:ring-yellow-500"
             />
@@ -68,7 +68,7 @@ export class DamageTrack {
               name="damage-track"
               data-testid="damage-debilitated"
               value="debilitated"
-              ?checked=${impairment === "debilitated"}
+              .checked=${impairment === "debilitated"}
               @change=${() => this.onFieldUpdate?.("debilitated")}
               class="damage-radio mt-1 w-5 h-5 text-red-600 border-red-400 focus:ring-red-500"
             />
