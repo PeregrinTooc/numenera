@@ -376,7 +376,8 @@ All features listed below have full BDD test coverage and are verified working.
 - **Version History (Character Time Travel)** ([navigation](../tests/e2e/features/version-history-navigation.feature), [undo and redo](../tests/e2e/features/version-history-undo-redo.feature), [descriptions](../tests/e2e/features/version-history-descriptions.feature), [continuing from an old version](../tests/e2e/features/continuing-from-old-version.feature))
   - Store up to 99 character versions in IndexedDB
   - Navigate through version history with arrow buttons
-  - Restore any previous version
+  - Restore any previous version; an edit still waiting to be recorded gets its
+    own version first
   - Smart squashing (buffers edits, saves after 5s inactivity)
   - Combined descriptions for squashed versions
   - Meaningful, translated version descriptions for card/collection edits

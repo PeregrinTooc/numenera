@@ -342,127 +342,80 @@ Hierarchical component organization provides:
 
 ### Decision
 
-**Centralized modal behavior with reusable patterns for backdrop handling, keyboard shortcuts, and focus trapping.**
+**Shared modal behavior for confirming, cancelling, keyboard shortcuts and focus trapping, in small pieces a modal picks from.**
 
 ```typescript
-// Modal base class with common behavior
+// Base class: confirm, cancel, backdrop click, Escape
 export class ModalBehavior {
-  protected handleBackdropClick(event: MouseEvent): void;
-  protected handleEscapeKey(event: KeyboardEvent): void;
+  protected handleConfirm(): void;
+  protected handleCancel(): void;
+  protected handleBackdropClick(e: Event): void;
+  protected handleKeyDown(e: KeyboardEvent): void;
 }
 
-// Focus trapping for keyboard navigation
+// Keeps Tab and Shift+Tab inside the modal the selector finds
 export class FocusTrappingBehavior {
-  handleTabKey(event: KeyboardEvent, modal: HTMLElement): void;
+  static handleTabKey(e: KeyboardEvent, modalSelector: string): void;
 }
 
-// Shared button rendering
-export function renderModalButtons(onConfirm: () => void, onCancel: () => void): TemplateResult;
+// The cancel and confirm icon buttons
+export function renderModalButtons(config: {
+  onConfirm: () => void;
+  onCancel: () => void;
+  confirmDisabled?: boolean;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  confirmTestId?: string;
+  cancelTestId?: string;
+}): TemplateResult;
+
+// The element in document.body that a modal is rendered into
+export class ModalContainer {
+  getElement(): HTMLElement;
+  remove(): void;
+  focusElement(selector: string, select?: boolean): void;
+}
 ```
 
 ### Rationale
 
-1. **Eliminate Duplication**
-   - Backdrop click handling was duplicated in EditFieldModal and CardEditModal
-   - Escape key handling was duplicated in both modals
-   - Tab focus trapping logic was 120 lines in EditFieldModal
-   - Confirm/Cancel button rendering was duplicated with same SVG icons
-
-2. **Consistent User Experience**
-   - All modals behave identically for backdrop clicks
-   - Consistent keyboard shortcuts (Escape to close, Tab to navigate)
-   - Uniform button styling and positioning
-   - Predictable focus management
-
-3. **Maintainability**
-   - Fix modal bugs once, not multiple times
-   - Easy to add new modal types
-   - Clear separation of modal concerns
-   - Well-tested base behavior
-
-4. **Reusability**
-   - `ModalBehavior` base class for common functionality
-   - `FocusTrappingBehavior` for keyboard navigation
-   - `renderModalButtons()` for consistent button rendering
-   - `ModalContainer` for lifecycle management
+1. **Consistent user experience**: every modal that extends `ModalBehavior` treats
+   Escape and a click on the backdrop as cancelling, and keeps Tab inside.
+2. **Maintainability**: a fix to this behavior is made once.
+3. **Reusability**: a new modal supplies its content and says what confirming and
+   cancelling mean.
 
 ### Components Using Modal System
 
-**EditFieldModal.ts** (179 lines, down from 270)
+These extend `ModalBehavior` and use `FocusTrappingBehavior`:
 
-- Extends `ModalBehavior` for backdrop and Escape handling
-- Uses `FocusTrappingBehavior` for Tab key navigation
-- Uses `renderModalButtons()` for confirm/cancel buttons
-- Handles field-specific validation logic
+| Component                  | Purpose                                                 | Buttons                | Opened by                                     |
+| -------------------------- | ------------------------------------------------------- | ---------------------- | --------------------------------------------- |
+| `EditFieldModal`           | Edits and validates one field                           | `renderModalButtons()` | `ModalService.openEditModal()`                |
+| `CardEditModal`            | Wraps the edit form of a card                           | `renderModalButtons()` | `openCardEditModal()` (`CardEditModal.ts`)    |
+| `LayoutChoiceModal`        | Asks whether an imported layout replaces the current    | Its own                | `ModalService.openLayoutChoiceModal()`        |
+| `UnreadableCharacterModal` | Offers the kept copy of a character that cannot be read | Its own                | `ModalService.openUnreadableCharacterModal()` |
 
-**CardEditModal.ts** (82 lines, down from 150)
+Two dialogs do not extend `ModalBehavior`:
 
-- Extends `ModalBehavior` for backdrop and Escape handling
-- Uses `renderModalButtons()` for confirm/cancel buttons
-- Wraps arbitrary card content for editing
-
-**PortraitDisplayModal** (managed by modalService)
-
-- Uses `ModalContainer` for lifecycle management
-- Handles image display with zoom functionality
-
-### Code Reduction Achieved
-
-**Before Refactoring**:
-
-- EditFieldModal: 270 lines
-- CardEditModal: 150 lines
-- modalService: 100 lines
-- **Total**: 520 lines
-
-**After Refactoring**:
-
-- EditFieldModal: 179 lines (-91 lines)
-- CardEditModal: 82 lines (-68 lines)
-- modalService: 69 lines (-31 lines)
-- modalBehavior: 230 lines (new helper)
-- **Total**: 560 lines
-- **Net**: +40 lines, but with centralized patterns
-
-**Benefits**: Code is more maintainable with single source of truth for modal behavior, despite slight line count increase.
+- `PortraitDisplayModal` shows the enlarged portrait. `ModalService` opens it in a
+  `ModalContainer`; it handles Escape and backdrop clicks itself.
+- `ConflictWarningModal` asks which version to keep when another tab has saved
+  one. It uses none of the shared pieces: Escape loads the other tab's version,
+  and a click on the backdrop does nothing.
 
 ### Modal Behavior Features
 
-1. **Backdrop Click Handling**
-
-   ```typescript
-   protected handleBackdropClick(event: MouseEvent): void {
-     if (event.target === event.currentTarget) {
-       this.onCancel();
-     }
-   }
-   ```
-
-2. **Keyboard Shortcuts**
-   - Escape: Close modal
-   - Tab: Navigate between focusable elements (with wrapping)
-   - Enter: Confirm action (in EditFieldModal)
-
-3. **Focus Management**
-   - Auto-focus input field on open
-   - Trap focus within modal
-   - Restore focus to trigger element on close
-
-4. **Lifecycle Management**
-   - Create modal container
-   - Render modal content
-   - Handle user interaction
-   - Clean up on close
-
-### Conclusion
-
-Centralized modal system provides:
-
-- ✅ Zero code duplication in modal behavior
-- ✅ Consistent user experience across all modals
-- ✅ Easy to add new modal types
-- ✅ Well-tested base functionality
-- ✅ Clear separation of concerns
+1. **Backdrop click**: cancels, but only when the backdrop itself was clicked, not
+   something inside the modal.
+2. **Keyboard**
+   - Escape: cancels
+   - Tab and Shift+Tab: move through the modal's controls and wrap around
+   - Enter: confirms (`EditFieldModal` only)
+3. **Focus**: the opening function moves focus into the modal. Closing does not
+   return it to the element that opened the modal.
+4. **Lifecycle**: the opening function creates a `ModalContainer`, renders the modal
+   into it, and removes it once a choice has been made.
 
 ---
 
@@ -553,6 +506,10 @@ undoing that first edit returns to the old version. Read-only old versions and a
 confirmation dialog were rejected: Ctrl+Z steps from recent edits into older
 versions without a break, so either would interrupt undoing and carrying on.
 
+**Restoring a version records waiting edits first.** An edit waits a few seconds
+before it is recorded. A restore records it right away, so that it is kept and
+the restored version comes last.
+
 **Layout edit mode stays open until the user closes it**, also across edits, undo
 and version navigation.
 
@@ -572,7 +529,7 @@ These six architectural decisions work together to create a maintainable, testab
 1. **Co-located templates** = Modern best practice, excellent tooling
 2. **Class-based components** = Simple, flexible, testable
 3. **Hierarchical organization** = Clear structure, high reusability
-4. **Modal system** = Centralized behavior, consistent UX, zero duplication
+4. **Modal system** = Shared behavior, consistent UX
 5. **Collection patterns** = Generic helpers, DRY principle, type safety
 6. **One character store** = Every change is rendered, saved and recorded in one place
 
