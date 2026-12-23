@@ -1,4 +1,5 @@
 import { ensureBodyContainer } from "./bodyContainer";
+import { hideContinuingNotice } from "./continuingNotice";
 import { VersionWarningBanner } from "@/components/VersionWarningBanner";
 import type { AppContext } from "./appContext";
 
@@ -16,6 +17,7 @@ export function syncVersionWarning(ctx: AppContext): void {
   const bannerContainer = ensureBodyContainer("version-warning-banner-container");
 
   if (isViewingOldVersion) {
+    hideContinuingNotice();
     const metadata = versionState.getCurrentVersionMetadata();
     if (metadata) {
       const options = {

@@ -19,6 +19,17 @@ describe("applyFieldUpdate", () => {
     expect(totalResult.totalXp).toBe(20);
   });
 
+  it("updates the character type", () => {
+    expect(applyFieldUpdate(makeCharacter(), "type", "Jack").type).toBe("Jack");
+  });
+
+  it("sets a portrait, and removes it when given an empty one", () => {
+    const withPortrait = applyFieldUpdate(makeCharacter(), "portrait", "data:image/png;base64,x");
+    expect(withPortrait.portrait).toBe("data:image/png;base64,x");
+
+    expect(applyFieldUpdate(withPortrait, "portrait", "").portrait).toBeUndefined();
+  });
+
   it("updates a nested stat field", () => {
     const character = makeCharacter();
     const result = applyFieldUpdate(character, "mightPool", 25);

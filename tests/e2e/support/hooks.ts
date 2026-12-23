@@ -38,6 +38,20 @@ Before(async function (this: CustomWorld) {
     hasTouch: true,
     locale: "en-US",
   });
+  // tsx transpiles step definitions with esbuild's `keepNames`, which wraps
+  // every named function/class in a `__name(fn, "fn")` helper. Playwright
+  // serialises callbacks passed to page.evaluate/addInitScript and runs them
+  // in the browser, where that helper does not exist. Define it as an
+  // identity function before anything else runs. Passed as a string so the
+  // shim itself is never transformed.
+  await this.context.addInitScript("globalThis.__name = (fn) => fn;");
+
+  // On the context, so that a second tab gets it too. It runs before the app
+  // boots, so the app creates its ManualClock instead of the system clock.
+  await this.context.addInitScript(() => {
+    window.__useManualClock = true;
+  });
+
   this.page = await this.context.newPage();
   Object.assign(this, createDsls(this.page, DEVICE));
 
@@ -55,19 +69,6 @@ Before(async function (this: CustomWorld) {
     ) {
       console.log(`[Browser Console] ${text}`);
     }
-  });
-
-  // tsx transpiles step definitions with esbuild's `keepNames`, which wraps
-  // every named function/class in a `__name(fn, "fn")` helper. Playwright
-  // serialises callbacks passed to page.evaluate/addInitScript and runs them
-  // in the browser, where that helper does not exist. Define it as an
-  // identity function before anything else runs. Passed as a string so the
-  // shim itself is never transformed.
-  await this.page.addInitScript("globalThis.__name = (fn) => fn;");
-
-  // Before the app boots, so it creates its ManualClock instead of the system clock.
-  await this.page.addInitScript(() => {
-    window.__useManualClock = true;
   });
 
   // Clears through the app's own test APIs (window.__testStorage /

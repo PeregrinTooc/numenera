@@ -2,11 +2,10 @@ import { html, TemplateResult } from "lit-html";
 import { Character } from "@/types/character";
 import { FieldType as ValidationFieldType } from "@/utils/fieldValidation";
 import { ModalService, openFieldEditor } from "@/services/modalService";
-import { persistCharacterState } from "@/storage/storageFactory";
-import { notifyCharacterUpdated } from "./helpers/characterEvents.js";
 import { t } from "@/i18n/index";
 
-type FieldType = "name" | "tier" | "descriptor" | "focus" | "currentXp" | "totalXp";
+type EditableField = "name" | "tier" | "descriptor" | "focus" | "currentXp" | "totalXp";
+type FieldType = EditableField | "type" | "portrait";
 
 export class BasicInfo {
   constructor(
@@ -31,27 +30,12 @@ export class BasicInfo {
     }
 
     const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result as string;
-      this.character.portrait = base64;
-      persistCharacterState(this.character);
-
-      const container = document.querySelector('[data-testid="basic-info"]');
-      if (container) {
-        notifyCharacterUpdated(container, this.character);
-      }
-    };
+    reader.onload = () => this.onFieldUpdate("portrait", reader.result as string);
     reader.readAsDataURL(file);
   }
 
   private handlePortraitRemove(): void {
-    this.character.portrait = undefined;
-    persistCharacterState(this.character);
-
-    const container = document.querySelector('[data-testid="basic-info"]');
-    if (container) {
-      notifyCharacterUpdated(container, this.character);
-    }
+    this.onFieldUpdate("portrait", "");
   }
 
   private handlePortraitClick(): void {
@@ -61,17 +45,10 @@ export class BasicInfo {
   }
 
   private handleTypeChange(e: Event): void {
-    const select = e.target as HTMLSelectElement;
-    this.character.type = select.value as "Nano" | "Glaive" | "Jack";
-    persistCharacterState(this.character);
-
-    const container = (e.target as HTMLElement).closest('[data-testid="basic-info"]');
-    if (container) {
-      notifyCharacterUpdated(container, this.character);
-    }
+    this.onFieldUpdate("type", (e.target as HTMLSelectElement).value);
   }
 
-  private openEditModal(fieldType: FieldType): void {
+  private openEditModal(fieldType: EditableField): void {
     openFieldEditor(
       fieldType as ValidationFieldType,
       this.character[fieldType],

@@ -50,7 +50,6 @@ export interface VersionHistoryDriver {
   expectTimestampShown(): Promise<void>;
   expectTimestampReads(text: string): Promise<void>;
   expectOriginalVersionDropped(originalName: string): Promise<void>;
-  expectPortraitShows(portrait: string): Promise<void>;
 }
 
 const VERSION_COUNTER = '[data-testid="version-counter"]';
@@ -263,13 +262,6 @@ export class PlaywrightVersionHistoryDriver implements VersionHistoryDriver {
     await expect
       .poll(async () => (await this.storage.getAllVersions()).map((v) => v.character.name))
       .not.toContain(originalName);
-  }
-
-  async expectPortraitShows(portrait: string): Promise<void> {
-    await expect(this.page.getByTestId("portrait-image-clickable")).toHaveAttribute(
-      "src",
-      portrait
-    );
   }
 
   /** Dispatched on the body, as a key press outside any input would arrive. */

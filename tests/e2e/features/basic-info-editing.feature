@@ -47,3 +47,18 @@ Feature: Edit Basic Character Information
         When I try to change my name to nothing
         Then the change is refused
         And my character sheet shows my name as "Kael the Wanderer"
+
+    Scenario: An uploaded portrait appears at once
+        Given my character has no history yet
+        When I upload a portrait
+        Then my character sheet shows the portrait
+        When I open my character again
+        Then my character sheet shows the portrait
+
+    Scenario: A removed portrait disappears at once
+        Given my character has no history yet
+        And my character has a portrait
+        When I remove the portrait
+        Then my character sheet shows no portrait
+        When I open my character again
+        Then my character sheet shows no portrait

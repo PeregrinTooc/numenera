@@ -371,7 +371,7 @@ All features listed below have full BDD test coverage and are verified working.
 
 ### Version History
 
-- **Version History (Character Time Travel)** ([navigation](../tests/e2e/features/version-history-navigation.feature), [undo and redo](../tests/e2e/features/version-history-undo-redo.feature), [descriptions](../tests/e2e/features/version-history-descriptions.feature))
+- **Version History (Character Time Travel)** ([navigation](../tests/e2e/features/version-history-navigation.feature), [undo and redo](../tests/e2e/features/version-history-undo-redo.feature), [descriptions](../tests/e2e/features/version-history-descriptions.feature), [continuing from an old version](../tests/e2e/features/continuing-from-old-version.feature))
   - Store up to 99 character versions in IndexedDB
   - Navigate through version history with arrow buttons
   - Restore any previous version
@@ -407,7 +407,11 @@ All features listed below have full BDD test coverage and are verified working.
     - Redo stack for undone changes
     - After squash: Ctrl+Z/Y navigates through saved versions
     - Works with all edit types (fields, cards, stats)
-  - Multi-tab conflict detection infrastructure (unit tested)
+  - **Continuing from an old version**: an edit made to an old version becomes
+    the latest character, and a dismissible notice names the version it came
+    from. Undoing that edit returns to the old version
+  - Multi-tab conflict detection ([tab-conflict.feature](../tests/e2e/features/tab-conflict.feature)):
+    every kind of edit counts as a local change
     - BroadcastChannel API for cross-tab communication
     - ETag-based conflict detection
     - Conflict resolution modal UI

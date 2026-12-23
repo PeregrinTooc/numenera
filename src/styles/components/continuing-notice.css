@@ -1,0 +1,26 @@
+.continuing-notice {
+  position: fixed;
+  top: 4.5rem;
+  right: 1rem;
+  max-width: min(400px, calc(100vw - 2rem));
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-brown-900);
+  background: var(--color-parchment-light);
+  border: 1px solid var(--color-numenera-primary);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.continuing-notice button {
+  padding: 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  background: none;
+  border: none;
+  cursor: pointer;
+}

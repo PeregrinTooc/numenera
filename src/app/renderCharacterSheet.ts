@@ -5,10 +5,11 @@ import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
 import { applyFieldUpdate } from "@/utils/characterFieldUpdate";
-import { describeCharacterChange } from "@/services/versionDescriptions";
 import { createFileActions } from "./fileActions";
 import { syncVersionWarning } from "./versionBanner";
-import { activeHistoryService, type AppContext } from "./appContext";
+import { hideContinuingNotice } from "./continuingNotice";
+import { recordEdit } from "./recordEdit";
+import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 
 async function handleFieldUpdate(
@@ -17,26 +18,10 @@ async function handleFieldUpdate(
   field: string,
   value: string | number
 ): Promise<void> {
-  const service = activeHistoryService(ctx);
-  if (service && service.getBufferLength() === 0) {
-    service.setInitialState(character);
-  }
-
-  const conflictService = window.__conflictDetectionService;
-  if (conflictService) {
-    conflictService.markDirty(character);
-  }
-
   const updatedCharacter = applyFieldUpdate(character, field, value);
 
-  // Update currentCharacter BEFORE requesting auto-save
   ctx.currentCharacter = updatedCharacter;
-
-  if (service) {
-    service.bufferChange(updatedCharacter, describeCharacterChange(character, updatedCharacter));
-  }
-
-  ctx.autoSaveService.requestSave();
+  recordEdit(ctx, character, updatedCharacter);
 
   void renderCharacterSheet(ctx, updatedCharacter, true);
 }
@@ -88,6 +73,8 @@ export async function renderCharacterSheet(
 
   // Skip immediate save only when explicitly requested (e.g., during field updates that use debounced auto-save)
   if (!skipImmediateSave) {
+    // Another character took the screen
+    hideContinuingNotice();
     // A failed write is reported to the user; the sheet still renders.
     await saveCharacterState(character).catch(reportStorageWriteFailure);
   }

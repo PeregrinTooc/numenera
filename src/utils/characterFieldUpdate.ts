@@ -7,7 +7,7 @@ import { Character } from "@/types/character";
  * are cloned unconditionally (not just when touched) so the result never
  * shares a reference with the input's stats — the input may itself be a
  * displayed character sharing its stats object with a cached version
- * snapshot (see VersionState.navigateToVersion).
+ * snapshot (see VersionState.navigateToVersion). An empty portrait removes it.
  */
 export function applyFieldUpdate(
   character: Character,
@@ -26,6 +26,12 @@ export function applyFieldUpdate(
   switch (field) {
     case "name":
       updatedCharacter.name = value as string;
+      break;
+    case "type":
+      updatedCharacter.type = value as string;
+      break;
+    case "portrait":
+      updatedCharacter.portrait = (value as string) || undefined;
       break;
     case "tier":
       updatedCharacter.tier = value as number;

@@ -142,6 +142,14 @@ Feature: Version History Undo and Redo
         Then my character sheet shows my name as "Second Edit"
         And the navigator shows version 4 of 4
 
+    Scenario: An undone change stays undone after a reload
+        Given my character has a history of 3 versions
+        When I change my name to "Regretted Edit"
+        And I undo with Ctrl+Z
+        And I open my character again
+        Then my character sheet shows the name it had before my edits
+        And the navigator shows version 3 of 3
+
     Scenario: Buffered edit survives a reload before the squash timer expires
         Given my character has a history of 3 versions
         When I change my name to "Unsquashed Hero"

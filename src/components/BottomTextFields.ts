@@ -7,6 +7,7 @@ type TextField = keyof Character["textFields"];
 
 export class BottomTextFields {
   private editingField: TextField | null = null;
+  private textBeforeEditing = "";
 
   constructor(private character: Character) {}
 
@@ -22,8 +23,10 @@ export class BottomTextFields {
   }
 
   private startEditing(e: Event, field: TextField): void {
+    const textarea = e.currentTarget as HTMLTextAreaElement;
     this.editingField = field;
-    (e.currentTarget as HTMLTextAreaElement).readOnly = false;
+    this.textBeforeEditing = textarea.value;
+    textarea.readOnly = false;
   }
 
   private saveField(e: Event, field: TextField): void {
@@ -32,7 +35,9 @@ export class BottomTextFields {
 
     const textarea = e.currentTarget as HTMLTextAreaElement;
     textarea.readOnly = true;
-    notifyCharacterUpdated(textarea, this.character);
+    if (textarea.value !== this.textBeforeEditing) {
+      notifyCharacterUpdated(textarea, this.character);
+    }
   }
 
   private renderField(field: TextField, label: string, placeholder: string): TemplateResult {

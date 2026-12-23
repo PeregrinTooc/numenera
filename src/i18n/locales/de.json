@@ -323,6 +323,10 @@
       "returnButton": "Zur aktuellen Version",
       "restoreButton": "Version Wiederherstellen"
     },
+    "continuing": {
+      "message": "Sie machen mit Version {{version}} weiter. Ihre neuere Version bleibt im Verlauf.",
+      "dismiss": "Diesen Hinweis schließen"
+    },
     "changes": {
       "generic": "Charakter aktualisiert",
       "initialState": "Ausgangszustand",

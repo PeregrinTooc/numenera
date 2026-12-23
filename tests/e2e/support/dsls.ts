@@ -53,6 +53,12 @@ import { RequestsDsl } from "./requests.js";
 import { PlaywrightRequestsDriver } from "./requestsDriver.js";
 import { PwaDsl } from "./pwa.js";
 import { PlaywrightPwaDriver } from "./pwaDriver.js";
+import { PortraitDsl } from "./portrait.js";
+import { PlaywrightPortraitDriver } from "./portraitDriver.js";
+import { TabConflictDsl } from "./tabConflict.js";
+import { PlaywrightTabConflictDriver } from "./tabConflictDriver.js";
+import { ContinuingNoticeDsl } from "./continuingNotice.js";
+import { PlaywrightContinuingNoticeDriver } from "./continuingNoticeDriver.js";
 import { PlaywrightClockDriver, type ClockDriver } from "./clockDriver.js";
 
 export interface Dsls {
@@ -83,6 +89,9 @@ export interface Dsls {
   toolbar: SheetToolbarDsl;
   requests: RequestsDsl;
   pwa: PwaDsl;
+  portrait: PortraitDsl;
+  tabConflict: TabConflictDsl;
+  continuingNotice: ContinuingNoticeDsl;
 }
 
 /** The single place where the DSLs and their drivers are wired for one scenario's page. */
@@ -160,5 +169,10 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     toolbar: new SheetToolbarDsl(new PlaywrightSheetToolbarDriver(page)),
     requests: new RequestsDsl(new PlaywrightRequestsDriver(page)),
     pwa: new PwaDsl(new PlaywrightPwaDriver(page), character),
+    portrait: new PortraitDsl(new PlaywrightPortraitDriver(page)),
+    continuingNotice: new ContinuingNoticeDsl(new PlaywrightContinuingNoticeDriver(page)),
+    tabConflict: new TabConflictDsl(new PlaywrightTabConflictDriver(page), (otherPage) =>
+      createDsls(otherPage, device)
+    ),
   };
 }
