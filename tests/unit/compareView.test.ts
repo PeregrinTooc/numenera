@@ -2,6 +2,7 @@ import { DEFAULT_START_MS, ManualClock } from "@/services/manualClock";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CompareView } from "@/components/CompareView";
 import { t } from "@/i18n/index";
+import { VersionHistoryService } from "@/services/versionHistoryService";
 import { VersionState } from "@/services/versionState";
 import { createTestCharacter } from "../factories/character.js";
 import { seedVersions, setupRealVersionHistory } from "./helpers/realVersionHistory";
@@ -27,10 +28,12 @@ describe("CompareView", () => {
   }
 
   beforeEach(() => {
+    const clock = new ManualClock();
     versionState = new VersionState(
       createMockCharacter("Latest"),
       history.manager,
-      new ManualClock()
+      new VersionHistoryService(history.manager, clock),
+      clock
     );
   });
 

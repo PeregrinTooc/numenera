@@ -30,7 +30,7 @@ export class VersionHistoryService {
   private clock: Clock;
   private globalTimer: TimerHandle | null = null;
   private buffer = new ChangeBuffer();
-  private isSquashInProgress: boolean = false;
+  private squashInFlight: Promise<void> | null = null;
 
   constructor(
     manager: VersionHistoryManager,
@@ -92,7 +92,7 @@ export class VersionHistoryService {
     // before that squash's save resolves - without this guard, the second call
     // would still see the not-yet-cleared buffer and save it again as a
     // duplicate version.
-    if (this.isSquashInProgress) {
+    if (this.squashInFlight) {
       return;
     }
 
@@ -101,8 +101,11 @@ export class VersionHistoryService {
       return;
     }
 
-    this.isSquashInProgress = true;
+    this.squashInFlight = this.squashBuffer();
+    await this.squashInFlight;
+  }
 
+  private async squashBuffer(): Promise<void> {
     try {
       // Edits buffered while the save below is pending belong to the next
       // squash, so remember how many entries this one covers.
@@ -120,7 +123,7 @@ export class VersionHistoryService {
       this.buffer.clear();
       this.globalTimer = null;
     } finally {
-      this.isSquashInProgress = false;
+      this.squashInFlight = null;
     }
   }
 
@@ -176,5 +179,12 @@ export class VersionHistoryService {
     this.cancelTimer();
 
     await this.performSquash();
+  }
+
+  /** Resolves once no change waits in the buffer any more, waiting for a running squash first. */
+  async recordBuffer(): Promise<void> {
+    while (this.buffer.length > 0) {
+      await (this.squashInFlight ?? this.forceSquash());
+    }
   }
 }

@@ -111,9 +111,9 @@ async function initVersionHistory(
     await reconcileVersionHistory(versionHistory, initialCharacter, ctx.clock);
   }
 
-  ctx.versionHistoryService = new VersionHistoryService(versionHistory, ctx.clock);
-
-  window.__versionHistoryService = ctx.versionHistoryService;
+  const historyService = new VersionHistoryService(versionHistory, ctx.clock);
+  ctx.versionHistoryService = historyService;
+  window.__versionHistoryService = historyService;
 
   if (versions.length === 0) {
     await versionHistory.saveVersion(
@@ -123,7 +123,7 @@ async function initVersionHistory(
     );
   }
 
-  ctx.versionState = new VersionState(initialCharacter, versionHistory, ctx.clock);
+  ctx.versionState = new VersionState(initialCharacter, versionHistory, historyService, ctx.clock);
   await ctx.versionState.init();
 
   await ctx.actions.updateVersionNavigator(true);

@@ -155,6 +155,20 @@ Feature: Version Comparison View
         And the navigator shows version 4 of 4
 
     @not-phone
+    Scenario: Restoring a version keeps an edit made just before
+        Given comparison view is switched on in settings
+        And my character has a history of 3 versions
+        And I change my name to "Unrecorded Edit"
+        And I am viewing the comparison view
+        When I restore the version in the left pane
+        Then the left pane shows version 5
+        And my history gains a version restored from version 2
+        When I return to editing
+        And I open my character again
+        Then the navigator shows version 5 of 5
+        And I see my character as it was in version 2
+
+    @not-phone
     Scenario: Return to editing closes comparison view
         Given comparison view is switched on in settings
         And my character has a history of 3 versions
