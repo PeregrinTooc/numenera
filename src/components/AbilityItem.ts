@@ -115,7 +115,7 @@ export class AbilityItem {
       <div
         data-testid="ability-item-${testIdBase}"
         data-index="${this.index}"
-        class="ability-item-card bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-lg p-4 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all relative pr-8 pl-8"
+        class="ability-item-card bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-lg p-4 shadow-sm hover:shadow-md hover:border-indigo-300 transition relative pr-8 pl-8"
         draggable="true"
       >
         ${renderCardButtons({

@@ -32,3 +32,18 @@ Feature: Collection Reordering
       | equipment        |
       | artifacts        |
       | oddities         |
+
+  Scenario Outline: Dropped <collection> show no other order in between
+    Given the "<collection>" collection holds "Alpha, Beta, Gamma"
+    When I hold "Alpha" over "Gamma" in the "<collection>" collection and drop it once "Beta, Gamma, Alpha" is previewed
+    Then the cards have been in order "Beta, Gamma, Alpha" ever since the drop
+
+    Examples:
+      | collection       |
+      | abilities        |
+      | cyphers          |
+      | attacks          |
+      | specialAbilities |
+      | equipment        |
+      | artifacts        |
+      | oddities         |

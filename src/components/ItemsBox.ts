@@ -63,7 +63,7 @@ function sectionViews(): Record<ItemSection, SectionView> {
         paragraph: true,
       },
       listTestId: "artifacts-list",
-      listClassName: "space-y-4",
+      listClassName: "flex flex-col gap-4",
     },
     oddities: {
       section: "oddities",
@@ -75,7 +75,7 @@ function sectionViews(): Record<ItemSection, SectionView> {
       emptyMessage: t("oddities.empty"),
       emptyState: { testId: "empty-oddities", className: "empty-oddities-styled", paragraph: true },
       listTestId: "oddities-list",
-      listClassName: "space-y-3",
+      listClassName: "flex flex-col gap-3",
     },
   };
 }

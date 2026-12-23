@@ -556,14 +556,12 @@ versions without a break, so either would interrupt undoing and carrying on.
 **Layout edit mode stays open until the user closes it**, also across edits, undo
 and version navigation.
 
-### Card Keys and Reordering
+### Card Transitions and Reordering
 
-A separate render root per section does not change how a dropped card moves. The
-drag preview sets CSS `order`, and the drop clears it. A card node that survives
-the re-render under `transition: all` animates back from its preview position.
-`Abilities` keys its `repeat` by position and name, so a card is recreated when
-another name lands in its place and does not animate. Keys are not the general
-remedy: a card's transition should leave `order` out.
+The drag preview sets CSS `order` on the cards and the drop clears it. Cards stay
+in the DOM and take on their new content, so a card's transition must leave
+`order` out: `transition: all` would animate it back from the preview and show a
+wrong order after the drop.
 
 ---
 

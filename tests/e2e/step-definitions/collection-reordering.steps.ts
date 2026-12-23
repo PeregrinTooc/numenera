@@ -28,3 +28,27 @@ Then(
     await this.cardOrder.expectOrder(collection, namesList.split(", "));
   }
 );
+
+When(
+  "I hold {string} over {string} in the {string} collection and drop it once {string} is previewed",
+  async function (
+    this: CustomWorld,
+    source: string,
+    target: string,
+    collection: string,
+    preview: string
+  ) {
+    await this.cardOrder.dropOncePreviewed(
+      { collection, name: source },
+      { collection, name: target },
+      preview.split(", ")
+    );
+  }
+);
+
+Then(
+  "the cards have been in order {string} ever since the drop",
+  async function (this: CustomWorld, namesList: string) {
+    await this.cardOrder.expectOrderSinceDrop(namesList.split(", "));
+  }
+);

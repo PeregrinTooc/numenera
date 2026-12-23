@@ -49,6 +49,10 @@ export class CardOrderDsl {
     await this.cards.dragOnto(source, target, "after");
   }
 
+  async dropOncePreviewed(source: CardRef, target: CardRef, preview: string[]): Promise<void> {
+    await this.cards.dropOncePreviewed(source, target, preview);
+  }
+
   async dragIntoSectionOf(source: CardRef, collection: string): Promise<void> {
     await this.cards.dragIntoSectionOf(source, collection);
   }
@@ -71,5 +75,9 @@ export class CardOrderDsl {
 
   async expectVisualOrder(collection: string, names: string[]): Promise<void> {
     await this.cards.expectVisualOrder(collection, names);
+  }
+
+  async expectOrderSinceDrop(names: string[]): Promise<void> {
+    await this.cards.expectOrderSinceDrop(names);
   }
 }

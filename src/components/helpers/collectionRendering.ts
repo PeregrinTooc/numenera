@@ -72,8 +72,7 @@ export interface CollectionConfig {
   listTestId: string;
   listClassName: string;
   drag: CollectionDragReorder;
-  /** The rendered items: a template array or a keyed `repeat` result (typed unknown by lit) */
-  items: unknown;
+  items: TemplateResult[];
 }
 
 export function renderCollection(config: CollectionConfig): TemplateResult {
