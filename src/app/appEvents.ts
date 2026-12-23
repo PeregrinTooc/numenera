@@ -1,6 +1,6 @@
-import { describeCharacterChange } from "@/services/versionDescriptions";
 import type { SectionId } from "@/types/layout";
-import { activeHistoryService, type AppContext } from "./appContext";
+import type { AppContext } from "./appContext";
+import { recordEdit } from "./recordEdit";
 
 const COLLECTION_UPDATED_SECTION_IDS: Record<string, SectionId> = {
   abilities: "abilities",
@@ -12,18 +12,10 @@ const COLLECTION_UPDATED_SECTION_IDS: Record<string, SectionId> = {
 };
 
 function handleCharacterUpdated(ctx: AppContext): void {
-  const service = activeHistoryService(ctx);
-  if (service && ctx.currentCharacter && ctx.characterBeforeUpdate) {
-    if (service.getBufferLength() === 0) {
-      service.setInitialState(ctx.characterBeforeUpdate);
-    }
-    const description = describeCharacterChange(ctx.characterBeforeUpdate, ctx.currentCharacter);
-    service.bufferChange(ctx.currentCharacter, description);
-
+  if (ctx.currentCharacter && ctx.characterBeforeUpdate) {
+    recordEdit(ctx, ctx.characterBeforeUpdate, ctx.currentCharacter);
     ctx.characterBeforeUpdate = globalThis.structuredClone(ctx.currentCharacter);
   }
-
-  ctx.autoSaveService.requestSave();
 
   // NOTE: No re-render here - specific event listeners handle rendering:
   // - cyphers-updated for cyphers

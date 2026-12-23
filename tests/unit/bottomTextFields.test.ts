@@ -29,9 +29,22 @@ describe("BottomTextFields", () => {
 
     notes.focus();
     expect(notes.readOnly).toBe(false);
+    notes.value = "Met a stranger";
+    notes.dispatchEvent(new Event("input", { bubbles: true }));
     notes.blur();
 
     expect(saved).toHaveBeenCalledOnce();
+    expect(notes.readOnly).toBe(true);
+  });
+
+  it("reports no change when the field is left as it was", () => {
+    const saved = vi.fn();
+    getContainer().addEventListener("character-updated", saved);
+
+    notes.focus();
+    notes.blur();
+
+    expect(saved).not.toHaveBeenCalled();
     expect(notes.readOnly).toBe(true);
   });
 });

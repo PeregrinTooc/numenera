@@ -1,0 +1,25 @@
+import { Given, When, Then } from "@cucumber/cucumber";
+import type { CustomWorld } from "../support/world.js";
+
+Given("my character is open in another tab", async function (this: CustomWorld) {
+  await this.tabConflict.opensOtherTab();
+});
+
+When(
+  "a name change to {string} is recorded in the other tab",
+  async function (this: CustomWorld, name: string) {
+    await this.tabConflict.recordsNameChangeInOtherTab(name);
+  }
+);
+
+Then("I am offered the newer version", async function (this: CustomWorld) {
+  await this.tabConflict.expectNewerVersionOffered();
+});
+
+Then("I am warned about conflicting changes", async function (this: CustomWorld) {
+  await this.tabConflict.expectWarned();
+});
+
+Then("I am not warned about conflicting changes", async function (this: CustomWorld) {
+  await this.tabConflict.expectNotWarned();
+});

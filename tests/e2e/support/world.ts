@@ -28,6 +28,7 @@ import type { SheetToolbarDsl } from "./sheetToolbar.js";
 import type { RequestsDsl } from "./requests.js";
 import type { PwaDsl } from "./pwa.js";
 import type { PortraitDsl } from "./portrait.js";
+import type { TabConflictDsl } from "./tabConflict.js";
 
 setDefaultTimeout(30000);
 
@@ -62,6 +63,7 @@ export interface CustomWorld extends World {
   requests: RequestsDsl;
   pwa: PwaDsl;
   portrait: PortraitDsl;
+  tabConflict: TabConflictDsl;
 }
 
 export class CustomWorldConstructor extends World implements CustomWorld {
@@ -95,6 +97,7 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   requests!: RequestsDsl;
   pwa!: PwaDsl;
   portrait!: PortraitDsl;
+  tabConflict!: TabConflictDsl;
 
   constructor(options: IWorldOptions) {
     super(options);
