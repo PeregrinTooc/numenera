@@ -7,6 +7,7 @@ import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
 import { applyFieldUpdate } from "@/utils/characterFieldUpdate";
 import { createFileActions } from "./fileActions";
 import { syncVersionWarning } from "./versionBanner";
+import { hideContinuingNotice } from "./continuingNotice";
 import { recordEdit } from "./recordEdit";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
@@ -72,6 +73,8 @@ export async function renderCharacterSheet(
 
   // Skip immediate save only when explicitly requested (e.g., during field updates that use debounced auto-save)
   if (!skipImmediateSave) {
+    // Another character took the screen
+    hideContinuingNotice();
     // A failed write is reported to the user; the sheet still renders.
     await saveCharacterState(character).catch(reportStorageWriteFailure);
   }

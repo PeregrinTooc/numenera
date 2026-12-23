@@ -5,12 +5,20 @@ import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import type { Clock } from "@/services/clock";
 import { restoredDescription } from "./versionDescriptionText.js";
 
+/** The old version an edit started from, and what undoing that edit brings back. */
+interface Continuation {
+  versionId: string;
+  versionCharacter: Character;
+  latestCharacter: Character;
+}
+
 export class VersionState {
   private latestCharacter: Character;
   private displayedCharacter: Character;
   private currentVersionIndex: number;
   private versionHistory: VersionHistoryManager;
   private allVersions: CharacterVersion[] = [];
+  private continuation: Continuation | null = null;
   private clock: Clock;
 
   constructor(latestCharacter: Character, versionHistory: VersionHistoryManager, clock: Clock) {
@@ -132,6 +140,40 @@ export class VersionState {
   restoreToLatest(): void {
     this.currentVersionIndex = this.allVersions.length - 1;
     this.displayedCharacter = this.latestCharacter;
+  }
+
+  /** Make `edited`, an edit of the old version on screen (`before`), the latest character. */
+  continueFromOldVersion(before: Character, edited: Character): void {
+    this.continuation = {
+      versionId: this.getVersionIdAtIndex(this.currentVersionIndex),
+      versionCharacter: before,
+      latestCharacter: this.latestCharacter,
+    };
+    this.showAsLatest(edited);
+  }
+
+  /** The number of the version last continued from, or null when there is none. */
+  getContinuedVersionNumber(): number | null {
+    return this.continuation && this.findVersionIndexById(this.continuation.versionId) + 1;
+  }
+
+  /** Undo continueFromOldVersion: show the old version again. False when there is none. */
+  returnToContinuedVersion(): boolean {
+    if (!this.continuation) return false;
+    this.latestCharacter = this.continuation.latestCharacter;
+    this.displayedCharacter = this.continuation.versionCharacter;
+    this.currentVersionIndex = this.findVersionIndexById(this.continuation.versionId);
+    return true;
+  }
+
+  forgetContinuation(): void {
+    this.continuation = null;
+  }
+
+  /** Make `character` the latest one and leave any old version for it. */
+  showAsLatest(character: Character): void {
+    this.latestCharacter = character;
+    this.restoreToLatest();
   }
 
   /**

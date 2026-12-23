@@ -323,6 +323,10 @@
       "returnButton": "Return to Current Version",
       "restoreButton": "Restore Version"
     },
+    "continuing": {
+      "message": "Continuing from version {{version}}. Your newer version is still in the history.",
+      "dismiss": "Dismiss this notice"
+    },
     "changes": {
       "generic": "Updated character",
       "initialState": "Initial state",

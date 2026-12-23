@@ -1,6 +1,6 @@
 # CURRENT FEATURE: One Character Store
 
-**Status:** draft plan, waiting for approval. No code has been changed.
+**Status:** plan approved. The bugs below are fixed; the refactoring comes next.
 
 Step 1 of "Stop Growing a Home-Made Component Framework"; the other steps stay in
 `TODO.md`.
@@ -11,22 +11,14 @@ The character has no single owner. `ctx.currentCharacter`,
 `ctx.characterBeforeUpdate`, `VersionState`'s latest and displayed characters
 and the reference every section component holds are kept in step by hand. A
 change reaches the screen, storage, version history and conflict detection only
-if its call site remembers each of them, and call sites forget:
+if its call site remembers each of them, and call sites forgot some, which caused the bugs below.
 
-| Change made by                   | Re-render                                      | Save                 | History | Conflict detection |
-| -------------------------------- | ---------------------------------------------- | -------------------- | ------- | ------------------ |
-| Field edit (`handleFieldUpdate`) | new sheet                                      | debounced            | yes     | yes                |
-| Card add / edit / delete         | section, by event                              | immediate, debounced | yes     | **no**             |
-| Card reorder                     | section, by event                              | debounced            | yes     | **no**             |
-| Recovery rolls, damage track     | sheet, by event                                | immediate, debounced | yes     | **no**             |
-| Character type, portrait         | **none** (the type select shows its own value) | immediate, debounced | yes     | **no**             |
-| Background, notes                | none (the textarea shows its value)            | debounced, on blur   | yes     | **no**             |
-| Undo                             | new sheet                                      | **no**               | own     | **no**             |
-| Redo                             | new sheet                                      | debounced            | own     | **no**             |
+`recordEdit` (`src/app/recordEdit.ts`) now informs history, conflict detection
+and auto-save for every edit, but each call site still renders its own way, and
+field edits, card edits, undo and navigation each update the character
+differently.
 
-## Bugs this causes today
-
-Reproduced in Chromium on the dev server:
+## Bugs this caused (fixed)
 
 1. **Undo is lost on reload.** Edit the name, wait for the save, undo: the sheet
    shows the old name, storage keeps the edited one, and a reload brings the
@@ -39,8 +31,8 @@ Reproduced in Chromium on the dev server:
    as a version, the sheet shows the previous latest character while storage and
    history hold the edited one. The next edit then saves over it.
 
-These are behaviour changes, not refactoring, so each gets its own scenario and
-commit (Rules 2 and 12).
+Fixed before the refactoring, each with its own scenarios and commit, so that the
+suite now guards the behaviour through every step below.
 
 ## Design
 
@@ -80,7 +72,7 @@ class CharacterStore {
   overwrite it.
 - **`VersionState`** keeps the version list, the index and the latest character;
   the displayed character is the store's. An edit makes the edited character the
-  latest, also when it started from an old version (fixes bug 4).
+  latest, also when it started from an old version.
 - **Unchanged:** the 5 s history squash, the save debounce and the storage
   adapters.
 
@@ -96,27 +88,20 @@ Each step is one commit with the whole suite green.
 1. **Store, field edits first.** Add `CharacterStore` test-first; put it behind
    `ctx.currentCharacter` and route `handleFieldUpdate` through it.
 2. **Cards.** `CollectionSection` and `CollectionDragReorder` use `edit`.
-3. **Recovery, damage, type, portrait, text fields.** Fixes bug 2.
-4. **Undo and redo.** Fixes bug 1.
-5. **Version navigation.** The store owns the displayed character. Fixes bug 4
-   and adds the "Continuing from version …" notice (both locales).
-6. **Conflict detection** subscribes to the store. Fixes bug 3.
+3. **Recovery, damage, type, portrait, text fields.**
+4. **Undo and redo.**
+5. **Version navigation.** The store owns the displayed character.
+6. **Conflict detection** subscribes to the store.
 7. **One render root.** Key the card lists, then drop the section roots, the
    events and what is left of the event table.
 8. **Docs.** `ARCHITECTURE.md`, `FEATURES.md`; delete this file.
 
 ## E2E Tests
 
-The existing suite guards the refactoring. New scenarios for the bugs:
-
-- `version-history-undo-redo.feature`: "An undone change stays undone after a reload"
-- `basic-info-editing.feature`: "An uploaded portrait appears at once" and
-  "A removed portrait disappears at once"
-- `version-history-navigation.feature`: "An edit to an old version stays on screen
-  once it is recorded", "Editing an old version tells me I am continuing from it"
-  and "Undoing that edit returns me to the old version"
-- Conflict detection has no feature file yet: `tab-conflict.feature`, "Changing a
-  card warns me when another tab has saved a newer version"
+The existing suite guards the refactoring; no new behaviour is planned. The
+scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
+`basic-info-editing.feature`, `tab-conflict.feature` and
+`continuing-from-old-version.feature`.
 
 ## Risks
 
@@ -142,11 +127,8 @@ The existing suite guards the refactoring. New scenarios for the bugs:
    - The notice stays until it is dismissed or the user moves to another version.
    - Undoing that first edit returns to the old version, and its banner with it.
 
-**Open:** fix bugs 1 to 3 as part of this work? Recommended: the store fixes each
-almost for free, and keeping the refactoring strictly behaviour-preserving would
-mean rebuilding the bugs.
-
 ## Progress
 
-- [ ] Plan approved
+- [x] Plan approved
+- [x] Bugs fixed
 - [ ] Steps 1–8

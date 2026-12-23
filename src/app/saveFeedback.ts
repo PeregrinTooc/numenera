@@ -34,8 +34,13 @@ export function registerSaveFeedback(ctx: AppContext): void {
 
     const { versionState, versionHistoryService } = ctx;
     if (versionState && versionHistoryService) {
-      // Only reload if buffer is empty (meaning squash just completed)
-      if (versionHistoryService.getBufferLength() === 0 && !versionHistoryService.isTimerActive()) {
+      // Only reload if buffer is empty (meaning squash just completed), and never
+      // under an old version on screen: reloading moves on to the latest one
+      if (
+        versionHistoryService.getBufferLength() === 0 &&
+        !versionHistoryService.isTimerActive() &&
+        !versionState.isViewingOldVersion()
+      ) {
         await versionState.reload();
         await ctx.actions.updateVersionNavigator(false);
       }

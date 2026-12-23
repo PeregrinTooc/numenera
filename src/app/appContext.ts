@@ -28,7 +28,7 @@ export interface AppActions {
 export interface AppContext {
   /** Sheet instance, kept across re-renders to preserve its state. */
   currentSheet: CharacterSheet | null;
-  /** Character shown right now; what auto-save persists. */
+  /** Character shown right now; auto-save persists it unless it is an old version. */
   currentCharacter: Character | null;
   /** Snapshot taken after each render, the "before" side of version-history diffs. */
   characterBeforeUpdate: Character | null;
@@ -65,8 +65,12 @@ export function createAppContext(): AppContext {
     exportManager: new ExportManager(clock),
     clock,
     autoSaveService: new AutoSaveService(async () => {
-      if (ctx.currentCharacter) {
-        await saveCharacterState(ctx.currentCharacter);
+      // Storage holds the latest character, also while an old version is on screen
+      const character = ctx.versionState?.isViewingOldVersion()
+        ? ctx.versionState.getLatestCharacter()
+        : ctx.currentCharacter;
+      if (character) {
+        await saveCharacterState(character);
       }
     }, clock),
     saveIndicator: new SaveIndicator(),

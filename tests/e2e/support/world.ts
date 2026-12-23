@@ -29,6 +29,7 @@ import type { RequestsDsl } from "./requests.js";
 import type { PwaDsl } from "./pwa.js";
 import type { PortraitDsl } from "./portrait.js";
 import type { TabConflictDsl } from "./tabConflict.js";
+import type { ContinuingNoticeDsl } from "./continuingNotice.js";
 
 setDefaultTimeout(30000);
 
@@ -64,6 +65,7 @@ export interface CustomWorld extends World {
   pwa: PwaDsl;
   portrait: PortraitDsl;
   tabConflict: TabConflictDsl;
+  continuingNotice: ContinuingNoticeDsl;
 }
 
 export class CustomWorldConstructor extends World implements CustomWorld {
@@ -98,6 +100,7 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   pwa!: PwaDsl;
   portrait!: PortraitDsl;
   tabConflict!: TabConflictDsl;
+  continuingNotice!: ContinuingNoticeDsl;
 
   constructor(options: IWorldOptions) {
     super(options);

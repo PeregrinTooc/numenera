@@ -229,7 +229,9 @@ import `main.ts`; rendering and version navigation call each other through
 | `appContext.ts`            | `AppContext` / `AppActions` types and `createAppContext()`       |
 | `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`, conflict detection setup    |
 | `renderCharacterSheet.ts`  | Renders the sheet, field-update handler                          |
+| `recordEdit.ts`            | Reports every edit to history, conflict detection and auto-save  |
 | `versionBanner.ts`         | Old-version warning banner and read-only button state            |
+| `continuingNotice.ts`      | Notice that an edit continues from an old version                |
 | `versionNavigation.ts`     | Version navigator, squash listener, undo/redo keyboard shortcuts |
 | `compareViewController.ts` | Opens and closes the Comparison View                             |
 | `fileActions.ts`           | Import, export, quick export and save-as handlers                |

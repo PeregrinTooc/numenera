@@ -3,6 +3,7 @@ import { VersionNavigator } from "@/components/VersionNavigator";
 import { loadComparisonViewEnabled } from "@/storage/comparisonViewPreference";
 import { isPhoneViewport } from "@/utils/viewport";
 import { openCompareView } from "./compareViewController";
+import { announceContinuation } from "./recordEdit";
 import type { AppContext } from "./appContext";
 
 /**
@@ -101,18 +102,15 @@ async function handleUndo(ctx: AppContext): Promise<void> {
   const versionState = ctx.versionState;
   if (!versionState) return;
 
-  if (ctx.versionHistoryService && ctx.versionHistoryService.canUndo()) {
-    const previousState = ctx.versionHistoryService.undo();
-    if (previousState) {
-      ctx.currentSheet = null;
+  const service = ctx.versionHistoryService;
+  const previousState = service?.undo();
+  if (service && previousState) {
+    const undidContinuation =
+      service.getBufferLength() === 0 && versionState.returnToContinuedVersion();
+    if (!undidContinuation) versionState.showAsLatest(previousState);
 
-      // Update currentCharacter BEFORE rendering
-      ctx.currentCharacter = previousState;
-
-      await ctx.actions.renderCharacterSheet(previousState, true);
-
-      ctx.autoSaveService.requestSave();
-    }
+    await showDisplayedVersion(ctx, true);
+    ctx.autoSaveService.requestSave();
     return;
   }
 
@@ -126,19 +124,15 @@ async function handleRedo(ctx: AppContext): Promise<void> {
   const versionState = ctx.versionState;
   if (!versionState) return;
 
-  if (ctx.versionHistoryService && ctx.versionHistoryService.canRedo()) {
-    const redoneState = ctx.versionHistoryService.redo();
-    if (redoneState) {
-      ctx.currentSheet = null;
+  const service = ctx.versionHistoryService;
+  const redoesFirstEdit = service?.getBufferLength() === 0;
+  const redoneState = service?.redo();
+  if (redoneState) {
+    versionState.showAsLatest(redoneState);
+    await showDisplayedVersion(ctx, true);
+    if (redoesFirstEdit) announceContinuation(ctx, versionState);
 
-      // Update currentCharacter before rendering
-      ctx.currentCharacter = redoneState;
-
-      // Render the redo'd state (this will update characterBeforeUpdate)
-      await ctx.actions.renderCharacterSheet(redoneState, true);
-
-      ctx.autoSaveService.requestSave();
-    }
+    ctx.autoSaveService.requestSave();
     return;
   }
 
