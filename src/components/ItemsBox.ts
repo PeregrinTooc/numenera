@@ -1,5 +1,5 @@
 import { html, TemplateResult } from "lit-html";
-import { Character } from "@/types/character";
+import { Character, EditCharacter } from "@/types/character";
 import { EquipmentItem } from "./EquipmentItem.js";
 import { ArtifactItem } from "./ArtifactItem.js";
 import { OddityItem } from "./OddityItem.js";
@@ -89,38 +89,39 @@ export class ItemsBox {
     equipment: new CollectionDragReorder({
       section: "equipment",
       itemTestId: "equipment-item",
-      getCollection: () => this.character.equipment,
-      setCollection: (items) => (this.character.equipment = items as Character["equipment"]),
+      itemCount: () => this.character.equipment.length,
+      onReorder: (from, to) => this.equipment.reorder(from, to),
     }),
     artifacts: new CollectionDragReorder({
       section: "artifacts",
       itemTestId: "artifact-item",
-      getCollection: () => this.character.artifacts,
-      setCollection: (items) => (this.character.artifacts = items as Character["artifacts"]),
+      itemCount: () => this.character.artifacts.length,
+      onReorder: (from, to) => this.artifacts.reorder(from, to),
     }),
     oddities: new CollectionDragReorder({
       section: "oddities",
       itemTestId: "oddity-item",
-      getCollection: () => this.character.oddities,
-      setCollection: (items) => (this.character.oddities = items as Character["oddities"]),
+      itemCount: () => this.character.oddities.length,
+      onReorder: (from, to) => this.oddities.reorder(from, to),
     }),
   };
 
   constructor(
     private character: Character,
-    private onFieldUpdate: (field: FieldType, value: number) => void
+    private onFieldUpdate: (field: FieldType, value: number) => void,
+    edit: EditCharacter
   ) {
-    this.equipment = new CollectionSection(character, {
+    this.equipment = new CollectionSection(character, edit, {
       collectionKey: "equipment",
       ItemComponentClass: EquipmentItem,
       emptyItem: { name: "", description: "" },
     });
-    this.artifacts = new CollectionSection(character, {
+    this.artifacts = new CollectionSection(character, edit, {
       collectionKey: "artifacts",
       ItemComponentClass: ArtifactItem,
       emptyItem: { name: "", level: "", effect: "" },
     });
-    this.oddities = new CollectionSection(character, {
+    this.oddities = new CollectionSection(character, edit, {
       collectionKey: "oddities",
       ItemComponentClass: OddityItem,
       emptyItem: "",
@@ -159,7 +160,6 @@ export class ItemsBox {
   }
 
   render(): TemplateResult {
-    // collectionKey enables immutable updates for proper version history undo support
     const views = sectionViews();
     const equipmentItems = this.equipment.items().map((item) => item.render());
     const artifactItems = this.artifacts.items().map((item) => item.render());

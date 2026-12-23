@@ -5,7 +5,7 @@ import { testContainerAddButton } from "./helpers/containerTestSuite.js";
 
 testContainerAddButton<Attack>({
   componentName: "Attacks",
-  createComponent: (character) => new Attacks(character, vi.fn()),
+  createComponent: (character) => new Attacks(character, vi.fn(), vi.fn()),
   addButtonTestId: "add-attack-button",
   collectionKey: "attacks",
   mockItems: [

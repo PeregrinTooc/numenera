@@ -114,6 +114,7 @@ export class PlaywrightSheetDriver implements SheetDriver {
   async discard(name: string): Promise<void> {
     await this.discardControl(name).click();
     await this.expectNoEntry(name);
+    await waitForSaveComplete(this.page);
   }
 
   async expectEntries(kind: string, names: string[]): Promise<void> {

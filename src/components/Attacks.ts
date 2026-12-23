@@ -1,5 +1,5 @@
 import { html, TemplateResult } from "lit-html";
-import { Attack, Character } from "@/types/character";
+import { Attack, Character, EditCharacter } from "@/types/character";
 import { AttackItem } from "./AttackItem.js";
 import { openFieldEditor } from "@/services/modalService";
 import { t } from "@/i18n/index";
@@ -14,15 +14,16 @@ export class Attacks {
   private drag = new CollectionDragReorder({
     section: "attacks",
     itemTestId: "attack-item",
-    getCollection: () => this.character.attacks,
-    setCollection: (items) => (this.character.attacks = items as Character["attacks"]),
+    itemCount: () => this.character.attacks.length,
+    onReorder: (from, to) => this.attacks.reorder(from, to),
   });
 
   constructor(
     private character: Character,
-    private onFieldUpdate: (field: FieldType, value: number) => void
+    private onFieldUpdate: (field: FieldType, value: number) => void,
+    edit: EditCharacter
   ) {
-    this.attacks = new CollectionSection(character, {
+    this.attacks = new CollectionSection(character, edit, {
       collectionKey: "attacks",
       ItemComponentClass: AttackItem,
       emptyItem: { name: "", damage: 0, modifier: 0, range: "" },

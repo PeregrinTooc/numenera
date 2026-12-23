@@ -1,5 +1,5 @@
 import { html, TemplateResult } from "lit-html";
-import { Character, Cypher } from "@/types/character";
+import { Character, Cypher, EditCharacter } from "@/types/character";
 import { CypherItem } from "./CypherItem.js";
 import { openFieldEditor } from "@/services/modalService";
 import { t } from "@/i18n/index";
@@ -14,16 +14,16 @@ export class CyphersBox {
   private drag = new CollectionDragReorder({
     section: "cyphers",
     itemTestId: "cypher-item",
-    updatedEvent: "cyphers-updated",
-    getCollection: () => this.character.cyphers,
-    setCollection: (items) => (this.character.cyphers = items as Character["cyphers"]),
+    itemCount: () => this.character.cyphers.length,
+    onReorder: (from, to) => this.cyphers.reorder(from, to),
   });
 
   constructor(
     private character: Character,
-    private onFieldUpdate: (field: FieldType, value: number) => void
+    private onFieldUpdate: (field: FieldType, value: number) => void,
+    edit: EditCharacter
   ) {
-    this.cyphers = new CollectionSection(character, {
+    this.cyphers = new CollectionSection(character, edit, {
       collectionKey: "cyphers",
       ItemComponentClass: CypherItem,
       emptyItem: { name: "", level: "", effect: "" },

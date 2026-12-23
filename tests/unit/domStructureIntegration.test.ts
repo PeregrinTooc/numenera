@@ -15,7 +15,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
   describe("Empty State DOM Markers", () => {
     it("should show empty cyphers marker when no cyphers", () => {
       const character = createEmptyCharacter();
-      const cyphersBox = new CyphersBox(character, vi.fn());
+      const cyphersBox = new CyphersBox(character, vi.fn(), vi.fn());
       render(cyphersBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="empty-cyphers"]')).toBeTruthy();
@@ -23,7 +23,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
 
     it("should show empty artifacts marker when no artifacts", () => {
       const character = createEmptyCharacter();
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="empty-artifacts"]')).toBeTruthy();
@@ -31,7 +31,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
 
     it("should show empty oddities marker when no oddities", () => {
       const character = createEmptyCharacter();
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="empty-oddities"]')).toBeTruthy();
@@ -39,7 +39,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
 
     it("should show empty equipment marker when no equipment", () => {
       const character = createEmptyCharacter();
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="empty-equipment"]')).toBeTruthy();
@@ -50,7 +50,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
         artifacts: [{ name: "Test", level: "5", effect: "" }],
         oddities: ["Test oddity"],
       });
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="empty-artifacts"]')).toBeFalsy();

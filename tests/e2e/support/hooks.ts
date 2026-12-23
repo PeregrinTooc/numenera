@@ -64,8 +64,7 @@ Before(async function (this: CustomWorld) {
       text.includes("[UNDO]") ||
       text.includes("[renderCharacterSheet]") ||
       text.includes("[character-updated]") ||
-      text.includes("[Abilities.render]") ||
-      text.includes("[collection-updated]")
+      text.includes("[Abilities.render]")
     ) {
       console.log(`[Browser Console] ${text}`);
     }

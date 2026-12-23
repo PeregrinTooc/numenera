@@ -19,7 +19,7 @@ describe("Collection Components", () => {
     it("should display empty state when no attacks", () => {
       mockCharacter.attacks = [];
       const onFieldUpdate = vi.fn();
-      const attacks = new Attacks(mockCharacter, onFieldUpdate);
+      const attacks = new Attacks(mockCharacter, onFieldUpdate, vi.fn());
       render(attacks.render(), getContainer());
 
       const emptyState = getContainer().querySelector(
@@ -34,7 +34,7 @@ describe("Collection Components", () => {
       ];
 
       const onFieldUpdate = vi.fn();
-      const attacks = new Attacks(mockCharacter, onFieldUpdate);
+      const attacks = new Attacks(mockCharacter, onFieldUpdate, vi.fn());
       render(attacks.render(), getContainer());
 
       const emptyState = getContainer().querySelector('[data-testid="empty-attacks"]');
@@ -43,7 +43,7 @@ describe("Collection Components", () => {
 
     it("should render add attack button", () => {
       const onFieldUpdate = vi.fn();
-      const attacks = new Attacks(mockCharacter, onFieldUpdate);
+      const attacks = new Attacks(mockCharacter, onFieldUpdate, vi.fn());
       render(attacks.render(), getContainer());
 
       const addButton = getContainer().querySelector(
@@ -78,7 +78,7 @@ describe("Collection Components", () => {
 
     it("should render armor field as editable", () => {
       const onFieldUpdate = vi.fn();
-      const attacks = new Attacks(mockCharacter, onFieldUpdate);
+      const attacks = new Attacks(mockCharacter, onFieldUpdate, vi.fn());
       render(attacks.render(), getContainer());
 
       const armorBadge = getContainer().querySelector('[data-testid="armor-badge"]') as HTMLElement;
@@ -90,7 +90,7 @@ describe("Collection Components", () => {
   describe("Abilities Component", () => {
     it("should display empty state when no abilities", () => {
       mockCharacter.abilities = [];
-      const abilitiesComp = new Abilities(mockCharacter);
+      const abilitiesComp = new Abilities(mockCharacter, vi.fn());
       render(abilitiesComp.render(), getContainer());
 
       const emptyState = getContainer().querySelector(
@@ -101,7 +101,7 @@ describe("Collection Components", () => {
 
     it("should display abilities when they exist", () => {
       mockCharacter.abilities = [{ name: "Bash", description: "Hit hard" }];
-      const abilitiesComp = new Abilities(mockCharacter);
+      const abilitiesComp = new Abilities(mockCharacter, vi.fn());
       render(abilitiesComp.render(), getContainer());
 
       const emptyState = getContainer().querySelector('[data-testid="empty-abilities"]');
@@ -110,7 +110,7 @@ describe("Collection Components", () => {
 
     it("should render add ability button (event-based pattern)", () => {
       mockCharacter.abilities = [];
-      const abilitiesComp = new Abilities(mockCharacter);
+      const abilitiesComp = new Abilities(mockCharacter, vi.fn());
       render(abilitiesComp.render(), getContainer());
 
       const addButton = getContainer().querySelector(
@@ -121,7 +121,7 @@ describe("Collection Components", () => {
 
     it("should always render add button in event-based pattern", () => {
       mockCharacter.abilities = [];
-      const abilitiesComp = new Abilities(mockCharacter);
+      const abilitiesComp = new Abilities(mockCharacter, vi.fn());
       render(abilitiesComp.render(), getContainer());
 
       const addButton = getContainer().querySelector('[data-testid="add-ability-button"]');
@@ -148,7 +148,7 @@ describe("Collection Components", () => {
   describe("SpecialAbilities Component", () => {
     it("should display empty state when no special abilities", () => {
       mockCharacter.specialAbilities = [];
-      const specialAbilitiesComp = new SpecialAbilities(mockCharacter);
+      const specialAbilitiesComp = new SpecialAbilities(mockCharacter, vi.fn());
       render(specialAbilitiesComp.render(), getContainer());
 
       const emptyState = getContainer().querySelector(
@@ -161,7 +161,7 @@ describe("Collection Components", () => {
       mockCharacter.specialAbilities = [
         { name: "Fleet of Foot", source: "Type", description: "Move faster" },
       ];
-      const specialAbilitiesComp = new SpecialAbilities(mockCharacter);
+      const specialAbilitiesComp = new SpecialAbilities(mockCharacter, vi.fn());
       render(specialAbilitiesComp.render(), getContainer());
 
       const emptyState = getContainer().querySelector('[data-testid="empty-special-abilities"]');
@@ -170,7 +170,7 @@ describe("Collection Components", () => {
 
     it("should render add button (event-based pattern)", () => {
       mockCharacter.specialAbilities = [];
-      const specialAbilitiesComp = new SpecialAbilities(mockCharacter);
+      const specialAbilitiesComp = new SpecialAbilities(mockCharacter, vi.fn());
       render(specialAbilitiesComp.render(), getContainer());
 
       const addButton = getContainer().querySelector(
@@ -181,7 +181,7 @@ describe("Collection Components", () => {
 
     it("should always render add button in event-based pattern", () => {
       mockCharacter.specialAbilities = [];
-      const specialAbilitiesComp = new SpecialAbilities(mockCharacter);
+      const specialAbilitiesComp = new SpecialAbilities(mockCharacter, vi.fn());
       render(specialAbilitiesComp.render(), getContainer());
 
       const addButton = getContainer().querySelector('[data-testid="add-special-ability-button"]');

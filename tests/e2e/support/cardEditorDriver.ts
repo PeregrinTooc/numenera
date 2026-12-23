@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { CARD_CONFIGS } from "./cardTestFixtures.js";
+import { waitForSaveComplete } from "./save.js";
 
 export type TabKey = "Tab" | "Shift+Tab";
 
@@ -73,6 +74,7 @@ export class PlaywrightCardEditorDriver implements CardEditorDriver {
   async save(): Promise<void> {
     await this.page.getByTestId("card-modal-confirm").click();
     await expect(this.editor).toBeHidden();
+    await waitForSaveComplete(this.page);
   }
 
   async cancel(): Promise<void> {

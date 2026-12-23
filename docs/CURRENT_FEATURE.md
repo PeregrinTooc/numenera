@@ -98,7 +98,8 @@ Each step is one commit with the whole suite green.
 7. **Conflict detection** subscribes to the store.
 8. **One render root.** Key the card lists, then drop the section roots, the
    events and what is left of the event table.
-9. **Docs.** `ARCHITECTURE.md`, `FEATURES.md`; delete this file.
+9. **Docs.** `ARCHITECTURE.md` (its card-collection section still describes
+   `createAddHandler` and `createItemInstances`), `FEATURES.md`; delete this file.
 
 ## E2E Tests
 
@@ -137,5 +138,5 @@ scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
 
 - [x] Plan approved
 - [x] Bugs fixed
-- [x] Steps 1–2
-- [ ] Steps 3–9
+- [x] Steps 1–3
+- [ ] Steps 4–9

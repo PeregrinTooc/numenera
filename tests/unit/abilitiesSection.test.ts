@@ -14,7 +14,7 @@ describe("Abilities section", () => {
   const getContainer = setupTestContainer();
 
   function showAbilities(abilities: Ability[]): void {
-    render(new Abilities(createTestCharacter({ abilities })).render(), getContainer());
+    render(new Abilities(createTestCharacter({ abilities }), vi.fn()).render(), getContainer());
   }
 
   it("shows an ability's cost, pool, action and description", () => {

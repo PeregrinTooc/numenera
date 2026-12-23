@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { waitForSaveComplete } from "./save.js";
 import type { ViewportDriver } from "./viewportDriver.js";
 
 export interface CardRef {
@@ -110,6 +111,7 @@ export class PlaywrightCardOrderDriver implements CardOrderDriver {
       await sourceCard.dragTo(targetCard, { targetPosition: await dropPoint(targetCard, edge) });
     });
     await expect(sourceCard).not.toHaveAttribute("data-dragging", "true");
+    await waitForSaveComplete(this.page);
   }
 
   async dragIntoSectionOf(source: CardRef, collection: string): Promise<void> {

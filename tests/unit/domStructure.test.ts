@@ -120,7 +120,7 @@ describe("DOM Structure Tests", () => {
           { name: "Stim", level: "4", effect: "Restores 5 points to any pool" },
         ],
       });
-      const cyphersBox = new CyphersBox(character, vi.fn());
+      const cyphersBox = new CyphersBox(character, vi.fn(), vi.fn());
       render(cyphersBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="cyphers-section"]')).toBeTruthy();
@@ -135,7 +135,7 @@ describe("DOM Structure Tests", () => {
           { name: "Stim", level: "4", effect: "Restores 5 points to any pool" },
         ],
       });
-      const cyphersBox = new CyphersBox(character, vi.fn());
+      const cyphersBox = new CyphersBox(character, vi.fn(), vi.fn());
       render(cyphersBox.render(), getContainer());
 
       const cypherItems = getContainer().querySelectorAll('[data-testid="cypher-item"]');
@@ -148,7 +148,7 @@ describe("DOM Structure Tests", () => {
       const character = createMockCharacter({
         artifacts: [{ name: "Lightning Rod", level: "6", effect: "Shoots lightning" }],
       });
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="artifacts-section"]')).toBeTruthy();
@@ -160,7 +160,7 @@ describe("DOM Structure Tests", () => {
       const character = createMockCharacter({
         oddities: ["A glowing cube that hums", "A metal flower that blooms at night"],
       });
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="oddities-section"]')).toBeTruthy();
@@ -172,7 +172,7 @@ describe("DOM Structure Tests", () => {
       const character = createMockCharacter({
         artifacts: [{ name: "Lightning Rod", level: "6", effect: "Shoots lightning" }],
       });
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       const artifactItems = getContainer().querySelectorAll('[data-testid^="artifact-item"]');
@@ -183,7 +183,7 @@ describe("DOM Structure Tests", () => {
       const character = createMockCharacter({
         oddities: ["A glowing cube that hums", "A metal flower that blooms at night"],
       });
-      const itemsBox = new ItemsBox(character, vi.fn());
+      const itemsBox = new ItemsBox(character, vi.fn(), vi.fn());
       render(itemsBox.render(), getContainer());
 
       const oddityItems = getContainer().querySelectorAll('[data-testid^="oddity-item"]');

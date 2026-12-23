@@ -4,7 +4,6 @@ import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
-import { applyFieldUpdate } from "@/utils/characterFieldUpdate";
 import { createFileActions } from "./fileActions";
 import { syncVersionWarning } from "./versionBanner";
 import { hideContinuingNotice } from "./continuingNotice";
@@ -26,7 +25,7 @@ function createSheet(ctx: AppContext, character: Character, app: HTMLElement): C
     },
     fileActions.handleLoadFromFile,
     fileActions.handleExport,
-    (field, value) => ctx.characterStore.edit((current) => applyFieldUpdate(current, field, value)),
+    (change) => ctx.characterStore.edit(change),
     fileActions.handleQuickExport,
     fileActions.handleSaveAs
   );

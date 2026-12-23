@@ -1,5 +1,5 @@
 import { html, TemplateResult } from "lit-html";
-import { Character, SpecialAbility } from "@/types/character";
+import { Character, SpecialAbility, EditCharacter } from "@/types/character";
 import { SpecialAbilityItem } from "./SpecialAbilityItem.js";
 import { t } from "@/i18n/index";
 import { CollectionSection } from "./helpers/CollectionBehavior.js";
@@ -12,13 +12,15 @@ export class SpecialAbilities {
     section: "specialAbilities",
     itemTestId: "special-ability-item",
     listTestId: "special-abilities-list",
-    getCollection: () => this.character.specialAbilities,
-    setCollection: (items) =>
-      (this.character.specialAbilities = items as Character["specialAbilities"]),
+    itemCount: () => this.character.specialAbilities.length,
+    onReorder: (from, to) => this.specialAbilities.reorder(from, to),
   });
 
-  constructor(private character: Character) {
-    this.specialAbilities = new CollectionSection(character, {
+  constructor(
+    private character: Character,
+    edit: EditCharacter
+  ) {
+    this.specialAbilities = new CollectionSection(character, edit, {
       collectionKey: "specialAbilities",
       ItemComponentClass: SpecialAbilityItem,
       emptyItem: { name: "", source: "", description: "" },

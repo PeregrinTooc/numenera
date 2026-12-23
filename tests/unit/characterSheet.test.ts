@@ -63,7 +63,7 @@ describe("CharacterSheet - Version History Integration", () => {
       vi.fn(), // onNew
       vi.fn(), // onImport
       vi.fn(), // onExport
-      vi.fn(), // onFieldUpdate
+      vi.fn(), // edit
       vi.fn(), // onQuickExport
       vi.fn() // onSaveAs
     );
@@ -75,73 +75,20 @@ describe("CharacterSheet - Version History Integration", () => {
     expect(container.querySelector(".parchment-container")).toBeTruthy();
   });
 
-  describe("rerenderSection", () => {
-    it("re-renders the cyphers section in place to reflect a data change", () => {
-      characterSheet.mount(container);
-      expect(container.querySelector('[data-testid="cyphers-section"]')?.textContent).not.toContain(
-        "New Cypher"
-      );
+  it("keeps the rest of the sheet's DOM when a card changes", () => {
+    characterSheet.mount(container);
+    const attacksBefore = container.querySelector('[data-testid="attacks-section"]');
+    const basicInfoBefore = container.querySelector('[data-testid="basic-info"]');
 
-      mockCharacter.cyphers.push({ name: "New Cypher", level: "1d6", effect: "Test effect" });
-      characterSheet.rerenderSection("cyphers");
-
-      expect(container.querySelector('[data-testid="cyphers-section"]')?.textContent).toContain(
-        "New Cypher"
-      );
+    characterSheet.showCharacter({
+      ...mockCharacter,
+      cyphers: [{ name: "New Cypher", level: "1d6", effect: "Test effect" }],
     });
+    characterSheet.mount(container);
 
-    it("re-renders the abilities section in place to reflect a data change", () => {
-      characterSheet.mount(container);
-
-      mockCharacter.abilities.push({ name: "New Ability", description: "Test" });
-      characterSheet.rerenderSection("abilities");
-
-      expect(container.querySelector('[data-testid="abilities-section"]')?.textContent).toContain(
-        "New Ability"
-      );
-    });
-
-    it("leaves the rest of the sheet alone", () => {
-      characterSheet.mount(container);
-      const attacksBefore = container.querySelector('[data-testid="attacks-section"]');
-      const basicInfoBefore = container.querySelector('[data-testid="basic-info"]');
-      expect(attacksBefore).toBeTruthy();
-      expect(basicInfoBefore).toBeTruthy();
-
-      mockCharacter.cyphers.push({ name: "New Cypher", level: "1d6", effect: "Test effect" });
-      characterSheet.rerenderSection("cyphers");
-
-      // Same DOM nodes, not replacements: only the cyphers host was rendered into.
-      expect(container.querySelector('[data-testid="attacks-section"]')).toBe(attacksBefore);
-      expect(container.querySelector('[data-testid="basic-info"]')).toBe(basicInfoBefore);
-    });
-
-    it("does nothing for a section with no host of its own (e.g. basicInfo)", () => {
-      characterSheet.mount(container);
-      const before = container.innerHTML;
-
-      characterSheet.rerenderSection("basicInfo");
-
-      expect(container.innerHTML).toBe(before);
-    });
-
-    it("does nothing if the section isn't currently in the DOM", () => {
-      characterSheet.mount(container);
-      container.innerHTML = "";
-      expect(() => characterSheet.rerenderSection("cyphers")).not.toThrow();
-    });
-
-    it("leaves later sheet renders able to update the section it re-rendered", () => {
-      characterSheet.mount(container);
-
-      mockCharacter.equipment.push({ name: "Sword", description: "" });
-      characterSheet.rerenderSection("items");
-
-      mockCharacter.shins = 250;
-      characterSheet.mount(container);
-
-      expect(container.querySelector('[data-testid="shins-badge"]')?.textContent).toContain("250");
-    });
+    expect(container.querySelector('[data-testid="cypher-item"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="attacks-section"]')).toBe(attacksBefore);
+    expect(container.querySelector('[data-testid="basic-info"]')).toBe(basicInfoBefore);
   });
 
   describe("getSectionTemplate", () => {

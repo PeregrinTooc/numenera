@@ -1,7 +1,8 @@
 // The section components of the character sheet and how they are rendered.
 
 import { html, render, TemplateResult } from "lit-html";
-import { Character } from "@/types/character";
+import { Character, EditCharacter } from "@/types/character";
+import { applyFieldUpdate } from "@/utils/characterFieldUpdate";
 import { SectionId } from "@/types/layout";
 import { BasicInfo } from "@/components/BasicInfo";
 import { Stats } from "@/components/Stats";
@@ -15,8 +16,7 @@ import { BottomTextFields } from "@/components/BottomTextFields";
 
 /**
  * Sections backed by a CollectionBehavior component. Each one is mounted into
- * its own lit-html root so it can be re-rendered on its own, without diffing
- * the rest of the sheet.
+ * its own lit-html root.
  */
 const COLLECTION_SECTION_IDS = [
   "cyphers",
@@ -43,19 +43,19 @@ export class SheetSections {
   private specialAbilities: SpecialAbilities;
   private recoveryDamageSection: RecoveryDamageSection;
 
-  constructor(
-    character: Character,
-    onFieldUpdate: (field: string, value: string | number) => void
-  ) {
+  constructor(character: Character, edit: EditCharacter) {
+    const onFieldUpdate = (field: string, value: string | number): void =>
+      edit((current) => applyFieldUpdate(current, field, value));
+
     this.basicInfo = new BasicInfo(character, onFieldUpdate);
     this.bottomTextFields = new BottomTextFields(character);
-    this.itemsBox = new ItemsBox(character, onFieldUpdate);
-    this.attacks = new Attacks(character, onFieldUpdate);
-    this.cyphersBox = new CyphersBox(character, onFieldUpdate);
+    this.itemsBox = new ItemsBox(character, onFieldUpdate, edit);
+    this.attacks = new Attacks(character, onFieldUpdate, edit);
+    this.cyphersBox = new CyphersBox(character, onFieldUpdate, edit);
     this.stats = new Stats(character, onFieldUpdate);
 
-    this.abilities = new Abilities(character);
-    this.specialAbilities = new SpecialAbilities(character);
+    this.abilities = new Abilities(character, edit);
+    this.specialAbilities = new SpecialAbilities(character, edit);
     this.recoveryDamageSection = new RecoveryDamageSection(character);
   }
 
@@ -102,8 +102,7 @@ export class SheetSections {
   }
 
   /**
-   * Re-render a single collection section inside `root`, leaving the rest of
-   * the sheet's DOM untouched.
+   * Render a collection section inside `root`.
    *
    * The section is rendered into its host element, which the sheet's template
    * leaves empty. That host is the boundary between the two lit-html roots:
@@ -111,9 +110,10 @@ export class SheetSections {
    * owns detaches those nodes from the sheet's part, after which every later
    * sheet render silently updates orphaned DOM.
    */
-  rerenderSection(sectionId: SectionId, root: HTMLElement | typeof document): void {
-    if (!isCollectionSection(sectionId)) return;
-
+  private renderIntoHost(
+    sectionId: CollectionSectionId,
+    root: HTMLElement | typeof document
+  ): void {
     const host = root.querySelector<HTMLElement>(`[data-section-host="${sectionId}"]`);
     if (!host) return;
 
@@ -126,7 +126,7 @@ export class SheetSections {
    */
   mountCollectionSections(root: HTMLElement | typeof document): void {
     for (const sectionId of COLLECTION_SECTION_IDS) {
-      this.rerenderSection(sectionId, root);
+      this.renderIntoHost(sectionId, root);
     }
   }
 }

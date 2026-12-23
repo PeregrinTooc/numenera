@@ -27,23 +27,10 @@ describe("ItemsBox drag and drop reordering", () => {
   });
 
   function renderItems(): HTMLElement[] {
-    const itemsBox = new ItemsBox(mockCharacter, vi.fn());
+    const itemsBox = new ItemsBox(mockCharacter, vi.fn(), vi.fn());
     render(itemsBox.render(), container);
     return Array.from(container.querySelectorAll<HTMLElement>('[data-testid="equipment-item"]'));
   }
-
-  it("reassigns the collection immutably instead of mutating it in place", () => {
-    const originalArray = mockCharacter.equipment;
-    const items = renderItems();
-
-    fire(items[0], "dragstart");
-    fire(items[2], "dragover");
-    fire(items[2], "drop");
-
-    expect(mockCharacter.equipment).not.toBe(originalArray);
-    expect(originalArray.map((i) => i.name)).toEqual(["Sword", "Shield", "Bow"]);
-    expect(mockCharacter.equipment.map((i) => i.name)).toEqual(["Shield", "Bow", "Sword"]);
-  });
 
   it("clears the preview order on drop so the re-rendered DOM order wins", () => {
     const items = renderItems();
