@@ -70,7 +70,7 @@ describe("BasicInfo", () => {
       alertSpy.mockRestore();
     });
 
-    it("should read valid image file as base64", async () => {
+    it("should report a valid image file as a data URL", async () => {
       const basicInfo = new BasicInfo(ctx.mockCharacter, ctx.onFieldUpdate);
       render(basicInfo.render(), ctx.container);
 
@@ -87,41 +87,17 @@ describe("BasicInfo", () => {
 
       fileInput.dispatchEvent(new Event("change", { bubbles: true }));
 
-      await new Promise((resolve) => setTimeout(resolve, 100));
-
-      expect(ctx.mockCharacter.portrait).toBeTruthy();
-    });
-
-    it("should dispatch character-updated event after upload", async () => {
-      const basicInfo = new BasicInfo(ctx.mockCharacter, ctx.onFieldUpdate);
-      render(basicInfo.render(), ctx.container);
-
-      const eventSpy = vi.fn();
-      document
-        .querySelector('[data-testid="basic-info"]')
-        ?.addEventListener("character-updated", eventSpy);
-
-      const fileInput = ctx.container.querySelector(
-        '[data-testid="portrait-file-input"]'
-      ) as HTMLInputElement;
-
-      const imageFile = new File(["fake"], "test.jpg", { type: "image/jpeg" });
-
-      Object.defineProperty(fileInput, "files", {
-        value: [imageFile],
-        writable: false,
-      });
-
-      fileInput.dispatchEvent(new Event("change", { bubbles: true }));
-
-      await new Promise((resolve) => setTimeout(resolve, 100));
-
-      expect(eventSpy).toHaveBeenCalled();
+      await vi.waitFor(() =>
+        expect(ctx.onFieldUpdate).toHaveBeenCalledWith(
+          "portrait",
+          `data:image/jpeg;base64,${window.btoa("fake image content")}`
+        )
+      );
     });
   });
 
   describe("Portrait Remove", () => {
-    it("should clear portrait data when removed", () => {
+    it("should report an empty portrait when removed", () => {
       ctx.mockCharacter.portrait = "data:image/jpeg;base64,fake";
 
       const basicInfo = new BasicInfo(ctx.mockCharacter, ctx.onFieldUpdate);
@@ -134,26 +110,7 @@ describe("BasicInfo", () => {
 
       removeButton.click();
 
-      expect(ctx.mockCharacter.portrait).toBeUndefined();
-    });
-
-    it("should dispatch character-updated event after remove", () => {
-      ctx.mockCharacter.portrait = "data:image/jpeg;base64,fake";
-
-      const basicInfo = new BasicInfo(ctx.mockCharacter, ctx.onFieldUpdate);
-      render(basicInfo.render(), ctx.container);
-
-      const eventSpy = vi.fn();
-      document
-        .querySelector('[data-testid="basic-info"]')
-        ?.addEventListener("character-updated", eventSpy);
-
-      const removeButton = ctx.container.querySelector(
-        '[data-testid="portrait-remove-button"]'
-      ) as HTMLButtonElement;
-      removeButton.click();
-
-      expect(eventSpy).toHaveBeenCalled();
+      expect(ctx.onFieldUpdate).toHaveBeenCalledWith("portrait", "");
     });
   });
 

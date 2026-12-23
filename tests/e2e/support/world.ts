@@ -27,6 +27,7 @@ import type { UnreadableCharacterDsl } from "./unreadableCharacter.js";
 import type { SheetToolbarDsl } from "./sheetToolbar.js";
 import type { RequestsDsl } from "./requests.js";
 import type { PwaDsl } from "./pwa.js";
+import type { PortraitDsl } from "./portrait.js";
 
 setDefaultTimeout(30000);
 
@@ -60,6 +61,7 @@ export interface CustomWorld extends World {
   toolbar: SheetToolbarDsl;
   requests: RequestsDsl;
   pwa: PwaDsl;
+  portrait: PortraitDsl;
 }
 
 export class CustomWorldConstructor extends World implements CustomWorld {
@@ -92,6 +94,7 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   toolbar!: SheetToolbarDsl;
   requests!: RequestsDsl;
   pwa!: PwaDsl;
+  portrait!: PortraitDsl;
 
   constructor(options: IWorldOptions) {
     super(options);

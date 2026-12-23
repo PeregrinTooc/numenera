@@ -209,10 +209,6 @@ Then("the original version has been dropped", async function (this: CustomWorld)
   await this.history.expectOriginalVersionDropped();
 });
 
-Then("my portrait is unchanged", async function (this: CustomWorld) {
-  await this.history.expectPortraitUnchanged();
-});
-
 Then(
   "the export holds version {int} of my character",
   function (this: CustomWorld, version: number) {

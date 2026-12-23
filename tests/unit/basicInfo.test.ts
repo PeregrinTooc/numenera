@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { BasicInfo } from "@/components/BasicInfo";
 import { render } from "lit-html";
 import { setupBasicInfo } from "./helpers/basicInfoFixture";
@@ -7,7 +7,7 @@ describe("BasicInfo", () => {
   const ctx = setupBasicInfo();
 
   describe("Type Dropdown", () => {
-    it("should change character type on selection", () => {
+    it("should report the selected character type", () => {
       const basicInfo = new BasicInfo(ctx.mockCharacter, ctx.onFieldUpdate);
       render(basicInfo.render(), ctx.container);
 
@@ -20,25 +20,7 @@ describe("BasicInfo", () => {
       typeSelect.value = "Jack";
       typeSelect.dispatchEvent(new Event("change", { bubbles: true }));
 
-      expect(ctx.mockCharacter.type).toBe("Jack");
-    });
-
-    it("should dispatch character-updated event on type change", () => {
-      const basicInfo = new BasicInfo(ctx.mockCharacter, ctx.onFieldUpdate);
-      render(basicInfo.render(), ctx.container);
-
-      const eventSpy = vi.fn();
-      ctx.container
-        .querySelector('[data-testid="basic-info"]')
-        ?.addEventListener("character-updated", eventSpy);
-
-      const typeSelect = ctx.container.querySelector(
-        '[data-testid="character-type-select"]'
-      ) as HTMLSelectElement;
-      typeSelect.value = "Nano";
-      typeSelect.dispatchEvent(new Event("change", { bubbles: true }));
-
-      expect(eventSpy).toHaveBeenCalled();
+      expect(ctx.onFieldUpdate).toHaveBeenCalledWith("type", "Jack");
     });
   });
 

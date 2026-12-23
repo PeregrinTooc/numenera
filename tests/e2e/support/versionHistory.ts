@@ -153,10 +153,6 @@ export class VersionHistoryDsl {
     await this.driver.expectOriginalVersionDropped(ORIGINAL_NAME);
   }
 
-  async expectPortraitUnchanged(): Promise<void> {
-    await this.driver.expectPortraitShows(PORTRAIT);
-  }
-
   expectExportHoldsVersion(version: number): void {
     this.exportedView().expectCharacterNamed(this.seed.factsOfVersion(version).name);
   }
