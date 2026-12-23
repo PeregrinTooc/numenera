@@ -15,14 +15,12 @@ describe("VersionState: continuing from an old version", () => {
       { name: "Version 3", description: "Edit 2" },
     ]);
     await fx.versionState.init();
-    await fx.versionState.navigateToVersion(1);
-    old = fx.versionState.getDisplayedCharacter();
+    old = await fx.versionState.navigateToVersion(1);
     fx.versionState.continueFromOldVersion(old, edited);
   });
 
   it("makes the edited character the latest one", () => {
     expect(fx.versionState.isViewingOldVersion()).toBe(false);
-    expect(fx.versionState.getDisplayedCharacter()).toBe(edited);
     expect(fx.versionState.getLatestCharacter()).toBe(edited);
     expect(fx.versionState.getContinuedVersionNumber()).toBe(2);
   });
@@ -30,14 +28,13 @@ describe("VersionState: continuing from an old version", () => {
   it("keeps the edited character once the history is read again", async () => {
     await fx.versionState.reload();
 
-    expect(fx.versionState.getDisplayedCharacter()).toBe(edited);
+    expect(fx.versionState.getLatestCharacter()).toBe(edited);
   });
 
   it("returns to the old version and brings the previous latest character back", () => {
-    expect(fx.versionState.returnToContinuedVersion()).toBe(true);
+    expect(fx.versionState.returnToContinuedVersion()).toBe(old);
 
     expect(fx.versionState.getCurrentVersionIndex()).toBe(1);
-    expect(fx.versionState.getDisplayedCharacter()).toBe(old);
     expect(fx.versionState.getLatestCharacter()).toBe(fx.mockCharacter);
   });
 
@@ -45,7 +42,7 @@ describe("VersionState: continuing from an old version", () => {
     fx.versionState.forgetContinuation();
 
     expect(fx.versionState.getContinuedVersionNumber()).toBeNull();
-    expect(fx.versionState.returnToContinuedVersion()).toBe(false);
-    expect(fx.versionState.getDisplayedCharacter()).toBe(edited);
+    expect(fx.versionState.returnToContinuedVersion()).toBeNull();
+    expect(fx.versionState.getLatestCharacter()).toBe(edited);
   });
 });

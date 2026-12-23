@@ -132,5 +132,5 @@ scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
 
 - [x] Plan approved
 - [x] Bugs fixed
-- [x] Steps 1–5
-- [ ] Steps 6–9
+- [x] Steps 1–6
+- [ ] Steps 7–9

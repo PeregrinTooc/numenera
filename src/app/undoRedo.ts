@@ -1,5 +1,5 @@
 import { announceContinuation } from "./recordEdit";
-import { showDisplayedVersion } from "./versionNavigation";
+import { showVersion } from "./versionNavigation";
 import type { AppContext } from "./appContext";
 
 /** Undo the last unrecorded edit, or else step back to the previous version. */
@@ -10,17 +10,16 @@ async function handleUndo(ctx: AppContext): Promise<void> {
   const service = ctx.versionHistoryService;
   const previousState = service?.undo();
   if (service && previousState) {
-    const undidContinuation =
-      service.getBufferLength() === 0 && versionState.returnToContinuedVersion();
-    if (!undidContinuation) versionState.showAsLatest(previousState);
+    const oldVersion =
+      service.getBufferLength() === 0 ? versionState.returnToContinuedVersion() : null;
+    if (!oldVersion) versionState.showAsLatest(previousState);
 
-    ctx.characterStore.replay(versionState.getDisplayedCharacter());
+    ctx.characterStore.replay(oldVersion ?? previousState);
     return;
   }
 
   if (versionState.getCurrentVersionIndex() > 0) {
-    await versionState.navigateBackward();
-    await showDisplayedVersion(ctx);
+    await showVersion(ctx, await versionState.navigateBackward());
   }
 }
 
@@ -40,8 +39,7 @@ async function handleRedo(ctx: AppContext): Promise<void> {
   }
 
   if (versionState.isViewingOldVersion()) {
-    await versionState.navigateForward();
-    await showDisplayedVersion(ctx);
+    await showVersion(ctx, await versionState.navigateForward());
   }
 }
 

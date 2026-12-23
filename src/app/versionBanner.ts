@@ -1,5 +1,6 @@
 import { ensureBodyContainer } from "./bodyContainer";
 import { hideContinuingNotice } from "./continuingNotice";
+import { showVersion } from "./versionNavigation";
 import { VersionWarningBanner } from "@/components/VersionWarningBanner";
 import type { AppContext } from "./appContext";
 
@@ -26,17 +27,12 @@ export function syncVersionWarning(ctx: AppContext): void {
         clock: ctx.clock,
         onReturn: async (): Promise<void> => {
           if (!ctx.versionState) return;
-          ctx.versionState.restoreToLatest();
-          const latestCharacter = ctx.versionState.getLatestCharacter();
-          await ctx.actions.renderCharacterSheet(latestCharacter, true);
-          await ctx.actions.updateVersionNavigator(false);
+          await showVersion(ctx, ctx.versionState.restoreToLatest());
         },
         onRestore: async (): Promise<void> => {
           if (!ctx.versionState) return;
           await ctx.versionState.restoreCurrentVersion();
-          const latestCharacter = ctx.versionState.getLatestCharacter();
-          await ctx.actions.renderCharacterSheet(latestCharacter, true);
-          await ctx.actions.updateVersionNavigator(true);
+          await showVersion(ctx, ctx.versionState.getLatestCharacter());
         },
       };
       if (!ctx.versionWarningBanner) {

@@ -232,7 +232,7 @@ import `main.ts`; rendering and version navigation call each other through
 | `recordEdit.ts`            | Reports every edit to history, conflict detection and auto-save |
 | `versionBanner.ts`         | Old-version warning banner and read-only button state           |
 | `continuingNotice.ts`      | Notice that an edit continues from an old version               |
-| `versionNavigation.ts`     | Version navigator and squash listener                           |
+| `versionNavigation.ts`     | Version navigator, squash listener, showing a version           |
 | `undoRedo.ts`              | Undo/redo and their keyboard shortcuts                          |
 | `compareViewController.ts` | Opens and closes the Comparison View                            |
 | `fileActions.ts`           | Import, export, quick export and save-as handlers               |
