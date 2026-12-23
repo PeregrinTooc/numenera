@@ -110,6 +110,8 @@ async function handleUndo(ctx: AppContext): Promise<void> {
       ctx.currentCharacter = previousState;
 
       await ctx.actions.renderCharacterSheet(previousState, true);
+
+      ctx.autoSaveService.requestSave();
     }
     return;
   }
