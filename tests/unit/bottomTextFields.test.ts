@@ -1,17 +1,20 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { render } from "lit-html";
+import { CharacterStore } from "@/app/characterStore";
 import { BottomTextFields } from "@/components/BottomTextFields";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
-import type { Character } from "@/types/character";
 import { setupTestContainer } from "./helpers/testSetup";
 
 describe("BottomTextFields", () => {
   const getContainer = setupTestContainer();
   let notes: HTMLTextAreaElement;
+  let store: CharacterStore;
 
   beforeEach(() => {
-    const character: Character = globalThis.structuredClone(FULL_CHARACTER);
-    render(new BottomTextFields(character).renderNotes(), getContainer());
+    store = new CharacterStore();
+    store.show(FULL_CHARACTER);
+    const fields = new BottomTextFields(FULL_CHARACTER, (change) => store.edit(change));
+    render(fields.renderNotes(), getContainer());
     notes = getContainer().querySelector<HTMLTextAreaElement>('[data-testid="character-notes"]')!;
   });
 
@@ -24,27 +27,23 @@ describe("BottomTextFields", () => {
   });
 
   it("starts editing when the field takes focus, so leaving it saves and locks it", () => {
-    const saved = vi.fn();
-    getContainer().addEventListener("character-updated", saved);
-
     notes.focus();
     expect(notes.readOnly).toBe(false);
     notes.value = "Met a stranger";
-    notes.dispatchEvent(new Event("input", { bubbles: true }));
     notes.blur();
 
-    expect(saved).toHaveBeenCalledOnce();
+    expect(store.get().textFields).toEqual({
+      ...FULL_CHARACTER.textFields,
+      notes: "Met a stranger",
+    });
     expect(notes.readOnly).toBe(true);
   });
 
   it("reports no change when the field is left as it was", () => {
-    const saved = vi.fn();
-    getContainer().addEventListener("character-updated", saved);
-
     notes.focus();
     notes.blur();
 
-    expect(saved).not.toHaveBeenCalled();
+    expect(store.get()).toBe(FULL_CHARACTER);
     expect(notes.readOnly).toBe(true);
   });
 });

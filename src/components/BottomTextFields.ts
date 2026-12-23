@@ -1,7 +1,6 @@
 import { html, TemplateResult } from "lit-html";
-import { Character } from "@/types/character";
+import { Character, EditCharacter } from "@/types/character";
 import { t } from "@/i18n/index";
-import { notifyCharacterUpdated } from "./helpers/characterEvents.js";
 
 type TextField = keyof Character["textFields"];
 
@@ -9,7 +8,10 @@ export class BottomTextFields {
   private editingField: TextField | null = null;
   private textBeforeEditing = "";
 
-  constructor(private character: Character) {}
+  constructor(
+    private character: Character,
+    private edit: EditCharacter
+  ) {}
 
   /**
    * Make the field editable before the press focuses it. iOS and iPadOS decide
@@ -35,8 +37,12 @@ export class BottomTextFields {
 
     const textarea = e.currentTarget as HTMLTextAreaElement;
     textarea.readOnly = true;
-    if (textarea.value !== this.textBeforeEditing) {
-      notifyCharacterUpdated(textarea, this.character);
+    const text = textarea.value;
+    if (text !== this.textBeforeEditing) {
+      this.edit((current) => ({
+        ...current,
+        textFields: { ...current.textFields, [field]: text },
+      }));
     }
   }
 
@@ -50,9 +56,6 @@ export class BottomTextFields {
           .value=${this.character.textFields[field]}
           ?readonly=${this.editingField !== field}
           placeholder=${placeholder}
-          @input=${(e: Event) => {
-            this.character.textFields[field] = (e.target as HTMLTextAreaElement).value;
-          }}
           @mousedown=${(e: MouseEvent) => this.makeEditable(e)}
           @focus=${(e: Event) => this.startEditing(e, field)}
           @blur=${(e: Event) => this.saveField(e, field)}

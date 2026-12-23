@@ -53,6 +53,24 @@ Feature: Version History Undo and Redo
         Then my character sheet shows the name it had before my edits
         And the navigator shows version 3 of 3
 
+    Scenario: A recovery roll and a damage status are undone on the sheet
+        When I click the "Action" recovery checkbox
+        And I select the "Impaired" damage status
+        And I undo with Ctrl+Z
+        Then the "Healthy" radio button should be selected
+        And the "Action" recovery checkbox should be checked
+        When I undo with Ctrl+Z
+        Then the "Action" recovery checkbox should not be checked
+
+    Scenario: A recovery roll made after an undo can be undone
+        When I change my name to "First Edit"
+        And I change my name to "Second Edit"
+        And I undo with Ctrl+Z
+        And I click the "Action" recovery checkbox
+        And I undo with Ctrl+Z
+        Then the "Action" recovery checkbox should not be checked
+        And my character sheet shows my name as "First Edit"
+
     Scenario: Undo steps back through settled versions
         Given my character has a history of 5 versions
         When I undo with Ctrl+Z

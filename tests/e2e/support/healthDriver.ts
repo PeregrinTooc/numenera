@@ -5,6 +5,7 @@ import { waitForSaveComplete } from "./save.js";
 export interface HealthDriver {
   expectRecoverySectionShows(text: string): Promise<void>;
   expectRecoveryRollTicked(roll: string): Promise<void>;
+  expectRecoveryRollNotTicked(roll: string): Promise<void>;
   tickRecoveryRoll(roll: string): Promise<void>;
   expectDamageStatusSelected(status: string): Promise<void>;
   selectDamageStatus(status: string): Promise<void>;
@@ -35,6 +36,10 @@ export class PlaywrightHealthDriver implements HealthDriver {
 
   async expectRecoveryRollTicked(roll: string): Promise<void> {
     await expect(this.recoveryRoll(roll)).toBeChecked();
+  }
+
+  async expectRecoveryRollNotTicked(roll: string): Promise<void> {
+    await expect(this.recoveryRoll(roll)).not.toBeChecked();
   }
 
   async tickRecoveryRoll(roll: string): Promise<void> {

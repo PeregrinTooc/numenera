@@ -62,7 +62,7 @@ export class RecoveryRolls {
               type="checkbox"
               data-testid="recovery-action"
               data-recovery-roll="action"
-              ?checked=${action}
+              .checked=${action}
               @change=${(e: Event) => this.handleRollToggle("action", e)}
               class="recovery-checkbox w-5 h-5 text-green-600 border-green-300 rounded focus:ring-green-500"
             />
@@ -79,7 +79,7 @@ export class RecoveryRolls {
               type="checkbox"
               data-testid="recovery-ten-minutes"
               data-recovery-roll="tenMinutes"
-              ?checked=${tenMinutes}
+              .checked=${tenMinutes}
               @change=${(e: Event) => this.handleRollToggle("tenMinutes", e)}
               class="recovery-checkbox w-5 h-5 text-green-600 border-green-300 rounded focus:ring-green-500"
             />
@@ -96,7 +96,7 @@ export class RecoveryRolls {
               type="checkbox"
               data-testid="recovery-one-hour"
               data-recovery-roll="oneHour"
-              ?checked=${oneHour}
+              .checked=${oneHour}
               @change=${(e: Event) => this.handleRollToggle("oneHour", e)}
               class="recovery-checkbox w-5 h-5 text-green-600 border-green-300 rounded focus:ring-green-500"
             />
@@ -113,7 +113,7 @@ export class RecoveryRolls {
               type="checkbox"
               data-testid="recovery-ten-hours"
               data-recovery-roll="tenHours"
-              ?checked=${tenHours}
+              .checked=${tenHours}
               @change=${(e: Event) => this.handleRollToggle("tenHours", e)}
               class="recovery-checkbox w-5 h-5 text-green-600 border-green-300 rounded focus:ring-green-500"
             />

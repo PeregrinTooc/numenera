@@ -36,7 +36,10 @@ describe("Recovery rolls and damage track", () => {
   const getContainer = setupTestContainer();
 
   function show(overrides: Partial<Character> = {}): void {
-    render(new RecoveryDamageSection(createTestCharacter(overrides)).render(), getContainer());
+    render(
+      new RecoveryDamageSection(createTestCharacter(overrides), vi.fn()).render(),
+      getContainer()
+    );
   }
 
   function withRecovery(changes: Partial<Character["recoveryRolls"]>): Partial<Character> {
@@ -79,7 +82,7 @@ describe("Recovery rolls and damage track", () => {
 
   it("starts a new character with every recovery roll available", () => {
     render(
-      new RecoveryDamageSection(globalThis.structuredClone(NEW_CHARACTER)).render(),
+      new RecoveryDamageSection(globalThis.structuredClone(NEW_CHARACTER), vi.fn()).render(),
       getContainer()
     );
 

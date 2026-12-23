@@ -11,6 +11,10 @@ export class HealthDsl {
     await this.health.expectRecoveryRollTicked(roll);
   }
 
+  async expectRecoveryRollNotTicked(roll: string): Promise<void> {
+    await this.health.expectRecoveryRollNotTicked(roll);
+  }
+
   async ticksRecoveryRoll(roll: string): Promise<void> {
     await this.health.tickRecoveryRoll(roll);
   }

@@ -7,7 +7,6 @@ import { CHARACTER_DB_NAME } from "./storageConstants.js";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { logger } from "@/utils/logger";
 import { SystemClock } from "@/services/clock";
-import { reportStorageWriteFailure } from "./storageWriteFailure";
 
 let storageInstance: ICharacterStorage | null = null;
 let versionHistoryPromise: Promise<VersionHistoryManager> | null = null;
@@ -95,22 +94,6 @@ async function getStorage(): Promise<ICharacterStorage> {
 export async function saveCharacterState(character: Character): Promise<void> {
   const storage = await getStorage();
   await storage.save(character);
-}
-
-/**
- * Fire-and-forget variant of saveCharacterState for synchronous call sites.
- *
- * Components render synchronously and cannot await a save. Use this rather than
- * reaching for the raw localStorage module: writing to localStorage directly
- * creates a second copy of the character that diverges from the real backend
- * (Rule #11).
- *
- * Failures cannot be thrown to the caller, so they are reported through the
- * app-level `storage-write-failed` event (see storageWriteFailure.ts), which
- * tells the user the change was not saved.
- */
-export function persistCharacterState(character: Character): void {
-  void saveCharacterState(character).catch(reportStorageWriteFailure);
 }
 
 /**

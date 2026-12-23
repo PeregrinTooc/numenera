@@ -9,6 +9,13 @@ Then(
 );
 
 Then(
+  "the {string} recovery checkbox should not be checked",
+  async function (this: CustomWorld, rollType: string) {
+    await this.health.expectRecoveryRollNotTicked(rollType);
+  }
+);
+
+Then(
   "the {string} radio button should be selected",
   async function (this: CustomWorld, status: string) {
     await this.health.expectDamageStatusSelected(status);

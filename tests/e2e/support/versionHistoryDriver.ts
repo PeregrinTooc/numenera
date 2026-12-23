@@ -90,17 +90,6 @@ const FORWARD = "version-nav-forward";
 const RESTORE = "version-restore-button";
 const LATEST = "version-return-button";
 
-interface Chord {
-  key: string;
-  code: string;
-  shiftKey: boolean;
-}
-
-const UNDO: Chord = { key: "z", code: "KeyZ", shiftKey: false };
-const REDO: Chord = { key: "y", code: "KeyY", shiftKey: false };
-// Browsers report the key as "Z" while Shift is held.
-const REDO_WITH_SHIFT: Chord = { key: "Z", code: "KeyZ", shiftKey: true };
-
 class CapturedExportedView implements ExportedView {
   constructor(private file: ExportedCharacterFile) {}
 
@@ -146,15 +135,15 @@ export class PlaywrightVersionHistoryDriver implements VersionHistoryDriver {
   }
 
   async undo(): Promise<void> {
-    await this.pressWithControl(UNDO);
+    await this.page.keyboard.press("Control+z");
   }
 
   async redo(): Promise<void> {
-    await this.pressWithControl(REDO);
+    await this.page.keyboard.press("Control+y");
   }
 
   async redoWithShift(): Promise<void> {
-    await this.pressWithControl(REDO_WITH_SHIFT);
+    await this.page.keyboard.press("Control+Shift+Z");
   }
 
   async reopen(): Promise<void> {
@@ -262,25 +251,6 @@ export class PlaywrightVersionHistoryDriver implements VersionHistoryDriver {
     await expect
       .poll(async () => (await this.storage.getAllVersions()).map((v) => v.character.name))
       .not.toContain(originalName);
-  }
-
-  /** Dispatched on the body, as a key press outside any input would arrive. */
-  private async pressWithControl(chord: Chord): Promise<void> {
-    await this.page.evaluate(
-      ({ key, code, shiftKey }) =>
-        document.body.dispatchEvent(
-          new KeyboardEvent("keydown", {
-            key,
-            code,
-            shiftKey,
-            ctrlKey: true,
-            bubbles: true,
-            cancelable: true,
-            composed: true,
-          })
-        ),
-      chord
-    );
   }
 
   private async expectEnabled(testId: string, enabled: boolean): Promise<void> {
