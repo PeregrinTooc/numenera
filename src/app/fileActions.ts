@@ -3,7 +3,6 @@ import { ModalService } from "@/services/modalService";
 import { t } from "@/i18n/index";
 import { describeError } from "@/utils/describeError";
 import { activeHistoryService, type AppContext } from "./appContext";
-import type { Character } from "@/types/character";
 
 export interface FileActions {
   handleLoadFromFile: () => Promise<void>;
@@ -48,12 +47,8 @@ function offerImportedLayout(ctx: AppContext, result: ImportResult): void {
   });
 }
 
-/** Import / export handlers for the sheet header, bound to the character being rendered. */
-export function createFileActions(
-  ctx: AppContext,
-  character: Character,
-  app: HTMLElement
-): FileActions {
+/** Import / export handlers for the sheet header, acting on the character on screen. */
+export function createFileActions(ctx: AppContext, app: HTMLElement): FileActions {
   const updateHeaderButtonState = (): void => {
     if (ctx.currentSheet) {
       ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
@@ -71,7 +66,7 @@ export function createFileActions(
 
     handleExport: () =>
       runFileOp(
-        () => ctx.exportManager.export(character),
+        () => ctx.exportManager.export(ctx.characterStore.get()),
         "Error exporting character:",
         "fileOperations.exportFailed",
         updateHeaderButtonState
@@ -80,14 +75,14 @@ export function createFileActions(
     // Handler for Quick Export (success feedback is handled by the export-success event)
     handleQuickExport: () =>
       runFileOp(
-        () => ctx.exportManager.quickExport(character),
+        () => ctx.exportManager.quickExport(ctx.characterStore.get()),
         "Error in quick export:",
         "fileOperations.saveFailed"
       ),
 
     handleSaveAs: () =>
       runFileOp(
-        () => ctx.exportManager.saveAs(character),
+        () => ctx.exportManager.saveAs(ctx.characterStore.get()),
         "Error in save as:",
         "fileOperations.saveFailed",
         updateHeaderButtonState

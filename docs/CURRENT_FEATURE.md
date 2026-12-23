@@ -63,7 +63,7 @@ class CharacterStore {
 - **Subscribers, registered once at boot:** the sheet, auto-save, version
   history, conflict detection. No component calls any of them.
 - **Components** read `store.get()` when they render and call `store.edit()`.
-  One `CharacterSheet` lives for the whole session; `isForCharacter` goes.
+  One `CharacterSheet` lives for the whole session.
 - **Rendering.** Every change renders the whole sheet in one lit-html root. Card
   lists are keyed with `repeat`. The per-section roots, `rerenderSection` and
   the event table go.
@@ -85,34 +85,36 @@ Removed at the end: `appEvents.ts`, `characterEvents.ts`, `writeCollection`,
 
 Each step is one commit with the whole suite green.
 
-1. **Store, field edits first.** Add `CharacterStore` test-first; put it behind
-   `ctx.currentCharacter` and route `handleFieldUpdate` through it.
-2. **Cards.** `CollectionSection` and `CollectionDragReorder` use `edit`.
-3. **Recovery, damage, type, portrait, text fields.**
-4. **Undo and redo.**
-5. **Version navigation.** The store owns the displayed character.
-6. **Conflict detection** subscribes to the store.
-7. **One render root.** Key the card lists, then drop the section roots, the
+1. **Store, field edits first.** Add `CharacterStore` test-first and route field
+   updates through it.
+2. **One sheet for the session.** Edits, undo and navigation show another
+   character on the same sheet. This comes before the cards: otherwise moving
+   them to `edit` would rebuild the sheet, and close layout edit mode, on every
+   card change.
+3. **Cards.** `CollectionSection` and `CollectionDragReorder` use `edit`.
+4. **Recovery, damage, text fields.**
+5. **Undo and redo.**
+6. **Version navigation.** The store owns the displayed character.
+7. **Conflict detection** subscribes to the store.
+8. **One render root.** Key the card lists, then drop the section roots, the
    events and what is left of the event table.
-8. **Docs.** `ARCHITECTURE.md`, `FEATURES.md`; delete this file.
+9. **Docs.** `ARCHITECTURE.md`, `FEATURES.md`; delete this file.
 
 ## E2E Tests
 
-The existing suite guards the refactoring; no new behaviour is planned. The
+The existing suite guards the refactoring. One behaviour changes, see decision 2:
+its scenario is in `section-rearrangement.feature`. The
 scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
 `basic-info-editing.feature`, `tab-conflict.feature` and
 `continuing-from-old-version.feature`.
 
 ## Risks
 
-- **Reorder flash.** The section roots were added against it. Step 7 comes last
+- **Reorder flash.** The section roots were added against it. Step 8 comes last
   so it can be dropped alone if keyed lists do not prevent the flash.
 - **Card keys.** Cards have no id in the data model, and names can repeat. The
-  existing `repeat` in `Abilities.ts` is the starting point; step 7 must settle a
+  existing `repeat` in `Abilities.ts` is the starting point; step 8 must settle a
   key that survives duplicates and reordering.
-- **State the rebuilt sheet used to reset.** Field edits, undo and navigation
-  build a new `CharacterSheet` today. With one long-lived sheet, layout edit mode
-  and drag state survive them; step 1 checks each for a visible change.
 - **Unit tests** construct components with a character and listen for the old
   events (9 files), so they change with their component.
 
@@ -127,9 +129,13 @@ scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
    - The notice stays until it is dismissed or the user moves to another version.
    - Undoing that first edit returns to the old version, and its banner with it.
 
+2. **Layout edit mode stays open until the user closes it** (decided 2026-12-23).
+   It used to close when a value changed, on undo and on version navigation, but
+   not when a card changed.
+
 ## Progress
 
 - [x] Plan approved
 - [x] Bugs fixed
-- [x] Step 1
-- [ ] Steps 2–8
+- [x] Steps 1–2
+- [ ] Steps 3–9

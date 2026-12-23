@@ -11,6 +11,27 @@ import { hideContinuingNotice } from "./continuingNotice";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 
+function createSheet(ctx: AppContext, character: Character, app: HTMLElement): CharacterSheet {
+  const fileActions = createFileActions(ctx, app);
+  return new CharacterSheet(
+    character,
+    ctx.clock,
+    async () => {
+      void renderCharacterSheet(ctx, FULL_CHARACTER);
+      await saveCharacterState(FULL_CHARACTER);
+    },
+    async () => {
+      void renderCharacterSheet(ctx, NEW_CHARACTER);
+      await saveCharacterState(NEW_CHARACTER);
+    },
+    fileActions.handleLoadFromFile,
+    fileActions.handleExport,
+    (field, value) => ctx.characterStore.edit((current) => applyFieldUpdate(current, field, value)),
+    fileActions.handleQuickExport,
+    fileActions.handleSaveAs
+  );
+}
+
 export async function renderCharacterSheet(
   ctx: AppContext,
   character: Character,
@@ -28,34 +49,10 @@ export async function renderCharacterSheet(
     ctx.versionState.setLatestCharacter(character);
   }
 
-  const needsNewSheet = !ctx.currentSheet || !ctx.currentSheet.isForCharacter(character);
-
-  if (needsNewSheet) {
-    const fileActions = createFileActions(ctx, character, app);
-    ctx.currentSheet = new CharacterSheet(
-      character,
-      ctx.clock,
-      async () => {
-        void renderCharacterSheet(ctx, FULL_CHARACTER);
-        await saveCharacterState(FULL_CHARACTER);
-      },
-      async () => {
-        void renderCharacterSheet(ctx, NEW_CHARACTER);
-        await saveCharacterState(NEW_CHARACTER);
-      },
-      fileActions.handleLoadFromFile,
-      fileActions.handleExport,
-      (field, value) =>
-        ctx.characterStore.edit((current) => applyFieldUpdate(current, field, value)),
-      fileActions.handleQuickExport,
-      fileActions.handleSaveAs
-    );
-  }
-
-  if (ctx.currentSheet) {
-    ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
-    ctx.currentSheet.mount(app);
-  }
+  ctx.currentSheet ??= createSheet(ctx, character, app);
+  ctx.currentSheet.showCharacter(character);
+  ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
+  ctx.currentSheet.mount(app);
 
   // Skip immediate save only when explicitly requested (e.g., during field updates that use debounced auto-save)
   if (!skipImmediateSave) {

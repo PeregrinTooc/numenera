@@ -149,6 +149,8 @@ All features listed below have full BDD test coverage and are verified working.
 
 - **Section Re-arrangement** ([section-rearrangement.feature](../tests/e2e/features/section-rearrangement.feature))
   - Toggle a dedicated layout edit mode from the Header
+  - Edit mode stays open until it is closed, also when a value changes, on undo and when
+    moving between versions
   - Drag sections into a new order
   - Layout persists independently of character data and survives reload
   - Reset to the default layout from Settings

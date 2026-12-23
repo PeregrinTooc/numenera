@@ -190,12 +190,11 @@ export class CharacterSheet {
     return this.layout;
   }
 
-  /**
-   * Check whether this sheet was built for the given character instance,
-   * used by main.ts to decide whether a fresh CharacterSheet is needed.
-   */
-  isForCharacter(character: Character): boolean {
-    return this.character === character;
+  /** Show `character` from the next render on; layout and edit mode stay as they are. */
+  showCharacter(character: Character): void {
+    if (character === this.character) return;
+    this.character = character;
+    this.sections = new SheetSections(character, this.onFieldUpdate);
   }
 
   /**
