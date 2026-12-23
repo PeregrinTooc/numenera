@@ -68,15 +68,16 @@ const COLLECTIONS: Record<string, CollectionLocators> = {
   },
 };
 
-/** Longer than any transition of a card. */
-const WATCH_AFTER_DROP_MS = 400;
 const NEAR_EDGE_PX = 5;
 const NEAR_LEFT_PX = 10;
 
-/** How the cards of a collection are laid out: now, and in every frame after the next drop. */
+/** How the cards of a collection are laid out. */
 interface CardLayout {
   order: () => string[];
-  ordersSinceDrop: Promise<string[][]>;
+  /** The card that received the latest dragover. */
+  heldOver: () => string;
+  /** Every order shown from the drop on, also while cards were still moving. */
+  ordersSinceDrop: string[][];
 }
 
 function withoutDecoration(name: string): string {
@@ -144,14 +145,18 @@ export class PlaywrightCardOrderDriver implements CardOrderDriver {
         nudge = 1 - nudge;
         await this.page.mouse.move(box.x + box.width / 2 + nudge, box.y + box.height / 2);
       };
+      // The preview puts the held card itself under the pointer. A browser drops only
+      // on what has accepted a dragover, so wait until that card has received one.
       await expect
         .poll(async () => {
           await keepHolding();
-          return (await layout.evaluate((cards) => cards.order())).map(withoutDecoration);
+          const [order, heldOver] = await layout.evaluate((cards) => [
+            cards.order(),
+            cards.heldOver(),
+          ]);
+          return { order: order.map(withoutDecoration), heldOver: withoutDecoration(heldOver) };
         })
-        .toEqual(preview);
-      // The preview has put another card under the pointer, which has to accept the drop.
-      await keepHolding();
+        .toEqual({ order: preview, heldOver: source.name });
       await this.page.mouse.up();
       this.ordersSinceDrop = await layout.evaluate((cards) => cards.ordersSinceDrop);
     });
@@ -227,28 +232,38 @@ export class PlaywrightCardOrderDriver implements CardOrderDriver {
   private async watchLayout(collection: string): Promise<JSHandle<CardLayout>> {
     const { itemSelector, nameSelector } = locators(collection);
     return this.page.evaluateHandle(
-      ({ itemSelector, nameSelector, duration }) => {
+      ({ itemSelector, nameSelector }) => {
+        const nameOf = (card: Element): string =>
+          card.querySelector(nameSelector)?.textContent ?? "";
         // Offsets, unlike bounding boxes, leave out the cards' hover and drag transforms.
         const order = (): string[] =>
           [...document.querySelectorAll<HTMLElement>(itemSelector)]
             .sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft)
-            .map((card) => card.querySelector(nameSelector)?.textContent ?? "");
-        const ordersSinceDrop = new Promise<string[][]>((resolve) => {
-          const watch = (): void => {
-            const orders: string[][] = [];
-            const end = window.performance.now() + duration;
-            const nextFrame = (): void => {
-              orders.push(order());
-              if (window.performance.now() < end) window.requestAnimationFrame(nextFrame);
-              else resolve(orders);
-            };
-            window.requestAnimationFrame(nextFrame);
-          };
-          document.addEventListener("drop", watch, { once: true, capture: true });
+            .map(nameOf);
+        let heldOver = "";
+        document.addEventListener("dragover", (e) => {
+          const card = (e.target as Element).closest(itemSelector);
+          heldOver = card ? nameOf(card) : "";
         });
-        return { order, ordersSinceDrop };
+        const ordersSinceDrop: string[][] = [];
+        // Step through the transitions that move cards instead of watching frames:
+        // after a simulated drag WebKit can stop drawing them for an idle page.
+        const recordOrders = (): void => {
+          const moves = document
+            .getAnimations()
+            .filter((a) => a instanceof window.CSSTransition && a.transitionProperty === "order");
+          for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
+            for (const move of moves) {
+              move.currentTime = progress * Number(move.effect?.getComputedTiming().endTime);
+            }
+            ordersSinceDrop.push(order());
+          }
+        };
+        document.addEventListener("drop", recordOrders);
+        document.addEventListener("dragend", recordOrders);
+        return { order, heldOver: () => heldOver, ordersSinceDrop };
       },
-      { itemSelector, nameSelector, duration: WATCH_AFTER_DROP_MS }
+      { itemSelector, nameSelector }
     );
   }
 }
