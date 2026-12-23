@@ -2,13 +2,7 @@
 /* eslint-disable no-undef */
 
 export interface ConflictMessage {
-  type:
-    | "version-saved"
-    | "request-latest"
-    | "respond-latest"
-    | "conflict-resolved"
-    | "tab-opened"
-    | "tab-closed";
+  type: "version-saved" | "conflict-resolved" | "tab-opened" | "tab-closed";
   tabId: string;
   etag?: string;
   timestamp?: number;

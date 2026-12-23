@@ -71,6 +71,24 @@ describe("VersionHistoryService - edits during an in-flight squash", () => {
     ]);
   });
 
+  it("records every buffered edit, also one made while a squash is saving", async () => {
+    const releaseSave = holdNextSave();
+
+    service.bufferChange({ ...mockCharacter, name: "Squashing Hero" }, "Changed name");
+    void service.forceSquash();
+    service.bufferChange({ ...mockCharacter, name: "Late Hero" }, "Changed name");
+    const recorded = service.recordBuffer();
+    releaseSave();
+    await recorded;
+
+    const versions = await manager.getAllVersions();
+    expect(versions.map((version) => version.character.name)).toEqual([
+      "Squashing Hero",
+      "Late Hero",
+    ]);
+    expect(service.isTimerActive()).toBe(false);
+  });
+
   it("squashes a late edit whose timer fired during the in-flight squash", async () => {
     const releaseSave = holdNextSave();
 

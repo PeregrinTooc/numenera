@@ -139,6 +139,20 @@ Feature: Version History Navigation
         Then I see my character as it was in version 1
         And the navigator shows version 4 of 4
 
+    Scenario: Restoring a version keeps an edit made just before
+        Given my character has a history of 3 versions
+        And I change my name to "Unrecorded Edit"
+        And I go to version 1
+        When I restore this version
+        Then the navigator shows version 5 of 5
+        And I see my character as it was in version 1
+        And I am not warned about an old version
+        When I open my character again
+        Then the navigator shows version 5 of 5
+        And I see my character as it was in version 1
+        When I step back to the previous version
+        Then my character sheet shows my name as "Unrecorded Edit"
+
     Scenario: Restoring an old version keeps the current portrait
         Given my character has a history of 3 versions
         And my character has a portrait

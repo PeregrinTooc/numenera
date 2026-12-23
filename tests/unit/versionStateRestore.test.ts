@@ -161,6 +161,49 @@ describe("VersionState restore and lookup", () => {
       expect(fx.versionState.getLatestCharacter().name).toBe("Version 1");
     });
 
+    it("records an edit still waiting in the buffer before the restored version", async () => {
+      await seedVersions(fx.versionHistory, [
+        { name: "Version 1", description: "Initial" },
+        { name: "Version 2", description: "Edit 1" },
+      ]);
+      await fx.versionState.init();
+      fx.historyService.bufferChange(createMockCharacter("Waiting Edit"), "Edit 2");
+
+      await fx.versionState.restoreVersionAtIndex(0);
+
+      const stored = await fx.versionHistory.getAllVersions();
+      expect(stored.map((version) => version.character.name)).toEqual([
+        "Version 1",
+        "Version 2",
+        "Waiting Edit",
+        "Version 1",
+      ]);
+      expect(fx.versionState.getCurrentVersionIndex()).toBe(3);
+    });
+
+    it("restores the oldest version although recording a waiting edit drops it", async () => {
+      const maxVersions = 99;
+      await seedVersions(
+        fx.versionHistory,
+        Array.from({ length: maxVersions }, (_, i) => ({
+          name: `Version ${i + 1}`,
+          description: `Edit ${i + 1}`,
+        }))
+      );
+      await fx.versionState.init();
+      fx.historyService.bufferChange(createMockCharacter("Waiting Edit"), "Edit 100");
+
+      await fx.versionState.restoreVersionAtIndex(0);
+
+      const stored = await fx.versionHistory.getAllVersions();
+      expect(stored).toHaveLength(maxVersions);
+      expect(stored.slice(-2).map((version) => version.character.name)).toEqual([
+        "Waiting Edit",
+        "Version 1",
+      ]);
+      expect(stored[maxVersions - 1].description).toBe(restoredDescription("Edit 1"));
+    });
+
     it("is a no-op when the index already is the latest version", async () => {
       await seedVersions(fx.versionHistory, [
         { name: "Version 1", description: "Initial" },

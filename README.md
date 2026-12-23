@@ -2,14 +2,13 @@
 
 [![Build, Test and Deploy](https://github.com/PeregrinTooc/numenera/actions/workflows/deploy.yml/badge.svg)](https://github.com/PeregrinTooc/numenera/actions/workflows/deploy.yml)
 
-A responsive web application for managing Numenera P&P RPG characters with cloud sync capabilities.
+A responsive web application for managing Numenera P&P RPG characters.
 
 ## Features
 
 - 📱 **Responsive Design**: Optimized for desktop, tablet, and smartphone
 - 🌍 **Internationalization**: English (development) and German (production) support
 - 💾 **Local Storage**: Persist character data in browser
-- ☁️ **Cloud Sync** (Coming Soon): OneDrive, Google Drive, Dropbox, iCloud support
 - 🧪 **BDD/TDD**: Comprehensive test coverage with Vitest and Playwright
 - 🎨 **Modern Stack**: TypeScript, Vite, Tailwind CSS
 
@@ -112,7 +111,7 @@ Once configured, every push to `main`:
   - DOM testing with `data-testid` attributes for stability
   - DOMHelpers utility class for semantic test queries
 - **i18n**: i18next
-- **Storage**: IndexedDB (localStorage as fallback) (cloud adapters planned)
+- **Storage**: IndexedDB, with localStorage as fallback
 - **CI/CD**: GitHub Actions
 - **Hosting**: GitHub Pages
 

@@ -3,6 +3,7 @@ import { VersionHistoryManager } from "@/storage/versionHistory";
 import { CharacterVersion } from "@/types/versionHistory";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import type { Clock } from "@/services/clock";
+import type { VersionHistoryService } from "@/services/versionHistoryService";
 import { restoredDescription } from "./versionDescriptionText.js";
 
 /** The old version an edit started from, and what undoing that edit brings back. */
@@ -16,14 +17,21 @@ export class VersionState {
   private latestCharacter: Character;
   private currentVersionIndex: number;
   private versionHistory: VersionHistoryManager;
+  private historyService: VersionHistoryService;
   private allVersions: CharacterVersion[] = [];
   private continuation: Continuation | null = null;
   private clock: Clock;
 
-  constructor(latestCharacter: Character, versionHistory: VersionHistoryManager, clock: Clock) {
+  constructor(
+    latestCharacter: Character,
+    versionHistory: VersionHistoryManager,
+    historyService: VersionHistoryService,
+    clock: Clock
+  ) {
     this.clock = clock;
     this.latestCharacter = latestCharacter;
     this.versionHistory = versionHistory;
+    this.historyService = historyService;
     this.currentVersionIndex = -1; // -1 means viewing latest (not a historical version)
   }
 
@@ -188,6 +196,10 @@ export class VersionState {
     const character = this.buildCharacterFromVersion(index);
     const version = this.allVersions[index];
     const description = restoredDescription(version.description);
+
+    // Recorded first, a waiting edit cannot land after the restored version. The
+    // copy above is already taken, as recording can shift indices or evict the version.
+    await this.historyService.recordBuffer();
     await this.versionHistory.saveVersion(character, description, this.clock.now());
 
     this.latestCharacter = character;
