@@ -38,4 +38,20 @@ describe("CharacterStore", () => {
 
     expect(onEdit).not.toHaveBeenCalled();
   });
+
+  it("replays a character from the edit history without reporting an edit", () => {
+    const store = new CharacterStore();
+    store.show(kael);
+    const onEdit = vi.fn();
+    const onReplay = vi.fn();
+    store.onEdit(onEdit);
+    store.onReplay(onReplay);
+    const aria = createTestCharacter({ name: "Aria" });
+
+    store.replay(aria);
+
+    expect(store.get()).toBe(aria);
+    expect(onReplay).toHaveBeenCalledExactlyOnceWith(aria);
+    expect(onEdit).not.toHaveBeenCalled();
+  });
 });

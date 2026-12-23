@@ -112,7 +112,7 @@ Once configured, every push to `main`:
   - DOM testing with `data-testid` attributes for stability
   - DOMHelpers utility class for semantic test queries
 - **i18n**: i18next
-- **Storage**: localStorage (cloud adapters planned)
+- **Storage**: IndexedDB (localStorage as fallback) (cloud adapters planned)
 - **CI/CD**: GitHub Actions
 - **Hosting**: GitHub Pages
 
@@ -135,4 +135,3 @@ ISC
 - [Numenera RPG](https://www.montecookgames.com/store/product/numenera-discovery/)
 - [Implemented Features](docs/FEATURES.md)
 - [Development Roadmap](docs/TODO.md)
-- [Current Feature Work](docs/CURRENT_FEATURE.md)

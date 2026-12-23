@@ -6,8 +6,7 @@ describe("VersionState", () => {
   const fx = setupVersionState();
 
   describe("initialization", () => {
-    it("should start with latest character as displayed character", () => {
-      expect(fx.versionState.getDisplayedCharacter()).toBe(fx.mockCharacter);
+    it("should start with the given character as the latest one", () => {
       expect(fx.versionState.getLatestCharacter()).toBe(fx.mockCharacter);
     });
 
@@ -71,41 +70,43 @@ describe("VersionState", () => {
     });
 
     it("should navigate backward", async () => {
-      await fx.versionState.navigateBackward();
+      const character = await fx.versionState.navigateBackward();
 
       expect(fx.versionState.getCurrentVersionIndex()).toBe(1);
-      expect(fx.versionState.getDisplayedCharacter().name).toBe("Version 2");
+      expect(character?.name).toBe("Version 2");
     });
 
     it("should navigate forward", async () => {
       await fx.versionState.navigateBackward();
-      await fx.versionState.navigateForward();
+      const character = await fx.versionState.navigateForward();
 
       expect(fx.versionState.getCurrentVersionIndex()).toBe(2);
-      expect(fx.versionState.getDisplayedCharacter().name).toBe("Version 3");
+      expect(character?.name).toBe("Version 3");
     });
 
     it("should not navigate backward past first version", async () => {
       await fx.versionState.navigateBackward();
       await fx.versionState.navigateBackward();
-      await fx.versionState.navigateBackward(); // Should not go below 0
+      const beyond = await fx.versionState.navigateBackward(); // Should not go below 0
 
+      expect(beyond).toBeNull();
       expect(fx.versionState.getCurrentVersionIndex()).toBe(0);
     });
 
     it("should not navigate forward past last version", async () => {
       await fx.versionState.navigateBackward();
       await fx.versionState.navigateForward();
-      await fx.versionState.navigateForward(); // Should not go above last
+      const beyond = await fx.versionState.navigateForward(); // Should not go above last
 
+      expect(beyond).toBeNull();
       expect(fx.versionState.getCurrentVersionIndex()).toBe(2);
     });
 
     it("should navigate to specific version", async () => {
-      await fx.versionState.navigateToVersion(0);
+      const character = await fx.versionState.navigateToVersion(0);
 
       expect(fx.versionState.getCurrentVersionIndex()).toBe(0);
-      expect(fx.versionState.getDisplayedCharacter().name).toBe("Version 1");
+      expect(character.name).toBe("Version 1");
     });
 
     describe("legacy version migration", () => {
@@ -119,11 +120,10 @@ describe("VersionState", () => {
         await seedRawVersion(fx.versionHistory, { ...modernFields, xp: 12 }, "Old save");
 
         await fx.versionState.reload();
-        await fx.versionState.navigateToVersion(3); // after the three seeded versions
+        const character = await fx.versionState.navigateToVersion(3); // after the three seeded versions
 
-        const displayed = fx.versionState.getDisplayedCharacter();
-        expect(displayed.currentXp).toBe(12);
-        expect(displayed.totalXp).toBe(12);
+        expect(character.currentXp).toBe(12);
+        expect(character.totalXp).toBe(12);
       });
     });
 
@@ -138,10 +138,10 @@ describe("VersionState", () => {
         portrait: "data:image/png;base64,AAAA",
       });
 
-      await fx.versionState.navigateToVersion(0);
+      const character = await fx.versionState.navigateToVersion(0);
 
-      expect(fx.versionState.getDisplayedCharacter().portrait).toBe("data:image/png;base64,AAAA");
-      expect(fx.versionState.getDisplayedCharacter().name).toBe("Version 1");
+      expect(character.portrait).toBe("data:image/png;base64,AAAA");
+      expect(character.name).toBe("Version 1");
     });
   });
 });

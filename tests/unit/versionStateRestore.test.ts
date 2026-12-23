@@ -17,7 +17,7 @@ describe("VersionState restore and lookup", () => {
       await fx.versionState.navigateBackward();
       expect(fx.versionState.isViewingOldVersion()).toBe(true);
 
-      fx.versionState.restoreToLatest();
+      expect(fx.versionState.restoreToLatest()).toBe(fx.mockCharacter);
 
       expect(fx.versionState.isViewingOldVersion()).toBe(false);
       expect(fx.versionState.getCurrentVersionIndex()).toBe(1);
@@ -41,6 +41,10 @@ describe("VersionState restore and lookup", () => {
 
       expect(fx.versionState.getLatestCharacter().portrait).toBe("data:image/png;base64,AAAA");
       expect(fx.versionState.getLatestCharacter().name).toBe("Version 1");
+      const stored = await fx.versionHistory.getAllVersions();
+      expect(stored).toHaveLength(3);
+      expect(stored[2].character.name).toBe("Version 1");
+      expect(stored[2].description).toBe(restoredDescription("Initial"));
     });
   });
 
@@ -53,15 +57,7 @@ describe("VersionState restore and lookup", () => {
       expect(fx.versionState.getLatestCharacter()).toBe(newCharacter);
     });
 
-    it("should update displayed character when viewing latest", () => {
-      const newCharacter = createMockCharacter("Updated Character");
-
-      fx.versionState.setLatestCharacter(newCharacter);
-
-      expect(fx.versionState.getDisplayedCharacter()).toBe(newCharacter);
-    });
-
-    it("should not update displayed character when viewing old version", async () => {
+    it("should stay on the old version on screen", async () => {
       await seedVersions(fx.versionHistory, [
         { name: "Version 1", description: "Initial" },
         { name: "Version 2", description: "Edit 1" },
@@ -73,8 +69,8 @@ describe("VersionState restore and lookup", () => {
       fx.versionState.setLatestCharacter(newCharacter);
 
       expect(fx.versionState.getLatestCharacter()).toBe(newCharacter);
-      expect(fx.versionState.getDisplayedCharacter()).not.toBe(newCharacter);
-      expect(fx.versionState.getDisplayedCharacter().name).toBe("Version 1");
+      expect(fx.versionState.getCurrentVersionIndex()).toBe(0);
+      expect(fx.versionState.isViewingOldVersion()).toBe(true);
     });
   });
 
@@ -108,7 +104,6 @@ describe("VersionState restore and lookup", () => {
 
       expect(character.name).toBe("Version 1");
       expect(fx.versionState.getCurrentVersionIndex()).toBe(2); // unchanged (still latest)
-      expect(fx.versionState.getDisplayedCharacter().name).toBe("Test Character"); // unchanged
     });
 
     it("re-attaches the current portrait, since versions never store one", () => {

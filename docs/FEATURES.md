@@ -64,7 +64,7 @@ All features listed below have full BDD test coverage and are verified working.
 
 #### Abilities & Enhancements
 
-- **Ability Enhancements** ([ability-enhancements.feature](../tests/e2e/features/ability-enhancements.feature))
+- **Ability Enhancements** ([abilitiesSection.test.ts](../tests/unit/abilitiesSection.test.ts))
   - Ability cost badges (pool cost display)
   - Pool type indicators (Might, Speed, Intellect)
   - Action type display (Action, Enabler, etc.)
@@ -299,7 +299,7 @@ All features listed below have full BDD test coverage and are verified working.
 - **Save Failure Indication** ([storage-failure.feature](../tests/e2e/features/storage-failure.feature))
   - The indicator turns into a red alert when a change cannot be saved ("Changes could not be saved")
   - A full storage is called out separately ("Storage is full — changes are not being saved")
-  - Covers auto-save and direct writes (portrait upload, card add/remove/reorder, recovery checkboxes)
+  - Covers every change, including portrait upload, card add/remove/reorder and recovery checkboxes
   - Replaces the last-saved time and clears on the next successful save
 
 - **IndexedDB Storage** ([indexedDBStorageImpl.test.ts](../tests/unit/indexedDBStorageImpl.test.ts), [storageFactory.test.ts](../tests/unit/storageFactory.test.ts))
@@ -322,7 +322,7 @@ All features listed below have full BDD test coverage and are verified working.
 
 ### Data Validation
 
-- **Data Validation Enhancement** ([data-validation.feature](../tests/e2e/features/data-validation.feature))
+- **Data Validation Enhancement** ([character-file-import.feature](../tests/e2e/features/character-file-import.feature), [characterSanitizer.test.ts](../tests/unit/characterSanitizer.test.ts))
   - Semantic versioning for schema (1.0.0 format)
   - Lenient import: accepts files with different schema versions
   - Character sanitization: fixes invalid data instead of rejecting
@@ -408,7 +408,9 @@ All features listed below have full BDD test coverage and are verified working.
     - Granular undo of individual edits within the 5s buffer window
     - Redo stack for undone changes
     - After squash: Ctrl+Z/Y navigates through saved versions
-    - Works with all edit types (fields, cards, stats)
+    - Works with all edit types (fields, cards, stats, recovery rolls, damage)
+    - The shortcuts also work while a checkbox or radio button has the focus; text
+      fields and dialogs keep the browser's own undo
   - **Continuing from an old version**: an edit made to an old version becomes
     the latest character, and a dismissible notice names the version it came
     from. Undoing that edit returns to the old version
@@ -443,4 +445,4 @@ All features listed below have full BDD test coverage and are verified working.
 
 ---
 
-**Last Updated**: September 27, 2026
+**Last Updated**: December 23, 2026

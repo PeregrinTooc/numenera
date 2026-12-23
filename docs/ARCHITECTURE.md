@@ -7,6 +7,9 @@ This document explains key architectural decisions made for the Numenera Charact
 1. [Component Template Co-location](#1-component-template-co-location)
 2. [Class-Based Components vs Lit Element](#2-class-based-components-vs-lit-element)
 3. [Component Organization Strategy](#3-component-organization-strategy)
+4. [Modal System Architecture](#4-modal-system-architecture)
+5. [Container & Collection Patterns](#5-container--collection-patterns)
+6. [One Character Store](#6-one-character-store)
 
 ---
 
@@ -219,25 +222,28 @@ Plain classes + lit-html is better than Lit Element because:
 ### Application Bootstrap (`src/app/`)
 
 `main.ts` only creates one `AppContext` (all mutable app state: current sheet,
-current character, `VersionState`, services, navigator, banner, compare view) and
+character store, `VersionState`, services, navigator, banner, compare view) and
 wires the modules together. The modules take the context as a parameter and never
 import `main.ts`; rendering and version navigation call each other through
 `ctx.actions`, so there is no import cycle.
 
-| Module                     | Responsibility                                                   |
-| -------------------------- | ---------------------------------------------------------------- |
-| `appContext.ts`            | `AppContext` / `AppActions` types and `createAppContext()`       |
-| `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`, conflict detection setup    |
-| `renderCharacterSheet.ts`  | Renders the sheet, field-update handler                          |
-| `recordEdit.ts`            | Reports every edit to history, conflict detection and auto-save  |
-| `versionBanner.ts`         | Old-version warning banner and read-only button state            |
-| `continuingNotice.ts`      | Notice that an edit continues from an old version                |
-| `versionNavigation.ts`     | Version navigator, squash listener, undo/redo keyboard shortcuts |
-| `compareViewController.ts` | Opens and closes the Comparison View                             |
-| `fileActions.ts`           | Import, export, quick export and save-as handlers                |
-| `appEvents.ts`             | Records and renders edits; re-renders when settings change       |
-| `saveFeedback.ts`          | Save indicator updates and storage-write-failure display         |
-| `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations    |
+| Module                     | Responsibility                                                         |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `appContext.ts`            | `AppContext` / `AppActions` types and `createAppContext()`             |
+| `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`                                    |
+| `characterStore.ts`        | Owns the character on screen (see [section 6](#6-one-character-store)) |
+| `renderCharacterSheet.ts`  | Shows a character on the sheet, which it creates on first use          |
+| `recordEdit.ts`            | Reports every edit to history and auto-save                            |
+| `conflictDetection.ts`     | Sets up multi-tab conflict detection; marks each edit dirty            |
+| `versionBanner.ts`         | Old-version warning banner and read-only button state                  |
+| `continuingNotice.ts`      | Notice that an edit continues from an old version                      |
+| `versionNavigation.ts`     | Version navigator, squash listener, showing a version                  |
+| `undoRedo.ts`              | Undo/redo and their keyboard shortcuts                                 |
+| `compareViewController.ts` | Opens and closes the Comparison View                                   |
+| `fileActions.ts`           | Import, export, quick export and save-as handlers                      |
+| `appEvents.ts`             | What follows an edit or a replay in the character store                |
+| `saveFeedback.ts`          | Save indicator updates and storage-write-failure display               |
+| `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations          |
 
 ### Component Hierarchy
 
@@ -463,213 +469,112 @@ Centralized modal system provides:
 
 ### Decision
 
-**Centralized collection management patterns for container components using generic TypeScript helpers.**
+**Every collection of cards (abilities, special abilities, attacks, cyphers,
+equipment, artifacts, oddities) is added to, edited, deleted from and reordered
+by the same code.**
+
+| Helper (`components/helpers/`)                | Responsibility                                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `CollectionSection` (`CollectionBehavior.ts`) | One collection: its card components and the add, update, delete and reorder edits               |
+| `characterCollections.ts`                     | `readCollection()` and `withCollection()`, a copy of the character with one collection replaced |
+| `CollectionDragReorder`                       | Drag-and-drop within one list, previewed with CSS `order` until the drop                        |
+| `collectionRendering.ts`                      | `renderAddButton()`, `renderCollection()` and `renderEmptyState()`                              |
+| `CardEditorBehavior.ts`                       | `createEditHandler()` opens the card editor; `renderCardButtons()` draws edit and delete        |
+
+A section component names its collection once, with the collection key, the card
+class and the empty item a new card starts from:
 
 ```typescript
-// Generic add handler factory
-export function createAddHandler<T>(
-  ItemClass: new (...args: any[]) => T,
-  onUpdate?: (items: T[]) => void,
-  character?: Character
-): () => void;
-
-// Generic item instance creation
-export function createItemInstances<T>(
-  items: any[],
-  ItemClass: new (...args: any[]) => any,
-  onEdit: (index: number, item: any) => void,
-  onDelete: (index: number) => void
-): T[];
-
-// Shared rendering helpers
-export function renderAddButton(onClick: () => void, label: string): TemplateResult;
-export function renderEmptyState(message: string): TemplateResult;
-export function renderCollection<T>(items: T[], emptyMessage: string): TemplateResult;
+this.cyphers = new CollectionSection(character, edit, {
+  collectionKey: "cyphers",
+  ItemComponentClass: CypherItem,
+  emptyItem: { name: "", level: "", effect: "" },
+});
 ```
+
+`ItemsBox` holds three such sections, the other collection components one each.
 
 ### Rationale
 
-1. **DRY Principle**
-   - 5 container components had nearly identical add/edit/delete patterns
-   - Same handleAdd\*() methods repeated 8 times (~76 lines)
-   - Same item update callbacks repeated 11 times (~110 lines)
-   - Same item delete callbacks repeated 11 times (~88 lines)
-   - Same add button rendering repeated 8 times (~80 lines)
-   - Same empty state rendering repeated 8 times (~40 lines)
-   - **Total duplication**: ~394 lines
+- A change to how collections behave is made in one place.
+- A new collection needs a card class and a configuration.
+- Card classes only render and edit one entry; they receive `onUpdate` and
+  `onDelete` callbacks and know nothing about the character.
 
-2. **Consistency**
-   - All collections behave identically
-   - Same user interaction patterns
-   - Consistent error handling
-   - Uniform visual presentation
+---
 
-3. **Type Safety**
-   - Generic helpers work with any item type
-   - Full TypeScript type inference
-   - Compile-time type checking
-   - No runtime type errors
+## 6. One Character Store
 
-4. **Maintainability**
-   - Fix collection bugs once
-   - Easy to add new collection types
-   - Clear, predictable patterns
-   - Well-tested helper functions
+### Decision
 
-### Container Components Refactored
+**`CharacterStore` (`src/app/characterStore.ts`) owns the character on screen.
+Everything that has to follow a change subscribes to it.**
 
-**Abilities.ts** (112 → 69 lines, -43 lines, 38% reduction)
+### Rationale
 
-- Uses `createAddHandler()` for ability addition
-- Uses `createItemInstances()` for ability mapping
-- Uses `renderAddButton()` for consistent button
-- Uses callback-based pattern
+Without an owner, every call site that changed the character had to remember to
+render, save, record history and tell conflict detection, and some forgot.
 
-**SpecialAbilities.ts** (115 → 67 lines, -48 lines, 42% reduction)
+### How a Change Flows
 
-- Same pattern as Abilities
-- Manages special abilities collection
+| Call                | Used for                                                                  | What follows                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `edit(change)`      | A change the user makes to the character                                  | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection marks itself dirty (`conflictDetection.ts`) |
+| `replay(character)` | Undo and redo within the edit history                                     | `onReplay` listeners (`appEvents.ts`): re-render, version navigator update, auto-save. It is not recorded as a new edit                                            |
+| `show(character)`   | Another character takes the screen: load, new, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                        |
 
-**Attacks.ts** (128 → 87 lines, -41 lines, 32% reduction)
+`renderCharacterSheet()` also saves the character it shows, unless called with
+`skipImmediateSave`, as edits, replays and version navigation do. Import records
+its own history entry (`fileActions.ts`).
 
-- Same pattern as Abilities
-- Manages attacks collection
+### Rules That Follow
 
-**CyphersBox.ts** (107 → 75 lines, -32 lines, 30% reduction)
+- **A character is never mutated.** A change returns a new object; the previous
+  one stays intact for history.
+- **The sheet's components change the character only through `edit`.** They are
+  handed an `EditCharacter` function and neither save nor record it themselves.
+- **One `CharacterSheet` lives for the whole session**, so layout edit mode and
+  header state survive a change of character. `showCharacter()` rebuilds the
+  section components for a new character object.
+- **The sheet is one lit-html root.** Every section is part of its template.
+- **Text being typed** in Background and Notes stays in the text area and is
+  applied with `edit` on blur. lit-html writes `.value` only when it differs from
+  the value it wrote last, so a re-render in between does not overwrite it.
+- **`VersionState` holds the version list, the position and the latest
+  character, not the displayed one.** While an old version is on screen,
+  auto-save writes the latest character.
 
-- Uses event-based pattern (character parameter instead of callbacks)
-- Single collection management
+### Behaviour Decisions
 
-**ItemsBox.ts** (246 → 154 lines, -92 lines, 37% reduction)
+**Editing an old version continues from it.** The edited copy becomes the latest
+character and stays on screen, a notice names the version it came from, and
+undoing that first edit returns to the old version. Read-only old versions and a
+confirmation dialog were rejected: Ctrl+Z steps from recent edits into older
+versions without a break, so either would interrupt undoing and carrying on.
 
-- Most complex: manages 3 collections (Equipment, Artifacts, Oddities)
-- Uses event-based pattern
-- Three separate `createAddHandler()` calls
+**Layout edit mode stays open until the user closes it**, also across edits, undo
+and version navigation.
 
-### Code Reduction Achieved
+### Card Keys and Reordering
 
-**Before Refactoring**:
-
-- Abilities: 112 lines
-- SpecialAbilities: 115 lines
-- Attacks: 128 lines
-- CyphersBox: 107 lines
-- ItemsBox: 246 lines
-- **Total**: 708 lines
-
-**After Refactoring**:
-
-- Abilities: 69 lines
-- SpecialAbilities: 67 lines
-- Attacks: 87 lines
-- CyphersBox: 75 lines
-- ItemsBox: 154 lines
-- CollectionBehavior: 230 lines (new helper)
-- **Total**: 682 lines
-- **Net**: -26 lines with centralized patterns
-
-**Effective Reduction**: 35% reduction in container code (256 lines eliminated from containers)
-
-### Patterns Supported
-
-1. **Callback-Based Updates**
-
-   ```typescript
-   // Used by Abilities, Attacks, SpecialAbilities
-   const handleAdd = createAddHandler(AbilityItem, onUpdate);
-   ```
-
-2. **Event-Based Updates**
-
-   ```typescript
-   // Used by CyphersBox, ItemsBox
-   const handleAdd = createAddHandler(CypherItem, undefined, character);
-   ```
-
-3. **Single Collections**
-
-   ```typescript
-   // Abilities, Attacks, SpecialAbilities, CyphersBox
-   const instances = createItemInstances(items, ItemClass, onEdit, onDelete);
-   ```
-
-4. **Multiple Collections**
-   ```typescript
-   // ItemsBox with Equipment, Artifacts, Oddities
-   const equipmentInstances = createItemInstances(equipment, EquipmentItem, ...);
-   const artifactInstances = createItemInstances(artifacts, ArtifactItem, ...);
-   const oddityInstances = createItemInstances(oddities, OddityItem, ...);
-   ```
-
-### Collection Behavior Features
-
-1. **Generic Add Handler**
-   - Creates temporary item
-   - Opens edit modal
-   - Handles save/cancel
-   - Updates state automatically
-
-2. **Item Instance Management**
-   - Maps data to component instances
-   - Wires up edit/delete callbacks
-   - Maintains item references
-   - Type-safe operations
-
-3. **Consistent Rendering**
-   - Add buttons with same styling
-   - Empty state messages
-   - Collection wrapping logic
-   - Uniform visual presentation
-
-4. **Flexible Patterns**
-   - Supports both callback and event-based updates
-   - Works with single or multiple collections
-   - Generic type parameters for any item type
-   - Easy to extend for new use cases
-
-### Benefits Realized
-
-**Code Quality**:
-
-- ✅ 35% reduction in container component code
-- ✅ Zero duplication in collection patterns
-- ✅ Single source of truth for add/edit/delete operations
-- ✅ Consistent behavior across all collections
-
-**Developer Experience**:
-
-- ✅ Easy to add new collection types
-- ✅ Clear, predictable patterns
-- ✅ Generic helpers reduce boilerplate
-- ✅ Type-safe operations throughout
-
-**Maintainability**:
-
-- ✅ Fix bugs once, not 8 times
-- ✅ Centralized testing of collection logic
-- ✅ Well-documented helper functions
-- ✅ Easy to understand and modify
-
-### Conclusion
-
-Centralized collection patterns provide:
-
-- ✅ Significant code reduction with maintained functionality
-- ✅ Consistent user experience across all collections
-- ✅ Type-safe generic helpers
-- ✅ Easy extensibility for new collection types
-- ✅ Single source of truth for collection operations
+A separate render root per section does not change how a dropped card moves. The
+drag preview sets CSS `order`, and the drop clears it. A card node that survives
+the re-render under `transition: all` animates back from its preview position.
+`Abilities` keys its `repeat` by position and name, so a card is recreated when
+another name lands in its place and does not animate. Keys are not the general
+remedy: a card's transition should leave `order` out.
 
 ---
 
 ## Summary
 
-These five architectural decisions work together to create a maintainable, testable, and scalable architecture:
+These six architectural decisions work together to create a maintainable, testable, and scalable architecture:
 
 1. **Co-located templates** = Modern best practice, excellent tooling
 2. **Class-based components** = Simple, flexible, testable
 3. **Hierarchical organization** = Clear structure, high reusability
 4. **Modal system** = Centralized behavior, consistent UX, zero duplication
 5. **Collection patterns** = Generic helpers, DRY principle, type safety
+6. **One character store** = Every change is rendered, saved and recorded in one place
 
 The result: Clean, maintainable code that follows industry standards while remaining pragmatic and fit-for-purpose.

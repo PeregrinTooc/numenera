@@ -19,44 +19,16 @@ import {
 } from "./unreadableCharacter";
 import { VersionState } from "@/services/versionState";
 import { VersionHistoryService } from "@/services/versionHistoryService";
-import { ConflictDetectionService } from "@/services/conflictDetectionService";
-import { ConflictWarningModal } from "@/components/ConflictWarningModal";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
 import { initI18n, onLanguageChanged } from "@/i18n/index";
 import { migrateLegacyVersionDescriptions } from "@/services/versionDescriptionMigration";
 import { reconcileVersionHistory } from "@/services/versionHistoryReconciliation";
 import { registerAppEventListeners } from "./appEvents";
+import { initConflictDetection } from "./conflictDetection";
 import { installTestHooks, markBootComplete } from "./testHooks";
-import { registerVersionKeyboardShortcuts } from "./versionNavigation";
+import { registerUndoRedoShortcuts } from "./undoRedo";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
-
-/** Multi-tab conflict detection: service, modal, and the events that feed it. */
-async function initConflictDetection(ctx: AppContext, initialCharacter: Character): Promise<void> {
-  const conflictDetectionService = new ConflictDetectionService(ctx.clock);
-  window.__conflictDetectionService = conflictDetectionService;
-
-  await conflictDetectionService.setCurrentEtag(initialCharacter);
-
-  const appEl = document.getElementById("app");
-  if (appEl) {
-    new ConflictWarningModal(appEl, ctx.clock);
-  }
-
-  window.addEventListener("conflict-resolved", async (event: Event) => {
-    const customEvent = event as CustomEvent<{ resolution: string; remoteEtag: string }>;
-    const { resolution } = customEvent.detail;
-
-    if (resolution === "load-remote") {
-      window.location.reload();
-    }
-  });
-
-  window.addEventListener("version-squashed", async () => {
-    await conflictDetectionService.notifyVersionSaved(ctx.characterStore.get());
-    conflictDetectionService.clearDirty();
-  });
-}
 
 /**
  * Flush a pending debounced save on unload so a last-moment edit is not lost.
@@ -168,15 +140,12 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
   const { character: initialCharacter, stored } = await loadInitialCharacter();
 
   // Register the app-level event listeners once, before the first render
-  const appElement = document.getElementById("app");
-  if (appElement) {
-    registerAppEventListeners(ctx, appElement);
-  }
+  registerAppEventListeners(ctx);
 
   await ctx.actions.renderCharacterSheet(initialCharacter);
   await offerKeptUnreadableBackup(ctx);
   await initVersionHistory(ctx, initialCharacter, stored);
   await initConflictDetection(ctx, initialCharacter);
-  registerVersionKeyboardShortcuts(ctx);
+  registerUndoRedoShortcuts(ctx);
   markBootComplete();
 }

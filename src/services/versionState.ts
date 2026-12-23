@@ -14,7 +14,6 @@ interface Continuation {
 
 export class VersionState {
   private latestCharacter: Character;
-  private displayedCharacter: Character;
   private currentVersionIndex: number;
   private versionHistory: VersionHistoryManager;
   private allVersions: CharacterVersion[] = [];
@@ -24,7 +23,6 @@ export class VersionState {
   constructor(latestCharacter: Character, versionHistory: VersionHistoryManager, clock: Clock) {
     this.clock = clock;
     this.latestCharacter = latestCharacter;
-    this.displayedCharacter = latestCharacter;
     this.versionHistory = versionHistory;
     this.currentVersionIndex = -1; // -1 means viewing latest (not a historical version)
   }
@@ -40,19 +38,12 @@ export class VersionState {
     return this.allVersions.length > 0 && this.currentVersionIndex < this.allVersions.length - 1;
   }
 
-  getDisplayedCharacter(): Character {
-    return this.displayedCharacter;
-  }
-
   getLatestCharacter(): Character {
     return this.latestCharacter;
   }
 
   setLatestCharacter(character: Character): void {
     this.latestCharacter = character;
-    if (!this.isViewingOldVersion()) {
-      this.displayedCharacter = character;
-    }
   }
 
   getCurrentVersionIndex(): number {
@@ -81,24 +72,24 @@ export class VersionState {
     const { character: sanitizedCharacter } = sanitizeCharacter(version.character);
     // Versions never store a portrait (see versionHistory.ts saveVersion),
     // so re-attach the current one rather than letting it disappear while
-    // viewing an old version — and, since restoreCurrentVersion() promotes
-    // displayedCharacter to latestCharacter, this also keeps a restore from
-    // permanently dropping the image.
+    // viewing an old version — and, since a restore makes this character the
+    // latest one, this also keeps a restore from permanently dropping the image.
     return {
       ...sanitizedCharacter,
       portrait: this.latestCharacter.portrait,
     };
   }
 
-  async navigateToVersion(index: number): Promise<void> {
+  /** Move to the version at `index`; the character returned is the one to show. */
+  async navigateToVersion(index: number): Promise<Character> {
     const character = this.buildCharacterFromVersion(index);
     this.currentVersionIndex = index;
-    this.displayedCharacter = character;
+    return character;
   }
 
   /**
    * Pure accessor: returns the Character snapshot at the given index
-   * without touching currentVersionIndex/displayedCharacter. Used by
+   * without touching currentVersionIndex. Used by
    * Comparison View's independent panes, which each track their own index
    * locally instead of sharing the single-pointer navigation state above.
    */
@@ -125,21 +116,22 @@ export class VersionState {
     return this.allVersions.findIndex((version) => version.id === id);
   }
 
-  async navigateBackward(): Promise<void> {
-    if (this.currentVersionIndex > 0) {
-      await this.navigateToVersion(this.currentVersionIndex - 1);
-    }
+  /** Null when there is no earlier version. */
+  async navigateBackward(): Promise<Character | null> {
+    if (this.currentVersionIndex <= 0) return null;
+    return this.navigateToVersion(this.currentVersionIndex - 1);
   }
 
-  async navigateForward(): Promise<void> {
-    if (this.currentVersionIndex < this.allVersions.length - 1) {
-      await this.navigateToVersion(this.currentVersionIndex + 1);
-    }
+  /** Null when there is no later version. */
+  async navigateForward(): Promise<Character | null> {
+    if (this.currentVersionIndex >= this.allVersions.length - 1) return null;
+    return this.navigateToVersion(this.currentVersionIndex + 1);
   }
 
-  restoreToLatest(): void {
+  /** Leave any old version; returns the latest character, to be shown. */
+  restoreToLatest(): Character {
     this.currentVersionIndex = this.allVersions.length - 1;
-    this.displayedCharacter = this.latestCharacter;
+    return this.latestCharacter;
   }
 
   /** Make `edited`, an edit of the old version on screen (`before`), the latest character. */
@@ -157,13 +149,15 @@ export class VersionState {
     return this.continuation && this.findVersionIndexById(this.continuation.versionId) + 1;
   }
 
-  /** Undo continueFromOldVersion: show the old version again. False when there is none. */
-  returnToContinuedVersion(): boolean {
-    if (!this.continuation) return false;
+  /**
+   * Undo continueFromOldVersion: move back to the old version and return its
+   * character, to be shown. Null when there is none.
+   */
+  returnToContinuedVersion(): Character | null {
+    if (!this.continuation) return null;
     this.latestCharacter = this.continuation.latestCharacter;
-    this.displayedCharacter = this.continuation.versionCharacter;
     this.currentVersionIndex = this.findVersionIndexById(this.continuation.versionId);
-    return true;
+    return this.continuation.versionCharacter;
   }
 
   forgetContinuation(): void {
@@ -176,36 +170,15 @@ export class VersionState {
     this.restoreToLatest();
   }
 
-  /**
-   * Restore current displayed version by saving it as a new version at the end
-   * This is different from restoreToLatest - it takes the old version and makes it the new latest
-   */
+  /** Save the old version on screen as a new version, making it the latest. */
   async restoreCurrentVersion(): Promise<void> {
-    if (!this.isViewingOldVersion()) {
-      return;
-    }
-
-    const metadata = this.getCurrentVersionMetadata();
-    if (!metadata) {
-      return;
-    }
-
-    const description = restoredDescription(metadata.description);
-    await this.versionHistory.saveVersion(this.displayedCharacter, description, this.clock.now());
-
-    this.latestCharacter = this.displayedCharacter;
-
-    await this.reload();
-
-    this.currentVersionIndex = this.allVersions.length - 1;
-    this.displayedCharacter = this.latestCharacter;
+    await this.restoreVersionAtIndex(this.currentVersionIndex);
   }
 
   /**
    * Restore the version at an explicit index by saving it as a new version
-   * at the end - a generalization of restoreCurrentVersion() for Comparison
-   * View, where the version to restore is whichever pane's button was
-   * clicked, not necessarily "the" displayed/current version.
+   * at the end. Comparison View restores whichever pane's button was clicked,
+   * which need not be the version this class is on.
    */
   async restoreVersionAtIndex(index: number): Promise<void> {
     if (index === this.allVersions.length - 1) {
@@ -224,14 +197,12 @@ export class VersionState {
   async reload(): Promise<void> {
     this.allVersions = await this.versionHistory.getAllVersions();
     // Every current caller reloads specifically because a new version was
-    // just created (squash, restore, explicit save), so jumping to it and
-    // showing it is always the right outcome here - there's no "were we
-    // viewing latest" case to preserve, since currentVersionIndex is set to
-    // the newest index unconditionally just below.
+    // just created (squash, restore, explicit save), so jumping to it is
+    // always the right outcome here - there's no "were we viewing latest"
+    // case to preserve.
     if (this.allVersions.length > 0) {
       this.currentVersionIndex = this.allVersions.length - 1;
     }
-    this.displayedCharacter = this.latestCharacter;
   }
 
   getCurrentVersionMetadata(): { description: string; timestamp: Date } | null {

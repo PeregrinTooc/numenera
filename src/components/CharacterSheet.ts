@@ -70,7 +70,8 @@ export class CharacterSheet {
       this.onQuickExport,
       this.onSaveAs,
       (lang: string) => changeLanguage(lang),
-      () => this.resetLayoutToDefault()
+      () => this.resetLayoutToDefault(),
+      () => this.rerender()
     );
     this.sections = new SheetSections(this.character, this.edit);
 
@@ -201,13 +202,12 @@ export class CharacterSheet {
   }
 
   /**
-   * Render the sheet into `container` and fill the collection-section hosts.
-   * The container is remembered so later re-renders target the same element.
+   * Render the sheet into `container`. The container is remembered so later
+   * re-renders target the same element.
    */
   mount(container: HTMLElement): void {
     this.container = container;
     render(this.render(), container);
-    this.sections.mountCollectionSections(container);
   }
 
   rerender(): void {

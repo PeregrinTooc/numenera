@@ -16,14 +16,14 @@ export class Header {
     private onQuickExport?: () => void,
     private onSaveAs?: () => void,
     onLanguageChange?: (lang: string) => void,
-    onResetLayout?: () => void
+    onResetLayout?: () => void,
+    onSettingsChange?: () => void
   ) {
     this.settingsGear = new SettingsGear(onLanguageChange || (() => {}));
 
-    this.settingsGear.setRerenderCallback(() => {
-      const event = new CustomEvent("settings-updated");
-      document.getElementById("app")?.dispatchEvent(event);
-    });
+    if (onSettingsChange) {
+      this.settingsGear.setRerenderCallback(onSettingsChange);
+    }
 
     if (onResetLayout) {
       this.settingsGear.setResetLayoutCallback(onResetLayout);

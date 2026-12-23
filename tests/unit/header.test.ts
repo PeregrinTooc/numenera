@@ -7,9 +7,8 @@ describe("Header", () => {
   const getContainer = setupTestContainer();
 
   it("ignores export-handle-updated on window; the remembered location comes only from the sheet", () => {
-    // A new Header is constructed on every field edit (see main.ts's
-    // needsNewSheet check); state must flow in through setHasRememberedLocation,
-    // not through a window listener that would leak one closure per edit.
+    // State must flow in through setHasRememberedLocation, not through a window
+    // listener that nothing would ever remove.
     const container = getContainer();
     const header = new Header(
       vi.fn(),
