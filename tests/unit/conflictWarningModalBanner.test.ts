@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ManualClock } from "@/services/manualClock";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
-import { createTestCharacter } from "../factories/character";
 import { setupTestContainer } from "./helpers/testSetup.js";
 
 describe("ConflictWarningModal newer version banner", () => {
@@ -27,7 +26,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             characterName: "Test Character",
           },
         })
@@ -45,7 +43,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             characterName: "Test Character",
           },
         })
@@ -63,7 +60,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );
@@ -80,7 +76,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );
@@ -97,7 +92,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );
@@ -125,7 +119,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );
@@ -146,7 +139,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "etag-1",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );
@@ -158,7 +150,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "etag-2",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );
@@ -175,7 +166,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );
@@ -200,7 +190,6 @@ describe("ConflictWarningModal newer version banner", () => {
           detail: {
             etag: "new-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
           },
         })
       );

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ManualClock } from "@/services/manualClock";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
 import type { ConflictDetail } from "@/services/conflictDetectionService";
-import { createTestCharacter } from "../factories/character";
 import { setupTestContainer } from "./helpers/testSetup.js";
 
 describe("ConflictWarningModal lifecycle", () => {
@@ -29,7 +28,6 @@ describe("ConflictWarningModal lifecycle", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -51,7 +49,6 @@ describe("ConflictWarningModal lifecycle", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -73,7 +70,6 @@ describe("ConflictWarningModal lifecycle", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -103,7 +99,6 @@ describe("ConflictWarningModal lifecycle", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })
@@ -121,7 +116,6 @@ describe("ConflictWarningModal lifecycle", () => {
             localEtag: "local-etag",
             remoteEtag: "remote-etag",
             remoteTimestamp: Date.now(),
-            localCharacter: createTestCharacter(),
             resolve: vi.fn(),
           },
         })

@@ -1,6 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { createAppContext } from "@/app/appContext";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { createAppContext, type AppContext } from "@/app/appContext";
+import { registerAppEventListeners } from "@/app/appEvents";
 import { initConflictDetection } from "@/app/conflictDetection";
+import { VersionHistoryService } from "@/services/versionHistoryService";
+import { VersionHistoryManager } from "@/storage/versionHistory";
 import { createTestCharacter } from "../factories/character";
 import {
   installMockBroadcastChannel,
@@ -25,20 +28,65 @@ describe("conflict detection in the app", () => {
     restoreBroadcastChannel();
   });
 
-  it("warns about another tab's save once the store reports an edit", async () => {
+  async function openTab(): Promise<AppContext> {
     const ctx = createAppContext();
     const character = createTestCharacter({ name: "Original" });
+    const history = new VersionHistoryManager();
+    await history.init();
+    ctx.versionHistoryService = new VersionHistoryService(history, ctx.clock);
+    registerAppEventListeners(ctx);
+    ctx.actions = {
+      renderCharacterSheet: async (_character) => undefined,
+      updateVersionNavigator: async () => undefined,
+    };
     ctx.characterStore.show(character);
     await initConflictDetection(ctx, character);
+    return ctx;
+  }
 
-    ctx.characterStore.edit((shown) => ({ ...shown, name: "Edited here" }));
+  function otherTabSaves(ctx: AppContext): void {
     MockBroadcastChannel.latest().receive({
       type: "version-saved",
       tabId: "other-tab",
       etag: "other-etag",
       timestamp: ctx.clock.now(),
     });
+  }
+
+  function rename(ctx: AppContext, name: string): void {
+    ctx.characterStore.edit((character) => ({ ...character, name }));
+  }
+
+  it("warns about another tab's save while an edit is not recorded yet", async () => {
+    const ctx = await openTab();
+
+    rename(ctx, "Edited here");
+    otherTabSaves(ctx);
 
     expect(conflicts).toBe(1);
+  });
+
+  it("warns when a redo builds on a state another tab has replaced", async () => {
+    const ctx = await openTab();
+    rename(ctx, "Edited here");
+    ctx.characterStore.replay(ctx.versionHistoryService!.undo()!);
+    otherTabSaves(ctx);
+    expect(conflicts).toBe(0);
+
+    ctx.characterStore.replay(ctx.versionHistoryService!.redo()!);
+
+    expect(conflicts).toBe(1);
+  });
+
+  it("announces the character that was recorded, not the one on screen", async () => {
+    const ctx = await openTab();
+    rename(ctx, "Recorded");
+    ctx.characterStore.show(createTestCharacter({ name: "Old version" }));
+
+    await ctx.versionHistoryService!.forceSquash();
+
+    const channel = MockBroadcastChannel.latest();
+    await vi.waitFor(() => expect(channel.posted("version-saved")).toHaveLength(1));
+    expect(channel.posted("version-saved")[0].characterName).toBe("Recorded");
   });
 });
