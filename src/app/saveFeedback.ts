@@ -15,7 +15,7 @@ function renderSaveIndicator(ctx: AppContext): void {
 
 /** Wire auto-save outcomes (success timestamp, write failures) to the save indicator. */
 export function registerSaveFeedback(ctx: AppContext): void {
-  // A failed auto-save and a failed fire-and-forget persist both end up as one
+  // Every failed character write ends up as a
   // storage-write-failed event; show it until the next successful save clears it.
   forwardAutoSaveFailures(ctx.autoSaveService);
   window.addEventListener(STORAGE_WRITE_FAILED_EVENT, (event: Event) => {

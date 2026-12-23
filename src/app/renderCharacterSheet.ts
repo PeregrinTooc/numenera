@@ -65,7 +65,4 @@ export async function renderCharacterSheet(
   render(ctx.saveIndicator.render(), indicatorContainer);
 
   syncVersionWarning(ctx);
-
-  // This must happen AFTER rendering but BEFORE any component can dispatch character-updated
-  ctx.characterBeforeUpdate = globalThis.structuredClone(ctx.characterStore.get());
 }

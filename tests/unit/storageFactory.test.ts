@@ -4,9 +4,12 @@ import {
   clearCharacterState,
   getVersionHistory,
   loadCharacterState,
-  persistCharacterState,
+  saveCharacterState,
 } from "@/storage/storageFactory";
-import { STORAGE_WRITE_FAILED_EVENT } from "@/storage/storageWriteFailure";
+import {
+  reportStorageWriteFailure,
+  STORAGE_WRITE_FAILED_EVENT,
+} from "@/storage/storageWriteFailure";
 import { CHARACTER_DB_NAME } from "@/storage/storageConstants";
 import { NEW_CHARACTER } from "@/data/mockCharacters";
 import { abortWriteTransactions } from "./helpers/abortingTransaction";
@@ -51,12 +54,12 @@ describe("storageFactory", () => {
     });
   });
 
-  describe("persistCharacterState", () => {
+  describe("a failed write", () => {
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    it("dispatches storage-write-failed when the write is rejected", async () => {
+    it("is reported as a full storage", async () => {
       await loadCharacterState();
       abortWriteTransactions(new DOMException("full", "QuotaExceededError"));
       vi.spyOn(console, "error").mockImplementation(() => {});
@@ -66,7 +69,7 @@ describe("storageFactory", () => {
         });
       });
 
-      persistCharacterState(NEW_CHARACTER);
+      await saveCharacterState(NEW_CHARACTER).catch(reportStorageWriteFailure);
 
       expect((await received).detail).toEqual({ reason: "quota" });
     });

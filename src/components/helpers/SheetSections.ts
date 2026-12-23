@@ -48,7 +48,7 @@ export class SheetSections {
       edit((current) => applyFieldUpdate(current, field, value));
 
     this.basicInfo = new BasicInfo(character, onFieldUpdate);
-    this.bottomTextFields = new BottomTextFields(character);
+    this.bottomTextFields = new BottomTextFields(character, edit);
     this.itemsBox = new ItemsBox(character, onFieldUpdate, edit);
     this.attacks = new Attacks(character, onFieldUpdate, edit);
     this.cyphersBox = new CyphersBox(character, onFieldUpdate, edit);
@@ -56,7 +56,7 @@ export class SheetSections {
 
     this.abilities = new Abilities(character, edit);
     this.specialAbilities = new SpecialAbilities(character, edit);
-    this.recoveryDamageSection = new RecoveryDamageSection(character);
+    this.recoveryDamageSection = new RecoveryDamageSection(character, edit);
   }
 
   /**

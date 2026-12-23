@@ -31,8 +31,6 @@ export interface AppContext {
   currentSheet: CharacterSheet | null;
   /** The character on screen; auto-save persists it unless it is an old version. */
   readonly characterStore: CharacterStore;
-  /** Snapshot taken after each render, the "before" side of version-history diffs. */
-  characterBeforeUpdate: Character | null;
   versionState: VersionState | null;
   versionHistoryService: VersionHistoryService | null;
   versionNavigator: VersionNavigator | null;
@@ -57,7 +55,6 @@ export function createAppContext(): AppContext {
   const ctx: AppContext = {
     currentSheet: null,
     characterStore: new CharacterStore(),
-    characterBeforeUpdate: null,
     versionState: null,
     versionHistoryService: null,
     versionNavigator: null,

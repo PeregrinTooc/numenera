@@ -67,9 +67,9 @@ class CharacterStore {
 - **Rendering.** Every change renders the whole sheet in one lit-html root. Card
   lists are keyed with `repeat`. The per-section roots, `rerenderSection` and
   the event table go.
-- **Text being typed** in background and notes is a draft in
-  `BottomTextFields`, applied with `edit` on blur, so a render in between cannot
-  overwrite it.
+- **Text being typed** in background and notes stays in the text area and is
+  applied with `edit` on blur. A render in between leaves it alone, because
+  lit-html only writes a value that differs from the one it wrote last.
 - **`VersionState`** keeps the version list, the index and the latest character;
   the displayed character is the store's. An edit makes the edited character the
   latest, also when it started from an old version.
@@ -138,5 +138,5 @@ scenarios for the fixed bugs are in `version-history-undo-redo.feature`,
 
 - [x] Plan approved
 - [x] Bugs fixed
-- [x] Steps 1–3
-- [ ] Steps 4–9
+- [x] Steps 1–4
+- [ ] Steps 5–9

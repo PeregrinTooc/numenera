@@ -194,7 +194,7 @@ describe("DOM Structure Tests", () => {
   describe("BottomTextFields Component", () => {
     it("should render text fields section", () => {
       const character = createMockCharacter();
-      const textFields = new BottomTextFields(character);
+      const textFields = new BottomTextFields(character, vi.fn());
       render(textFields.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="character-background"]')).toBeTruthy();

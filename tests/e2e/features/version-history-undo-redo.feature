@@ -62,6 +62,15 @@ Feature: Version History Undo and Redo
         When I undo with Ctrl+Z
         Then the "Action" recovery checkbox should not be checked
 
+    Scenario: A recovery roll made after an undo can be undone
+        When I change my name to "First Edit"
+        And I change my name to "Second Edit"
+        And I undo with Ctrl+Z
+        And I click the "Action" recovery checkbox
+        And I undo with Ctrl+Z
+        Then the "Action" recovery checkbox should not be checked
+        And my character sheet shows my name as "First Edit"
+
     Scenario: Undo steps back through settled versions
         Given my character has a history of 5 versions
         When I undo with Ctrl+Z

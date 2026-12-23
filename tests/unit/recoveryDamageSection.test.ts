@@ -1,117 +1,74 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, screen } from "@testing-library/dom";
 import { render } from "lit-html";
+import { CharacterStore } from "@/app/characterStore";
 import { RecoveryDamageSection } from "@/components/RecoveryDamageSection";
-import { Character } from "@/types/character";
-import { loadCharacterState, clearCharacterState } from "@/storage/storageFactory";
+import type { Character } from "@/types/character";
 import { setupTestContainer } from "./helpers/testSetup.js";
+import { createTestCharacter } from "../factories/character.js";
 
 describe("RecoveryDamageSection", () => {
   const getContainer = setupTestContainer();
-  let container: HTMLElement;
-  let mockCharacter: Character;
+  let original: Character;
+  let store: CharacterStore;
 
-  beforeEach(async () => {
-    await clearCharacterState();
-    // RecoveryDamageSection dispatches character-updated on
-    // document.getElementById("app"), so this container must keep that id.
-    container = getContainer();
-    container.id = "app";
+  function show(): void {
+    const section = new RecoveryDamageSection(store.get(), (change) => store.edit(change));
+    render(section.render(), getContainer());
+  }
 
-    mockCharacter = {
-      name: "Test Character",
-      tier: 1,
-      type: "Glaive",
-      descriptor: "Strong",
-      focus: "Combat",
-      currentXp: 0,
-      totalXp: 0,
-      shins: 10,
-      armor: 1,
-      effort: 1,
-      maxCyphers: 2,
-      stats: {
-        might: { pool: 10, edge: 0, current: 10 },
-        speed: { pool: 10, edge: 0, current: 10 },
-        intellect: { pool: 10, edge: 0, current: 10 },
-      },
-      cyphers: [],
-      artifacts: [],
-      oddities: [],
-      abilities: [],
-      equipment: [],
-      attacks: [],
-      specialAbilities: [],
+  beforeEach(() => {
+    original = createTestCharacter({
       recoveryRolls: {
         action: false,
         tenMinutes: false,
-        oneHour: false,
+        oneHour: true,
         tenHours: false,
-        modifier: 0,
+        modifier: 2,
       },
-      damageTrack: {
-        impairment: "healthy",
-      },
-      textFields: {
-        background: "",
-        notes: "",
-      },
-    };
-  });
-
-  it("should update and persist the model when a recovery checkbox is ticked", async () => {
-    const component = new RecoveryDamageSection(mockCharacter);
-    render(component.render(), container);
-
-    const checkbox = container.querySelector(
-      '[data-testid="recovery-ten-minutes"]'
-    ) as HTMLInputElement;
-    checkbox.checked = true;
-    checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-
-    expect(mockCharacter.recoveryRolls.tenMinutes).toBe(true);
-    await vi.waitFor(async () => {
-      expect((await loadCharacterState())?.recoveryRolls.tenMinutes).toBe(true);
+      damageTrack: { impairment: "healthy" },
     });
+    store = new CharacterStore();
+    store.show(original);
+    show();
   });
 
-  it("should dispatch character-updated when a recovery checkbox is ticked", () => {
-    const component = new RecoveryDamageSection(mockCharacter);
-    render(component.render(), container);
+  it("changes only the ticked recovery roll", () => {
+    fireEvent.click(screen.getByTestId("recovery-ten-minutes"));
 
-    const eventSpy = vi.fn();
-    container.addEventListener("character-updated", eventSpy);
-
-    const checkbox = container.querySelector('[data-testid="recovery-action"]') as HTMLInputElement;
-    checkbox.checked = true;
-    checkbox.dispatchEvent(new Event("change", { bubbles: true }));
-
-    expect(eventSpy).toHaveBeenCalled();
+    expect(store.get().recoveryRolls).toEqual({ ...original.recoveryRolls, tenMinutes: true });
   });
 
-  it("should update and persist the model when a damage status is selected", async () => {
-    const component = new RecoveryDamageSection(mockCharacter);
-    render(component.render(), container);
+  it("changes the recovery modifier", () => {
+    fireEvent.click(screen.getByTestId("recovery-modifier-display"));
+    fireEvent.input(screen.getByTestId("edit-modal-input"), { target: { value: "5" } });
+    fireEvent.click(screen.getByTestId("modal-confirm-button"));
 
-    const radio = container.querySelector('[data-testid="damage-impaired"]') as HTMLInputElement;
-    radio.checked = true;
-    radio.dispatchEvent(new Event("change", { bubbles: true }));
-
-    expect(mockCharacter.damageTrack.impairment).toBe("impaired");
-    await vi.waitFor(async () => {
-      expect((await loadCharacterState())?.damageTrack.impairment).toBe("impaired");
-    });
+    expect(store.get().recoveryRolls).toEqual({ ...original.recoveryRolls, modifier: 5 });
   });
 
-  it("should dispatch character-updated when a damage status is selected", () => {
-    const component = new RecoveryDamageSection(mockCharacter);
-    render(component.render(), container);
+  it("changes the damage status", () => {
+    fireEvent.click(screen.getByTestId("damage-impaired"));
 
-    const eventSpy = vi.fn();
-    container.addEventListener("character-updated", eventSpy);
+    expect(store.get().damageTrack.impairment).toBe("impaired");
+  });
 
-    const radio = container.querySelector('[data-testid="damage-debilitated"]') as HTMLInputElement;
-    radio.checked = true;
-    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  it("leaves the character it started from unchanged", () => {
+    fireEvent.click(screen.getByTestId("recovery-action"));
+    fireEvent.click(screen.getByTestId("damage-impaired"));
 
-    expect(eventSpy).toHaveBeenCalled();
+    expect(original.recoveryRolls.action).toBe(false);
+    expect(original.damageTrack.impairment).toBe("healthy");
+  });
+
+  it("shows the earlier roll and status when that character is shown again", () => {
+    fireEvent.click(screen.getByTestId("recovery-action"));
+    fireEvent.click(screen.getByTestId("damage-impaired"));
+    show();
+    store.show(original);
+    show();
+
+    expect(screen.getByTestId<HTMLInputElement>("recovery-action").checked).toBe(false);
+    expect(screen.getByTestId<HTMLInputElement>("damage-healthy").checked).toBe(true);
   });
 });
