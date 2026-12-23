@@ -128,33 +128,27 @@ component-specific files.
 
 ## State Management
 
-- Simple class-based approach
+- `CharacterStore` (`src/app/characterStore.ts`) owns the character on screen
+- Components change it only through the `edit` function they are given; rendering,
+  saving, version history and conflict detection follow from that
+- A character is never mutated: a change returns a new object
 - IndexedDB (localStorage fallback) for persistence, behind the storage adapter
-- No global state library; direct component state
+- No global state library
 
 ```typescript
-export class CharacterSheet {
-  private character: Character;
-
-  constructor() {
-    this.character = this.loadCharacter();
-  }
-
-  updateStat(stat: string, value: number): void {
-    this.character[stat] = value;
-    this.save();
-    this.render();
-  }
-}
+this.edit((character) => ({ ...character, currentXp: character.currentXp + 1 }));
 ```
+
+Why, and how a change flows: see "One Character Store" in `docs/ARCHITECTURE.md`.
 
 ---
 
 ## Component Architecture
 
-Each component is a plain class that manages its own state, renders via a
-`render()` method returning a lit-html `TemplateResult`, handles its own
-events, and coordinates with storage. It does **not** own a container element
+Each component is a plain class that renders via a `render()` method returning a
+lit-html `TemplateResult` and handles its own events. It may keep UI state (an
+open editor, a drag in progress), but the character belongs to the store, and it
+neither saves nor records changes. It does **not** own a container element
 and does **not** write `innerHTML`; the parent composes child templates and a
 single `render()` call patches the DOM.
 
