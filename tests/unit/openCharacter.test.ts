@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import { createApp } from "@/app/createApp";
 import { openCharacter } from "@/app/openCharacter";
+import { lastOpenedCharacters } from "@/storage/lastOpenedCharacter";
 import { loadCharacterState } from "@/storage/storageFactory";
+import type { Attack } from "@/types/character";
 import { createTestCharacter } from "../factories/character";
 import {
+  find,
   onScreen,
   recordedVersions,
   setupApp,
@@ -82,5 +86,49 @@ describe("opening a character", () => {
     expect(onScreen()).toEqual({ name: "Kael", versions: "Version 2 of 2" });
     await openCharacter(app.ctx, await storeCharacter("Mira"));
     expect(onScreen().name).toBe("Mira");
+  });
+
+  describe("that cannot be shown", () => {
+    const unshowable = createTestCharacter({ name: "Odd", attacks: [{} as Attack] });
+
+    it("stays on the open one, which takes the next edit and is opened next time", async () => {
+      const kael = await storeCharacter("Kael", [1, 2]);
+      await openCharacter(app.ctx, kael);
+
+      await expect(openCharacter(app.ctx, "odd", unshowable)).rejects.toThrow();
+
+      expect(onScreen()).toEqual({ name: "Kael", versions: "Version 2 of 2" });
+      app.ctx.characterStore.edit(withTier(5));
+      app.clock.advance(5000);
+      await vi.waitFor(async () => {
+        expect(await storedTier(kael)).toBe(5);
+        expect(await recordedVersions(kael)).toEqual(["Kael 1", "Kael 2", "Kael 5"]);
+      });
+      expect(lastOpenedCharacters()).toEqual([kael, kael]);
+      expect(await loadCharacterState("odd")).toBeNull();
+    });
+
+    it("stays on the old version that was on screen", async () => {
+      await openCharacter(app.ctx, await storeCharacter("Kael", [1, 2]));
+      find("version-nav-backward")!.click();
+      await vi.waitFor(() => expect(find("version-warning-banner")).not.toBeNull());
+
+      await expect(openCharacter(app.ctx, "odd", unshowable)).rejects.toThrow();
+
+      expect(onScreen()).toEqual({ name: "Kael", versions: "Version 1 of 2" });
+      expect(app.ctx.characterStore.get()).toMatchObject({ name: "Kael", tier: 1 });
+      expect(find("version-warning-banner")).not.toBeNull();
+    });
+
+    it("leaves room for another one when none is open yet", async () => {
+      const kael = await storeCharacter("Kael");
+      const ctx = createApp();
+      await expect(openCharacter(ctx, "odd", unshowable)).rejects.toThrow();
+
+      expect(ctx.openCharacter).toBeNull();
+      await openCharacter(ctx, kael);
+
+      expect(onScreen().name).toBe("Kael");
+    });
   });
 });

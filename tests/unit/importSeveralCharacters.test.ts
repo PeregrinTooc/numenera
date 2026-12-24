@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { openCharacter } from "@/app/openCharacter";
 import { t } from "@/i18n/index";
+import { CHARACTER_DB_NAME } from "@/storage/storageConstants";
 import type { Character } from "@/types/character";
 import { abortWriteTransactions } from "./helpers/abortingTransaction";
 import { find, onScreen, recordedVersions, storedTier, withTier } from "./helpers/appFixture";
@@ -131,6 +133,24 @@ describe("importing a file as a whole", () => {
       expect(app.alert.mock.calls[0][0]).toContain("Mira");
       expect(find("save-indicator")?.textContent).toContain(t("autoSave.storageFull"));
       expect(await storedTier(app.mira)).toBe(2);
+    });
+
+    it("goes back to the stored character after a failed replacement, for good", async () => {
+      await startImport(fileWith(named("Mira")));
+      await asked();
+      abortWriteTransactions(
+        new DOMException("full", "QuotaExceededError"),
+        (database) => database === CHARACTER_DB_NAME
+      );
+      find("import-replace")!.click();
+      await finished();
+
+      expect(app.ctx.characterStore.get()).toMatchObject({ name: "Mira", tier: 2 });
+      vi.restoreAllMocks();
+      await openCharacter(app.ctx, app.kael);
+      await app.settle();
+      expect(await stored()).toEqual(["Kael 2", "Mira 2"]);
+      expect(await recordedVersions(app.mira)).toEqual(["Mira 1", "Mira 2"]);
     });
 
     it("does not start when the open character cannot be saved", async () => {
