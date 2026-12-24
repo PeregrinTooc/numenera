@@ -112,16 +112,7 @@ export function mouseDrag(
 
 export function mountSheet(character: Character, clock: ManualClock): CharacterSheet {
   document.body.innerHTML = '<div id="app"></div>';
-  const sheet = new CharacterSheet(
-    character,
-    clock,
-    sharedLayoutStore,
-    vi.fn(),
-    vi.fn(),
-    vi.fn(),
-    vi.fn(),
-    vi.fn()
-  );
+  const sheet = new CharacterSheet(character, clock, sharedLayoutStore, vi.fn(), vi.fn(), vi.fn());
   sheet.mount(document.getElementById("app") as HTMLElement);
   sheet.toggleLayoutEditMode();
   return sheet;

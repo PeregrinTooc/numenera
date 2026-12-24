@@ -2,15 +2,16 @@ import type { CharacterId } from "@/storage/characterId";
 import { ExportManager } from "@/storage/exportManager";
 import { rememberOpenedCharacter } from "@/storage/lastOpenedCharacter";
 import { sharedLayoutStore } from "@/storage/layoutStorage";
-import { loadCharacterState, saveCharacterState } from "@/storage/storageFactory";
+import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { logger } from "@/utils/logger";
 import type { Character } from "@/types/character";
-import type { AppContext, OpenCharacter } from "./appContext";
+import { getOpenCharacter, type AppContext, type OpenCharacter } from "./appContext";
 import { openCharacterHistory } from "./characterHistory";
 import { closeCompareView } from "./compareViewController";
 import { hideContinuingNotice } from "./continuingNotice";
 import { syncExportButtons } from "./exportButtons";
+import { loadStoredCharacter, saveEdits, syncCharacterCount } from "./storedCharacters";
 
 interface PreparedCharacter {
   character: Character;
@@ -52,13 +53,12 @@ async function replaceOpenCharacter(
   if (newCharacter) {
     await saveCharacterState(id, newCharacter).catch(reportStorageWriteFailure);
   }
+  void syncCharacterCount(ctx);
 }
 
 /** Save and record what the user did to the open character. Rejects when it cannot be saved. */
 async function settleEdits(ctx: AppContext): Promise<void> {
-  if (!(await ctx.autoSaveService.flush())) {
-    throw new Error("The open character could not be saved");
-  }
+  await saveEdits(ctx);
   await ctx.openCharacter?.history?.service.recordBuffer();
 }
 
@@ -72,16 +72,27 @@ function finishTyping(): void {
   (document.activeElement as HTMLElement | null)?.blur();
 }
 
+/** The one place that decides which layout character `id` uses. */
+function exportParts(
+  ctx: AppContext,
+  id: CharacterId
+): Pick<OpenCharacter, "layoutStore" | "exportManager"> {
+  const layoutStore = sharedLayoutStore;
+  return { layoutStore, exportManager: new ExportManager(id, ctx.clock, layoutStore) };
+}
+
+/** Exports character `id`, open or not, to the file that belongs to it. */
+export function exportManagerOf(ctx: AppContext, id: CharacterId): ExportManager {
+  const opened = getOpenCharacter(ctx);
+  return (opened.id === id ? opened : exportParts(ctx, id)).exportManager;
+}
+
 async function prepareCharacter(
   ctx: AppContext,
   id: CharacterId,
   newCharacter?: Character
 ): Promise<PreparedCharacter> {
-  const character = newCharacter ?? (await loadCharacterState(id));
-  if (!character) throw new Error(`Character ${id} is not stored`);
-
-  const layoutStore = sharedLayoutStore;
-  const exportManager = new ExportManager(id, ctx.clock, layoutStore);
+  const character = newCharacter ?? (await loadStoredCharacter(id));
   const history = await openCharacterHistory(id, character, !!newCharacter, ctx.clock).catch(
     (error) => {
       // Continuing is fine: the character is stored elsewhere, and shows no versions to go to.
@@ -89,7 +100,7 @@ async function prepareCharacter(
       return null;
     }
   );
-  return { character, parts: { id, layoutStore, exportManager, history } };
+  return { character, parts: { ...exportParts(ctx, id), id, history } };
 }
 
 async function showInstead(

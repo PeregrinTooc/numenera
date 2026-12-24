@@ -106,8 +106,6 @@ describe("CharacterSheet sections slide into a live preview", () => {
       sharedLayoutStore,
       vi.fn(),
       vi.fn(),
-      vi.fn(),
-      vi.fn(),
       vi.fn()
     );
     sheet.mount(document.getElementById("app") as HTMLElement);

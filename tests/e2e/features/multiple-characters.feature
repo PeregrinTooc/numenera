@@ -9,7 +9,6 @@ Feature: Keeping several characters
 
     # The list
 
-    @wip
     Scenario: The list shows who my characters are and which one is open
         Given "Mira" is a tier 1 "Clever" "Nano" who "Talks to Machines"
         When I open my characters
@@ -17,7 +16,6 @@ Feature: Keeping several characters
         And "Kael" is marked as open
         And "Mira" is described as "Tier 1 Clever Nano who Talks to Machines"
 
-    @wip
     Scenario: A character without a name can still be told apart
         When I start a new character
         And I open my characters
@@ -25,7 +23,6 @@ Feature: Keeping several characters
 
     # Upgrading
 
-    @wip
     Scenario: The character I had before is the first in my list
         Given I last used the app when it kept a single character, "Veteran", with 3 versions
         When I open the app
@@ -36,19 +33,16 @@ Feature: Keeping several characters
 
     # Switching
 
-    @wip
     Scenario: Switching shows the other character
         When I switch to "Mira"
         Then the character "Mira" should be displayed
 
-    @wip
     Scenario: A change made just before switching is kept
         When I change my tier to 4
         And I switch to "Mira"
         And I switch to "Kael"
         Then my character sheet shows my tier as 4
 
-    @wip
     Scenario: Each character has a history of its own
         Given "Kael" has a history of 3 versions
         And "Mira" has a history of 2 versions
@@ -57,7 +51,6 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then the navigator shows version 3 of 3
 
-    @wip
     Scenario: Undo never reaches into the character I came from
         When I change my tier to 4
         And I switch to "Mira"
@@ -66,7 +59,6 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then my character sheet shows my tier as 4
 
-    @wip
     Scenario: Switching away from an old version leaves it
         Given "Kael" has a history of 3 versions
         When I go to version 1
@@ -75,13 +67,11 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then I am on the latest version
 
-    @wip
     Scenario: The character I used last opens next time
         When I switch to "Mira"
         And I reopen the app
         Then the character "Mira" should be displayed
 
-    @wip
     Scenario: My layout stays the same whichever character is open
         Given I have customized the layout
         When I switch to "Mira"
@@ -89,7 +79,6 @@ Feature: Keeping several characters
 
     # Adding
 
-    @wip
     Scenario: A new character joins the others
         Given "Kael" has a history of 3 versions
         When I start a new character
@@ -98,7 +87,6 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then the character "Kael" should be displayed
 
-    @wip
     Scenario: The example character joins the others
         When I add the example character
         Then the character "Kael the Wanderer" should be displayed

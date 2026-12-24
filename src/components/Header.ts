@@ -6,13 +6,12 @@ import { SettingsGear } from "./SettingsGear.js";
 export class Header {
   private hasRememberedLocation: boolean = false;
   private supportsFileSystemAccess: boolean = false;
-  private isViewingOldVersion: boolean = false;
+  /** Null until the stored characters have been counted. */
+  private characterCount: number | null = null;
   private settingsGear: SettingsGear;
 
   constructor(
-    private onLoad: () => void,
-    private onNew: () => void,
-    private onImport: () => void,
+    private onOpenCharacters: () => void,
     private onExport: () => void,
     private onQuickExport?: () => void,
     private onSaveAs?: () => void,
@@ -37,8 +36,8 @@ export class Header {
     this.hasRememberedLocation = hasLocation;
   }
 
-  setIsViewingOldVersion(isViewing: boolean): void {
-    this.isViewingOldVersion = isViewing;
+  setCharacterCount(count: number): void {
+    this.characterCount = count;
   }
 
   render(layoutStore: LayoutStore): TemplateResult {
@@ -51,21 +50,15 @@ export class Header {
         <h1 data-testid="page-title" class="page-title">${t("app.title")}</h1>
         <div class="title-underline"></div>
         <div class="header-buttons">
-          <button data-testid="load-button" @click=${this.onLoad} class="btn-load">
-            ${t("buttons.load")}
-          </button>
           <button
-            data-testid="import-button"
-            @click=${this.onImport}
-            class="btn-import"
-            ?disabled=${this.isViewingOldVersion}
+            data-testid="characters-button"
+            aria-haspopup="dialog"
+            @click=${this.onOpenCharacters}
+            class="btn-characters"
           >
-            ${t("buttons.import")}
+            ${t("characters.title")}${this.characterCount === null ? "" : ` (${this.characterCount})`}
           </button>
           ${this.renderExportButtons()}
-          <button data-testid="new-button" @click=${this.onNew} class="btn-new">
-            ${t("buttons.new")}
-          </button>
         </div>
       </div>
     `;

@@ -1,10 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import type { ClockDriver } from "./clockDriver.js";
 import { IMPORT_FEEDBACK_DELAY_MS } from "@/app/fileActions";
+import { PlaywrightCharacterListDriver } from "./characterListDriver.js";
 import { SCHEMA_VERSION } from "@/storage/storageConstants";
 
 /**
- * Clicks the Import button and picks a file in the native <input type="file">.
+ * Clicks the Import button in the Characters list and picks a file in the native <input type="file">.
  *
  * The File System Access picker is removed first so every engine takes the
  * <input type="file"> path (WebKit and Firefox have no picker anyway), which
@@ -20,6 +21,7 @@ export async function chooseImportFile(
     delete pickerWindow.showOpenFilePicker;
   });
 
+  await new PlaywrightCharacterListDriver(page).open();
   const fileChooserPromise = page.waitForEvent("filechooser");
   await page.getByTestId("import-button").click();
   const fileChooser = await fileChooserPromise;

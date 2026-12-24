@@ -1,15 +1,19 @@
+import type { CharacterId } from "@/storage/characterId";
 import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
 import { ModalService } from "@/services/modalService";
 import { t } from "@/i18n/index";
 import { describeError } from "@/utils/describeError";
 import { getOpenCharacter, type AppContext } from "./appContext";
 import { syncExportButtons } from "./exportButtons";
+import { exportManagerOf } from "./openCharacter";
+import { loadStoredCharacter, saveEdits } from "./storedCharacters";
 
 export interface FileActions {
   handleLoadFromFile: () => Promise<void>;
   handleExport: () => Promise<void>;
   handleQuickExport: () => Promise<void>;
   handleSaveAs: () => Promise<void>;
+  handleExportStored: (id: CharacterId) => Promise<void>;
 }
 
 export const IMPORT_FEEDBACK_DELAY_MS = 100;
@@ -51,7 +55,14 @@ function offerImportedLayout(ctx: AppContext, result: ImportResult): void {
   });
 }
 
-/** Import / export handlers for the sheet header, acting on the character on screen. */
+/** Export character `id` as it is stored, which may be newer than what this tab holds. */
+async function exportStoredCharacter(ctx: AppContext, id: CharacterId): Promise<void> {
+  await saveEdits(ctx);
+  const character = await loadStoredCharacter(id);
+  await exportManagerOf(ctx, id).export(character);
+}
+
+/** Import / export handlers; without an id they act on the character on screen. */
 export function createFileActions(ctx: AppContext): FileActions {
   return {
     handleLoadFromFile: () =>
@@ -82,6 +93,14 @@ export function createFileActions(ctx: AppContext): FileActions {
         () => getOpenCharacter(ctx).exportManager.saveAs(ctx.characterStore.get()),
         "Error in save as:",
         "fileOperations.saveFailed",
+        () => syncExportButtons(ctx)
+      ),
+
+    handleExportStored: (id) =>
+      runFileOp(
+        () => exportStoredCharacter(ctx, id),
+        "Error exporting character:",
+        "fileOperations.exportFailed",
         () => syncExportButtons(ctx)
       ),
   };

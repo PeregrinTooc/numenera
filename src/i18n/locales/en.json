@@ -3,13 +3,19 @@
     "title": "Numenera Character Sheet"
   },
   "buttons": {
-    "load": "Load Example",
-    "import": "Import",
     "export": "Export",
     "quickExport": "Quick Export",
     "saveAs": "Save As...",
-    "new": "New",
     "close": "Close"
+  },
+  "characters": {
+    "title": "Characters",
+    "unnamed": "Unnamed character",
+    "openNow": "Open now",
+    "new": "New character",
+    "import": "Import file",
+    "addExample": "Add example",
+    "menu": "More for {{name}}"
   },
   "settings": {
     "title": "Settings",

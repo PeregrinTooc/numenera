@@ -16,8 +16,6 @@ describe("CharacterSheet showing another character", () => {
       sharedLayoutStore,
       vi.fn(),
       vi.fn(),
-      vi.fn(),
-      vi.fn(),
       vi.fn()
     );
     sheet.mount(container);

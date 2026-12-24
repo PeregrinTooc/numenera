@@ -13,8 +13,6 @@ function mountSheet(): void {
     sharedLayoutStore,
     vi.fn(),
     vi.fn(),
-    vi.fn(),
-    vi.fn(),
     vi.fn()
   );
   sheet.mount(document.getElementById("app") as HTMLElement);

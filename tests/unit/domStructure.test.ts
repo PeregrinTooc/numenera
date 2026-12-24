@@ -15,26 +15,24 @@ describe("DOM Structure Tests", () => {
 
   describe("Header Component", () => {
     it("should render all required buttons with correct testids", () => {
-      const header = new Header(vi.fn(), vi.fn(), vi.fn(), vi.fn());
+      const header = new Header(vi.fn(), vi.fn());
       render(header.render(sharedLayoutStore), getContainer());
 
       expect(getContainer().querySelector('[data-testid="character-header"]')).toBeTruthy();
-      expect(getContainer().querySelector('[data-testid="load-button"]')).toBeTruthy();
-      expect(getContainer().querySelector('[data-testid="new-button"]')).toBeTruthy();
-      expect(getContainer().querySelector('[data-testid="import-button"]')).toBeTruthy();
+      expect(getContainer().querySelector('[data-testid="characters-button"]')).toBeTruthy();
       expect(getContainer().querySelector('[data-testid="export-button"]')).toBeTruthy();
       expect(getContainer().querySelector('[data-testid="settings-gear-button"]')).toBeTruthy();
     });
 
     it("should render page title", () => {
-      const header = new Header(vi.fn(), vi.fn(), vi.fn(), vi.fn());
+      const header = new Header(vi.fn(), vi.fn());
       render(header.render(sharedLayoutStore), getContainer());
 
       expect(getContainer().querySelector('[data-testid="page-title"]')).toBeTruthy();
     });
 
     it("should render settings gear container", () => {
-      const header = new Header(vi.fn(), vi.fn(), vi.fn(), vi.fn());
+      const header = new Header(vi.fn(), vi.fn());
       render(header.render(sharedLayoutStore), getContainer());
 
       expect(getContainer().querySelector('[data-testid="settings-container"]')).toBeTruthy();

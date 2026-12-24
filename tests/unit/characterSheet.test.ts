@@ -62,9 +62,7 @@ describe("CharacterSheet - Version History Integration", () => {
       mockCharacter,
       new ManualClock(),
       sharedLayoutStore,
-      vi.fn(), // onLoad
-      vi.fn(), // onNew
-      vi.fn(), // onImport
+      vi.fn(), // onOpenCharacters
       vi.fn(), // onExport
       vi.fn(), // edit
       vi.fn(), // onQuickExport
@@ -120,8 +118,6 @@ describe("CharacterSheet - Version History Integration", () => {
         mockCharacter,
         new ManualClock(),
         sharedLayoutStore,
-        vi.fn(),
-        vi.fn(),
         vi.fn(),
         vi.fn(),
         vi.fn(),

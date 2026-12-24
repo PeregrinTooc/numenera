@@ -9,7 +9,7 @@ Feature: Enhanced File Export
     Scenario: Export button is always visible
         When I view the export buttons
         Then I should see an "Export" button
-        And I should see an "Import" button
+        And I can import a character
 
     Scenario: Export asks where to save when the browser can
         Given my browser supports File System Access API

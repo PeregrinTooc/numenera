@@ -111,12 +111,13 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
   const setup = new SetupDsl(page, storageHelper);
   const viewport = new PlaywrightViewportDriver(page);
   const valueEditorDriver = new PlaywrightValueEditorDriver(page);
-  const historyDriver = new PlaywrightVersionHistoryDriver(page, storageHelper);
+  const characterList = new PlaywrightCharacterListDriver(page);
+  const historyDriver = new PlaywrightVersionHistoryDriver(page, storageHelper, characterList);
 
   const inlineFieldsDriver = new PlaywrightInlineFieldsDriver(page);
 
   const character = new CharacterDsl(
-    new PlaywrightSheetDriver(page),
+    new PlaywrightSheetDriver(page, characterList),
     setup,
     valueEditorDriver,
     inlineFieldsDriver
@@ -141,13 +142,12 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
   );
 
   const storedCharacters = new PlaywrightStoredCharactersDriver(page);
-  const characterList = new PlaywrightCharacterListDriver(page);
   const fileExport = new FileExportDsl(
     new PlaywrightFileExportDriver(page),
     new PlaywrightDiskFilesDriver(page)
   );
 
-  const language = new LanguageDsl(new PlaywrightLanguageDriver(page));
+  const language = new LanguageDsl(new PlaywrightLanguageDriver(page, characterList));
 
   return {
     storageHelper,

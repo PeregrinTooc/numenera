@@ -31,6 +31,7 @@
 @import "./components/portrait-display-modal.css";
 @import "./components/conflict-modal.css";
 @import "./components/choice-modal.css";
+@import "./components/characters-modal.css";
 @import "./components/settings-gear.css";
 @import "./components/layout-editor.css";
 @import "./components/compare-view.css";

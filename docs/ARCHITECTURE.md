@@ -234,6 +234,8 @@ navigation call each other through `ctx.actions`, so there is no import cycle.
 | `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`                                    |
 | `initialCharacter.ts`      | Decides which character the app opens on                               |
 | `openCharacter.ts`         | Leaves the open character and opens another                            |
+| `characterList.ts`         | Opens the Characters list and does what is chosen in it                |
+| `storedCharacters.ts`      | Reads the stored characters: all that can be shown, one, their number  |
 | `characterHistory.ts`      | Opens the version history of a character                               |
 | `characterStore.ts`        | Owns the character on screen (see [section 6](#6-one-character-store)) |
 | `renderCharacterSheet.ts`  | Shows a character on the sheet, which it creates on first use          |
@@ -399,6 +401,7 @@ These extend `ModalBehavior` and use `FocusTrappingBehavior`:
 | `EditFieldModal`           | Edits and validates one field                           | `renderModalButtons()` | `ModalService.openEditModal()`                |
 | `CardEditModal`            | Wraps the edit form of a card                           | `renderModalButtons()` | `openCardEditModal()` (`CardEditModal.ts`)    |
 | `LayoutChoiceModal`        | Asks whether an imported layout replaces the current    | Its own                | `ModalService.openLayoutChoiceModal()`        |
+| `CharactersModal`          | Lists the characters: switch, add, a menu per character | Its own                | `ModalService.openCharactersModal()`          |
 | `UnreadableCharacterModal` | Offers the kept copy of a character that cannot be read | Its own                | `ModalService.openUnreadableCharacterModal()` |
 
 Two dialogs do not extend `ModalBehavior`:
@@ -418,9 +421,11 @@ Two dialogs do not extend `ModalBehavior`:
    - Tab and Shift+Tab: move through the modal's controls and wrap around
    - Enter: confirms (`EditFieldModal` only)
 3. **Focus**: the opening function moves focus into the modal. Closing does not
-   return it to the element that opened the modal.
+   return it to the element that opened the modal, except for the Characters list,
+   which returns it to its button in the header.
 4. **Lifecycle**: the opening function creates a `ModalContainer`, renders the modal
-   into it, and removes it once a choice has been made.
+   into it, and removes it once a choice has been made. The Characters list stays
+   until the app closes it, which is when the chosen character is fully open.
 
 ---
 
@@ -476,11 +481,11 @@ render, save, record history and tell conflict detection, and some forgot.
 
 ### How a Change Flows
 
-| Call                | Used for                                                                               | What follows                                                                                                                                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `edit(change)`      | A change the user makes to the character                                               | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
-| `replay(character)` | Undo and redo within the edit history                                                  | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
-| `show(character)`   | Another character takes the screen: opening one, load, new, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
+| Call                | Used for                                                                              | What follows                                                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edit(change)`      | A change the user makes to the character                                              | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
+| `replay(character)` | Undo and redo within the edit history                                                 | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
+| `show(character)`   | Another character takes the screen: opening or adding one, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
 
 `renderCharacterSheet()` also saves the character it shows, unless called with
 `skipImmediateSave`, as edits, replays and version navigation do. Import records
@@ -494,7 +499,8 @@ from other tabs), its export file and its layout store. `openCharacter(ctx, id)`
 (`src/app/openCharacter.ts`) replaces it as a whole, so that no part can stay behind.
 
 1. The character left is settled: text still being typed is applied, a waiting save
-   is written, and waiting edits are recorded in its own history.
+   is written, and waiting edits are recorded in its own history. If the save fails,
+   or an earlier one has failed and does so again, the character stays open.
 2. The next one is loaded. If the user edited the old one meanwhile, step 1 repeats.
 3. Both `ctx.openCharacter` and the sheet change without a wait in between.
 

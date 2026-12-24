@@ -55,8 +55,6 @@ describe("CharacterSheet touch long-press drag", () => {
       sharedLayoutStore,
       vi.fn(),
       vi.fn(),
-      vi.fn(),
-      vi.fn(),
       vi.fn()
     );
     sheet.mount(container);
@@ -255,8 +253,6 @@ describe("CharacterSheet touch long-press drag", () => {
       sharedLayoutStore,
       vi.fn(),
       vi.fn(),
-      vi.fn(),
-      vi.fn(),
       vi.fn()
     );
     withAbilities.mount(document.getElementById("app") as HTMLElement);
@@ -401,8 +397,6 @@ describe("CharacterSheet touch scrolling outside and inside edit mode", () => {
       createTestCharacter(),
       clock,
       sharedLayoutStore,
-      vi.fn(),
-      vi.fn(),
       vi.fn(),
       vi.fn(),
       vi.fn()

@@ -8,12 +8,11 @@ import {
   saveCorruptedCharacterBackup,
 } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
-import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { logger } from "@/utils/logger";
-import { sortByName } from "@/utils/sortByName";
 import type { AppContext } from "./appContext";
 import { openCharacter } from "./openCharacter";
-import { isUnreadableCharacter, keepUnreadableCharacter } from "./unreadableCharacter";
+import { readableCharacters } from "./storedCharacters";
+import { keepUnreadableCharacter } from "./unreadableCharacter";
 
 /**
  * Open the character the app starts on. When none can be read the example character takes
@@ -21,7 +20,7 @@ import { isUnreadableCharacter, keepUnreadableCharacter } from "./unreadableChar
  */
 export async function openInitialCharacter(ctx: AppContext): Promise<void> {
   const records = await listStoredCharacters();
-  const id = chooseCharacter(records.filter(({ raw }) => !isUnreadableCharacter(raw)));
+  const id = chooseCharacter(readableCharacters(records).map((character) => character.id));
   if (id !== undefined) return openCharacter(ctx, id);
 
   const [unreadable] = records;
@@ -30,12 +29,8 @@ export async function openInitialCharacter(ctx: AppContext): Promise<void> {
 }
 
 /** This tab's own character, else the last one opened on this device, else the first by name. */
-function chooseCharacter(records: StoredCharacterRecord[]): CharacterId | undefined {
-  const lastOpened = lastOpenedCharacters().find((id) => records.some((r) => r.id === id));
-  if (lastOpened !== undefined) return lastOpened;
-
-  const named = records.map(({ id, raw }) => ({ id, name: sanitizeCharacter(raw).character.name }));
-  return sortByName(named)[0]?.id;
+function chooseCharacter(idsByName: CharacterId[]): CharacterId | undefined {
+  return lastOpenedCharacters().find((id) => idsByName.includes(id)) ?? idsByName[0];
 }
 
 async function keepUnreadable({ id, raw }: StoredCharacterRecord): Promise<void> {

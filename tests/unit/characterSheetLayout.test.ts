@@ -38,8 +38,6 @@ describe("CharacterSheet layout persistence", () => {
       sharedLayoutStore,
       () => {},
       () => {},
-      () => {},
-      () => {},
       () => {}
     );
 

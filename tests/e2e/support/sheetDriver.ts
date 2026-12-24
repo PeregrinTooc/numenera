@@ -1,9 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import {
-  startNewCharacter,
-  waitForCharacterSheetReady,
-  waitForNewCharacterPersisted,
-} from "./app-ready.js";
+import { waitForCharacterSheetReady } from "./app-ready.js";
+import type { CharacterListDriver } from "./characterListDriver.js";
 import { CARD_CONFIGS, CARD_TYPE_TO_PROPERTY } from "./cardTestFixtures.js";
 import { getTestId } from "./fields.js";
 import { assertNoRawI18nKeys, englishText } from "./i18nKeys.js";
@@ -97,7 +94,10 @@ const LABELLED_CONTROLS: LabelledControl[] = [
 ];
 
 export class PlaywrightSheetDriver implements SheetDriver {
-  constructor(private page: Page) {}
+  constructor(
+    private page: Page,
+    private characterList: CharacterListDriver
+  ) {}
 
   private entry(name: string): Locator {
     return this.page.locator(ANY_ENTRY).filter({ hasText: name });
@@ -163,8 +163,8 @@ export class PlaywrightSheetDriver implements SheetDriver {
   }
 
   async createNewCharacter(): Promise<void> {
-    await this.page.getByTestId("new-button").click();
-    await waitForNewCharacterPersisted(this.page);
+    await this.characterList.open();
+    await this.characterList.addNew();
   }
 
   async expectNoConfirmationAsked(): Promise<void> {
@@ -240,11 +240,13 @@ export class PlaywrightSheetDriver implements SheetDriver {
   }
 
   async startNewCharacter(): Promise<void> {
-    await startNewCharacter(this.page, BASE_URL);
+    await this.open();
+    await this.createNewCharacter();
   }
 
   async load(): Promise<void> {
-    await this.page.getByTestId("load-button").click();
+    await this.characterList.open();
+    await this.characterList.addExample();
   }
 
   async expectCharacterDisplayed(): Promise<void> {

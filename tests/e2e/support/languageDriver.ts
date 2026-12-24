@@ -1,11 +1,14 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { waitForCharacterSheetReady } from "./app-ready.js";
+import type { CharacterListDriver } from "./characterListDriver.js";
 import { BASE_URL } from "./serverUrl.js";
 
 export const TRANSLATED_ELEMENTS = [
   "page title",
-  "load button",
+  "characters button",
   "new button",
+  "import button",
+  "example button",
   "stats heading",
   "might stat",
   "speed stat",
@@ -32,6 +35,8 @@ export type TranslatedElement = (typeof TRANSLATED_ELEMENTS)[number];
 // A level badge also shows the level itself, so only its start is translated text.
 const LEADING_TEXT: TranslatedElement[] = ["cypher level", "artifact level"];
 
+const IN_CHARACTER_LIST: TranslatedElement[] = ["new button", "import button", "example button"];
+
 /** The translated text the sheet shows and the language it declares. */
 export interface LanguageDriver {
   open(queryString: string): Promise<void>;
@@ -42,17 +47,24 @@ export interface LanguageDriver {
 const STAT_LABELS = '[data-testid^="stat-"][data-testid$="-label"]';
 
 export class PlaywrightLanguageDriver implements LanguageDriver {
-  constructor(private page: Page) {}
+  constructor(
+    private page: Page,
+    private characterList: CharacterListDriver
+  ) {}
 
   private locatorFor(element: TranslatedElement): Locator {
     const byTestId = (id: string): Locator => this.page.getByTestId(id);
     switch (element) {
       case "page title":
         return byTestId("page-title");
-      case "load button":
-        return byTestId("load-button");
+      case "characters button":
+        return byTestId("characters-button");
       case "new button":
         return byTestId("new-button");
+      case "import button":
+        return byTestId("import-button");
+      case "example button":
+        return byTestId("load-button");
       case "stats heading":
         return byTestId("stats-heading");
       case "might stat":
@@ -100,6 +112,7 @@ export class PlaywrightLanguageDriver implements LanguageDriver {
   }
 
   async expectText(element: TranslatedElement, text: string): Promise<void> {
+    if (IN_CHARACTER_LIST.includes(element)) await this.characterList.open();
     const shown = expect(this.locatorFor(element));
     await (LEADING_TEXT.includes(element) ? shown.toContainText(text) : shown.toHaveText(text));
   }

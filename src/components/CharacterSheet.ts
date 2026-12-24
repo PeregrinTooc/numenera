@@ -38,9 +38,7 @@ export class CharacterSheet {
     private character: Character,
     clock: Clock,
     private layoutStore: LayoutStore,
-    private onLoad: () => void,
-    private onNew: () => void,
-    private onImport: () => void,
+    private onOpenCharacters: () => void,
     private onExport: () => void,
     private edit: EditCharacter,
     private onQuickExport?: () => void,
@@ -58,9 +56,7 @@ export class CharacterSheet {
     );
     // Create stateful components once to preserve their state across re-renders
     this.header = new Header(
-      this.onLoad,
-      this.onNew,
-      this.onImport,
+      this.onOpenCharacters,
       this.onExport,
       this.onQuickExport,
       this.onSaveAs,
@@ -203,6 +199,17 @@ export class CharacterSheet {
     this.header.setHasRememberedLocation(hasLocation);
   }
 
+  setHeaderCharacterCount(count: number): void {
+    this.header.setCharacterCount(count);
+    this.rerender();
+  }
+
+  focusCharactersButton(): void {
+    this.mountedContainer()
+      .querySelector<HTMLElement>('[data-testid="characters-button"]')
+      ?.focus();
+  }
+
   /**
    * Render the sheet into `container`. The container is remembered so later
    * re-renders target the same element.
@@ -234,15 +241,6 @@ export class CharacterSheet {
     this.mount(container);
     if (keepStill) keepSectionStill(container, first, keepStill);
     return slideSections(container, first);
-  }
-
-  /**
-   * Set whether the user is viewing an old version
-   * Triggers a re-render to update the header buttons
-   */
-  setIsViewingOldVersion(isViewing: boolean): void {
-    this.header.setIsViewingOldVersion(isViewing);
-    this.rerender();
   }
 
   render(): TemplateResult {

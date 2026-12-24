@@ -68,8 +68,6 @@ describe("DOM Structure Tests - empty states and integration", () => {
         sharedLayoutStore,
         vi.fn(),
         vi.fn(),
-        vi.fn(),
-        vi.fn(),
         vi.fn()
       );
       sheet.mount(getContainer());
@@ -96,8 +94,6 @@ describe("DOM Structure Tests - empty states and integration", () => {
         sharedLayoutStore,
         vi.fn(),
         vi.fn(),
-        vi.fn(),
-        vi.fn(),
         vi.fn()
       );
       sheet.mount(getContainer());
@@ -111,8 +107,6 @@ describe("DOM Structure Tests - empty states and integration", () => {
         character,
         new ManualClock(),
         sharedLayoutStore,
-        vi.fn(),
-        vi.fn(),
         vi.fn(),
         vi.fn(),
         vi.fn()

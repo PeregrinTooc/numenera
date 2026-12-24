@@ -3,13 +3,19 @@
     "title": "Numenera Charakterbogen"
   },
   "buttons": {
-    "load": "Beispiel laden",
-    "import": "Importieren",
     "export": "Exportieren",
     "quickExport": "Schnellexport",
     "saveAs": "Speichern unter...",
-    "new": "Neu",
     "close": "Schließen"
+  },
+  "characters": {
+    "title": "Charaktere",
+    "unnamed": "Unbenannter Charakter",
+    "openNow": "Geöffnet",
+    "new": "Neuer Charakter",
+    "import": "Datei importieren",
+    "addExample": "Beispiel hinzufügen",
+    "menu": "Mehr zu {{name}}"
   },
   "settings": {
     "title": "Einstellungen",

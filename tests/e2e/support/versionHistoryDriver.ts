@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { Character } from "@/types/character";
 import { waitForCharacterSheetReady, waitForInitialVersionSaved } from "./app-ready.js";
+import type { CharacterListDriver } from "./characterListDriver.js";
 import {
   clickExport,
   recordSavesAsTheBrowserWould,
@@ -109,7 +110,8 @@ class CapturedExportedView implements ExportedView {
 export class PlaywrightVersionHistoryDriver implements VersionHistoryDriver {
   constructor(
     private page: Page,
-    private storage: TestStorageHelper
+    private storage: TestStorageHelper,
+    private characterList: CharacterListDriver
   ) {}
 
   /**
@@ -195,7 +197,9 @@ export class PlaywrightVersionHistoryDriver implements VersionHistoryDriver {
   }
 
   async expectImportAvailable(available: boolean): Promise<void> {
+    await this.characterList.open();
     await this.expectEnabled("import-button", available);
+    await this.characterList.close();
   }
 
   async expectEditable(): Promise<void> {

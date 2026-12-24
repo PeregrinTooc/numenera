@@ -6,6 +6,7 @@ import { BASE_URL } from "./serverUrl.js";
 export interface CharacterListDriver {
   /** Opens the list unless it is open. */
   open(): Promise<void>;
+  close(): Promise<void>;
   openCharacter(name: string): Promise<void>;
   addNew(): Promise<void>;
   addExample(): Promise<void>;
@@ -50,6 +51,11 @@ export class PlaywrightCharacterListDriver implements CharacterListDriver {
     if (await this.list.isVisible()) return;
     await this.page.getByTestId("characters-button").click();
     await expect(this.list).toBeVisible();
+  }
+
+  async close(): Promise<void> {
+    await this.list.getByTestId("characters-close").click();
+    await this.expectClosed();
   }
 
   async openCharacter(name: string): Promise<void> {

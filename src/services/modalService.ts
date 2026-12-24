@@ -1,4 +1,5 @@
 import { render } from "lit-html";
+import { CharactersModal, type CharactersModalConfig } from "@/components/CharactersModal";
 import { EditFieldModal } from "@/components/EditFieldModal";
 import { UnreadableCharacterModal } from "@/components/UnreadableCharacterModal";
 import { LayoutChoiceModal } from "@/components/LayoutChoiceModal";
@@ -99,6 +100,20 @@ export class ModalService {
 
     render(modal.render(), container.getElement());
     container.focusElement('[data-testid="keep-current-layout"]');
+  }
+
+  /** Opens the Characters list, which stays until the returned function closes it. */
+  static openCharactersModal(config: CharactersModalConfig): () => void {
+    const container = new ModalContainer();
+    const show = (): void => {
+      render(modal.render(), container.getElement());
+    };
+    const modal = new CharactersModal(config, show);
+
+    show();
+    container.focusElement('[data-testid="characters-modal"]');
+    container.focusElement('[aria-current="true"]');
+    return () => container.remove();
   }
 }
 

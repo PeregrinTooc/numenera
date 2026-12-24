@@ -1,5 +1,4 @@
 import type { Page } from "@playwright/test";
-import { FULL_CHARACTER } from "@/data/mockCharacters";
 import type { CharacterDsl } from "./character.js";
 import type { CharacterListDriver } from "./characterListDriver.js";
 import type { FileExportDsl } from "./fileExport.js";
@@ -23,15 +22,13 @@ export class CharactersDsl {
   }
 
   async startsNew(): Promise<void> {
-    await this.list.open();
-    await this.list.addNew();
+    await this.character.createsNewCharacter();
     await this.expectOpen("");
   }
 
   async addsExample(): Promise<void> {
-    await this.list.open();
-    await this.list.addExample();
-    await this.expectOpen(FULL_CHARACTER.name);
+    await this.character.loadsSampleCharacter();
+    await this.character.expectSampleCharacterDisplayed();
   }
 
   async asksToDelete(name: string): Promise<void> {

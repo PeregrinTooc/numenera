@@ -7,17 +7,18 @@ Feature: Internationalization (i18n)
         Given I am on the character sheet page
         Then the page title should be in English
         And the sheet shows these texts:
-            | part        | text         |
-            | load button | Load Example |
-            | new button  | New          |
+            | part              | text           |
+            | characters button | Characters (1) |
+            | new button        | New character  |
+            | import button     | Import file    |
+            | example button    | Add example    |
 
     Scenario: The sheet is shown in German via URL parameter
         Given I am on the character sheet page with "?lang=de"
         Then the sheet shows these texts:
             | part              | text                    |
             | page title        | Numenera Charakterbogen |
-            | load button       | Beispiel laden          |
-            | new button        | Neu                     |
+            | characters button | Charaktere (1)          |
             | stats heading     | Attribute               |
             | might stat        | Kraft                   |
             | speed stat        | Geschwindigkeit         |
@@ -32,6 +33,9 @@ Feature: Internationalization (i18n)
             | oddities heading  | Kuriositäten            |
             | background label  | Hintergrund             |
             | notes label       | Notizen                 |
+            | new button        | Neuer Charakter         |
+            | import button     | Datei importieren       |
+            | example button    | Beispiel hinzufügen     |
 
     Scenario: The empty sheet is shown in German
         Given I am on the character sheet page with "?lang=de"
@@ -56,9 +60,11 @@ Feature: Internationalization (i18n)
         When I navigate to the page with "?lang=en"
         Then the page title should be in English
         And the sheet shows these texts:
-            | part        | text         |
-            | load button | Load Example |
-            | new button  | New          |
+            | part              | text           |
+            | characters button | Characters (1) |
+            | new button        | New character  |
+            | import button     | Import file    |
+            | example button    | Add example    |
 
     Scenario: The page declares the language it is shown in
         Given I am on the character sheet page with "?lang=de"

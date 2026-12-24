@@ -242,8 +242,6 @@ describe("State Management Components", () => {
         sharedLayoutStore,
         vi.fn(),
         vi.fn(),
-        vi.fn(),
-        vi.fn(),
         onFieldUpdate
       );
       sheet.mount(container);
