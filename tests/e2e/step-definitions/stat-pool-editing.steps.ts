@@ -4,7 +4,7 @@ import { CustomWorld } from "../support/world.js";
 Given(
   "my character's {stat} {word} is {int}",
   async function (this: CustomWorld, stat: string, field: string, value: number) {
-    await this.character.hasStat(stat, field, value);
+    await this.startingCharacter.hasStat(stat, field, value);
   }
 );
 

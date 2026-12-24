@@ -4,7 +4,7 @@ import type { CustomWorld } from "../support/world.js";
 Given(
   "my character has an attack whose name is {int} characters long without spaces",
   async function (this: CustomWorld, length: number) {
-    await this.character.hasEntryWithUnbrokenName("attack", length);
+    await this.startingCharacter.hasEntryWithUnbrokenName("attack", length);
   }
 );
 

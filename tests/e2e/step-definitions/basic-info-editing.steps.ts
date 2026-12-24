@@ -4,12 +4,12 @@ import type { CustomWorld } from "../support/world.js";
 Given(
   "my character's {word} is {string}",
   async function (this: CustomWorld, field: string, value: string) {
-    await this.character.hasBasicInfo(field, value);
+    await this.startingCharacter.hasBasicInfo(field, value);
   }
 );
 
 Given("my character's tier is {int}", async function (this: CustomWorld, tier: number) {
-  await this.character.hasBasicInfo("tier", tier);
+  await this.startingCharacter.hasBasicInfo("tier", tier);
 });
 
 When(
@@ -50,7 +50,7 @@ Then("my character sheet shows my tier as {int}", async function (this: CustomWo
 });
 
 Given("my character has no {word}", async function (this: CustomWorld, field: string) {
-  await this.character.hasBasicInfo(field, "");
+  await this.startingCharacter.hasBasicInfo(field, "");
 });
 
 Then(
