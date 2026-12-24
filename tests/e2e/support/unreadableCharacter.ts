@@ -45,7 +45,7 @@ export class UnreadableCharacterDsl {
   }
 
   async expectKeptData(content: string): Promise<void> {
-    expect(await this.unreadable.keptBackup()).toBe(content);
+    expect(await this.unreadable.keptBackups()).toEqual([content]);
   }
 
   async expectNoDataKept(): Promise<void> {

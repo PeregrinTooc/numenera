@@ -59,6 +59,13 @@ import { TabConflictDsl } from "./tabConflict.js";
 import { PlaywrightTabConflictDriver } from "./tabConflictDriver.js";
 import { ContinuingNoticeDsl } from "./continuingNotice.js";
 import { PlaywrightContinuingNoticeDriver } from "./continuingNoticeDriver.js";
+import { CharacterSeedDsl } from "./characterSeed.js";
+import { PlaywrightStoredCharactersDriver } from "./storedCharactersDriver.js";
+import { CharactersDsl } from "./characters.js";
+import { PlaywrightCharacterListDriver } from "./characterListDriver.js";
+import { CharacterFilesDsl } from "./characterFiles.js";
+import { PlaywrightCharacterFilesDriver } from "./characterFilesDriver.js";
+import { PlaywrightDiskFilesDriver } from "./diskFilesDriver.js";
 import { PlaywrightClockDriver, type ClockDriver } from "./clockDriver.js";
 
 export interface Dsls {
@@ -92,6 +99,9 @@ export interface Dsls {
   portrait: PortraitDsl;
   tabConflict: TabConflictDsl;
   continuingNotice: ContinuingNoticeDsl;
+  characterSeed: CharacterSeedDsl;
+  characters: CharactersDsl;
+  characterFiles: CharacterFilesDsl;
 }
 
 /** The single place where the DSLs and their drivers are wired for one scenario's page. */
@@ -130,6 +140,13 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     new PlaywrightSectionSlideDriver(page)
   );
 
+  const storedCharacters = new PlaywrightStoredCharactersDriver(page);
+  const characterList = new PlaywrightCharacterListDriver(page);
+  const fileExport = new FileExportDsl(
+    new PlaywrightFileExportDriver(page),
+    new PlaywrightDiskFilesDriver(page)
+  );
+
   const language = new LanguageDsl(new PlaywrightLanguageDriver(page));
 
   return {
@@ -150,7 +167,7 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
       history,
       historySeed
     ),
-    fileExport: new FileExportDsl(new PlaywrightFileExportDriver(page)),
+    fileExport,
     sectionColumns: new SectionColumnsDsl(new PlaywrightSectionColumnsDriver(page), setup),
     grid: new GridDsl(new PlaywrightGridDriver(page), setup, layout),
     layoutImport: new LayoutImportDsl(new PlaywrightLayoutImportDriver(page, clock)),
@@ -164,7 +181,7 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     cardOrder: new CardOrderDsl(new PlaywrightCardOrderDriver(page, viewport), setup),
     storageFailure: new StorageFailureDsl(new PlaywrightStorageFailureDriver(page)),
     unreadableCharacter: new UnreadableCharacterDsl(
-      new PlaywrightUnreadableCharacterDriver(page, storageHelper)
+      new PlaywrightUnreadableCharacterDriver(page, storageHelper, storedCharacters)
     ),
     toolbar: new SheetToolbarDsl(new PlaywrightSheetToolbarDriver(page)),
     requests: new RequestsDsl(new PlaywrightRequestsDriver(page)),
@@ -173,6 +190,15 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     continuingNotice: new ContinuingNoticeDsl(new PlaywrightContinuingNoticeDriver(page)),
     tabConflict: new TabConflictDsl(new PlaywrightTabConflictDriver(page), (otherPage) =>
       createDsls(otherPage, device)
+    ),
+    characterSeed: new CharacterSeedDsl(storedCharacters),
+    characters: new CharactersDsl(characterList, character, fileExport),
+    characterFiles: new CharacterFilesDsl(
+      new PlaywrightCharacterFilesDriver(page, device),
+      characterList,
+      character,
+      fileExport,
+      (otherPage) => createDsls(otherPage, device)
     ),
   };
 }

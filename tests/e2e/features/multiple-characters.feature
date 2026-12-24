@@ -1,4 +1,3 @@
-@wip
 Feature: Keeping several characters
     As a Numenera player
     I want to keep several characters and switch between them
@@ -10,6 +9,7 @@ Feature: Keeping several characters
 
     # The list
 
+    @wip
     Scenario: The list shows who my characters are and which one is open
         Given "Mira" is a tier 1 "Clever" "Nano" who "Talks to Machines"
         When I open my characters
@@ -17,6 +17,7 @@ Feature: Keeping several characters
         And "Kael" is marked as open
         And "Mira" is described as "Tier 1 Clever Nano who Talks to Machines"
 
+    @wip
     Scenario: A character without a name can still be told apart
         When I start a new character
         And I open my characters
@@ -24,6 +25,7 @@ Feature: Keeping several characters
 
     # Upgrading
 
+    @wip
     Scenario: The character I had before is the first in my list
         Given I last used the app when it kept a single character, "Veteran", with 3 versions
         When I open the app
@@ -34,16 +36,19 @@ Feature: Keeping several characters
 
     # Switching
 
+    @wip
     Scenario: Switching shows the other character
         When I switch to "Mira"
         Then the character "Mira" should be displayed
 
+    @wip
     Scenario: A change made just before switching is kept
         When I change my tier to 4
         And I switch to "Mira"
         And I switch to "Kael"
         Then my character sheet shows my tier as 4
 
+    @wip
     Scenario: Each character has a history of its own
         Given "Kael" has a history of 3 versions
         And "Mira" has a history of 2 versions
@@ -52,6 +57,7 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then the navigator shows version 3 of 3
 
+    @wip
     Scenario: Undo never reaches into the character I came from
         When I change my tier to 4
         And I switch to "Mira"
@@ -60,6 +66,7 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then my character sheet shows my tier as 4
 
+    @wip
     Scenario: Switching away from an old version leaves it
         Given "Kael" has a history of 3 versions
         When I go to version 1
@@ -68,11 +75,13 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then I am on the latest version
 
+    @wip
     Scenario: The character I used last opens next time
         When I switch to "Mira"
         And I reopen the app
         Then the character "Mira" should be displayed
 
+    @wip
     Scenario: My layout stays the same whichever character is open
         Given I have customized the layout
         When I switch to "Mira"
@@ -80,6 +89,7 @@ Feature: Keeping several characters
 
     # Adding
 
+    @wip
     Scenario: A new character joins the others
         When I start a new character
         Then the character sheet should show empty states
@@ -87,6 +97,7 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then the character "Kael" should be displayed
 
+    @wip
     Scenario: The example character joins the others
         When I add the example character
         Then the character "Kael the Wanderer" should be displayed
@@ -95,6 +106,7 @@ Feature: Keeping several characters
 
     # Deleting
 
+    @wip
     Scenario: Deleting a character takes it off the list
         When I delete "Mira"
         And I confirm deleting the character
@@ -103,11 +115,13 @@ Feature: Keeping several characters
         And I open my characters
         Then my only character is "Kael"
 
+    @wip
     Scenario: Thinking better of deleting keeps the character
         When I delete "Mira"
         And I decide against deleting the character
         Then my characters are listed as "Kael" and "Mira"
 
+    @wip
     Scenario: Exporting and deleting in one go
         When I delete "Mira"
         Then I can choose between "Delete", "Export, then delete" and "Cancel"
@@ -115,6 +129,7 @@ Feature: Keeping several characters
         Then a file named like "mira" should be downloaded
         And my only character is "Kael"
 
+    @wip
     Scenario: Deleting the open character opens the first in the list
         Given I also have the character "Zed"
         When I switch to "Mira"
@@ -122,6 +137,7 @@ Feature: Keeping several characters
         And I confirm deleting the character
         Then the character "Kael" should be displayed
 
+    @wip
     Scenario: Deleting my last character leaves me a blank one
         Given I have deleted "Mira"
         When I delete "Kael"
@@ -130,11 +146,13 @@ Feature: Keeping several characters
 
     # Two tabs
 
+    @wip
     Scenario: Two tabs can show different characters
         Given "Mira" is open in another tab
         When I reload the page
         Then the character "Kael" should be displayed
 
+    @wip
     Scenario: Changes to different characters do not conflict
         Given "Mira" is open in another tab
         When I change my tier to 4
@@ -142,12 +160,14 @@ Feature: Keeping several characters
         Then I am not warned about conflicting changes
         And I am not offered a newer version
 
+    @wip
     Scenario: A character deleted in another tab leaves this one
         Given "Mira" is open in another tab
         When "Kael" is deleted in the other tab
         Then I am told that "Kael" was deleted
         And the character "Mira" should be displayed
 
+    @wip
     Scenario: Exporting and deleting in another tab includes what I just changed here
         Given "Mira" is open in another tab
         When I change my tier to 4
@@ -156,6 +176,7 @@ Feature: Keeping several characters
 
     # Damaged data
 
+    @wip
     Scenario: A damaged character does not take the others with it
         Given the stored data of "Mira" is the unreadable text "garbled save"
         When I reload the page
@@ -163,6 +184,7 @@ Feature: Keeping several characters
         And I should be asked what to do with the unreadable character
         And the kept unreadable data should be "garbled save"
 
+    @wip
     Scenario: Two damaged characters are both kept
         Given the stored data of "Kael" is the unreadable text "garbled Kael"
         And the stored data of "Mira" is the unreadable text "garbled Mira"

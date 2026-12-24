@@ -33,15 +33,6 @@ export class TestStorageHelper {
     return character;
   }
 
-  async getUnreadableBackup(): Promise<unknown> {
-    return await this.page.evaluate(async () => {
-      if (!window.__testStorage) {
-        throw new Error("Test storage API not available. Make sure the app has loaded.");
-      }
-      return await window.__testStorage.loadCorruptedCharacterBackup();
-    });
-  }
-
   async clearStorage(): Promise<void> {
     await this.page.evaluate(async () => {
       if (!window.__testStorage) {

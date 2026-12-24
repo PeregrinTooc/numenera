@@ -1,5 +1,7 @@
 import { setWorldConstructor, World, IWorldOptions, setDefaultTimeout } from "@cucumber/cucumber";
 import { BrowserContext, Page } from "@playwright/test";
+import { resolveDevice } from "./device.js";
+import { createDsls } from "./dsls.js";
 import { TestStorageHelper } from "./testStorageHelper.js";
 import { SetupDsl } from "./setup.js";
 import type { ClockDriver } from "./clockDriver.js";
@@ -30,8 +32,14 @@ import type { PwaDsl } from "./pwa.js";
 import type { PortraitDsl } from "./portrait.js";
 import type { TabConflictDsl } from "./tabConflict.js";
 import type { ContinuingNoticeDsl } from "./continuingNotice.js";
+import type { CharacterSeedDsl } from "./characterSeed.js";
+import type { CharactersDsl } from "./characters.js";
+import type { CharacterFilesDsl } from "./characterFiles.js";
 
 setDefaultTimeout(30000);
+
+/** The device profile this run emulates. */
+export const DEVICE = resolveDevice(process.env.DEVICE);
 
 export interface CustomWorld extends World {
   context?: BrowserContext;
@@ -66,6 +74,11 @@ export interface CustomWorld extends World {
   portrait: PortraitDsl;
   tabConflict: TabConflictDsl;
   continuingNotice: ContinuingNoticeDsl;
+  characterSeed: CharacterSeedDsl;
+  characters: CharactersDsl;
+  characterFiles: CharacterFilesDsl;
+  /** Points the scenario at `page`: every DSL starts afresh on it. */
+  useTab(page: Page): void;
 }
 
 export class CustomWorldConstructor extends World implements CustomWorld {
@@ -101,9 +114,17 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   portrait!: PortraitDsl;
   tabConflict!: TabConflictDsl;
   continuingNotice!: ContinuingNoticeDsl;
+  characterSeed!: CharacterSeedDsl;
+  characters!: CharactersDsl;
+  characterFiles!: CharacterFilesDsl;
 
   constructor(options: IWorldOptions) {
     super(options);
+  }
+
+  useTab(page: Page): void {
+    this.page = page;
+    Object.assign(this, createDsls(page, DEVICE));
   }
 }
 

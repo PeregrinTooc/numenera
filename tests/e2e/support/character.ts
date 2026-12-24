@@ -218,6 +218,11 @@ export class CharacterDsl {
     await this.valueEditor.confirmWithoutWaitingForSave();
   }
 
+  /** Returns with the edit still waiting for the auto-save, as it is right after a person made it. */
+  async changeTier(tier: number): Promise<void> {
+    await this.changeBasicInfoWithoutWaitingForSave("tier", String(tier));
+  }
+
   async changeStat(stat: string, field: string, value: number): Promise<void> {
     await this.change(statLabel(stat, field), String(value));
   }
