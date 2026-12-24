@@ -1,12 +1,13 @@
 import {
   loadCharacterState,
-  loadRawCharacterState,
+  listStoredCharacters,
   saveCharacterState,
   saveCorruptedCharacterBackup,
-  loadCorruptedCharacterBackup,
+  loadCorruptedCharacterBackups,
   deleteCorruptedCharacterBackup,
   getVersionHistory,
 } from "@/storage/storageFactory";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { ModalService } from "@/services/modalService";
 import { downloadTextFile } from "@/utils/downloadFile";
 import { logger } from "@/utils/logger";
@@ -17,6 +18,7 @@ import {
   keepUnreadableCharacter,
   offerUnreadableBackup,
 } from "./unreadableCharacter";
+import { firstCharacterData } from "./firstCharacterData";
 import { VersionState } from "@/services/versionState";
 import { VersionHistoryService } from "@/services/versionHistoryService";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
@@ -46,7 +48,7 @@ function registerUnloadFlush(ctx: AppContext): void {
 /** Re-render the sheet from storage (or the default character) when the language changes. */
 function registerLanguageChangeRender(ctx: AppContext): void {
   onLanguageChanged(async () => {
-    const storedCharacter = await loadCharacterState();
+    const storedCharacter = await loadCharacterState(FIRST_CHARACTER_ID);
     if (storedCharacter) {
       void ctx.actions.renderCharacterSheet(storedCharacter);
     } else {
@@ -61,13 +63,13 @@ function registerLanguageChangeRender(ctx: AppContext): void {
  * it is never deleted here.
  */
 async function loadInitialCharacter(): Promise<{ character: Character; stored: Character | null }> {
-  const rawStored = await loadRawCharacterState();
+  const rawStored = firstCharacterData(await listStoredCharacters());
 
   let stored: Character | null = null;
   if (isUnreadableCharacter(rawStored)) {
     await keepUnreadableCharacter(rawStored, {
-      saveBackup: saveCorruptedCharacterBackup,
-      persistDefault: () => saveCharacterState(FULL_CHARACTER),
+      saveBackup: (raw) => saveCorruptedCharacterBackup(FIRST_CHARACTER_ID, raw),
+      persistDefault: () => saveCharacterState(FIRST_CHARACTER_ID, FULL_CHARACTER),
       warn: (message, detail) => logger.warn(message, detail),
       reportFailure: reportStorageWriteFailure,
     });
@@ -80,8 +82,8 @@ async function loadInitialCharacter(): Promise<{ character: Character; stored: C
 /** While a kept copy of unreadable data exists, ask what to do with it on every load. */
 async function offerKeptUnreadableBackup(ctx: AppContext): Promise<void> {
   await offerUnreadableBackup({
-    loadBackup: loadCorruptedCharacterBackup,
-    deleteBackup: deleteCorruptedCharacterBackup,
+    loadBackup: async () => firstCharacterData(await loadCorruptedCharacterBackups()),
+    deleteBackup: () => deleteCorruptedCharacterBackup(FIRST_CHARACTER_ID),
     download: (filename, content) =>
       downloadTextFile(filename, content, "application/json", ctx.clock),
     showChoice: (handlers) => ModalService.openUnreadableCharacterModal(handlers),
@@ -98,7 +100,7 @@ async function initVersionHistory(
   initialCharacter: Character,
   stored: Character | null
 ): Promise<void> {
-  const versionHistory = await getVersionHistory();
+  const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
   const versions = await versionHistory.getAllVersions();
 
   // Must complete before VersionState is constructed below, so it sees the

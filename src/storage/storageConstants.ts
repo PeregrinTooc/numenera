@@ -17,11 +17,12 @@
  */
 export const SCHEMA_VERSION = "1.0.0";
 
+/** Base of the `characterKey` a character is stored under in localStorage. */
 export const STORAGE_KEY = "numenera-character-state";
 
 /**
- * localStorage key for the copy of an unreadable character (localStorage fallback only;
- * IndexedDB keeps its copy as a second record in the character store).
+ * Base of the localStorage key for the copy of an unreadable character (localStorage
+ * fallback only; IndexedDB keeps its copies as further records in the character store).
  */
 export const UNREADABLE_BACKUP_STORAGE_KEY = "numenera-character-unreadable-backup";
 

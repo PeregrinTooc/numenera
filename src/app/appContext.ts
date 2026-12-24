@@ -1,6 +1,7 @@
 import { ExportManager } from "@/storage/exportManager";
 import { AutoSaveService } from "@/services/autoSaveService";
 import { SaveIndicator } from "@/components/SaveIndicator";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { saveCharacterState } from "@/storage/storageFactory";
 import type { CharacterSheet } from "@/components/CharacterSheet";
 import type { VersionNavigator } from "@/components/VersionNavigator";
@@ -67,7 +68,7 @@ export function createAppContext(): AppContext {
       const character = ctx.versionState?.isViewingOldVersion()
         ? ctx.versionState.getLatestCharacter()
         : ctx.characterStore.get();
-      await saveCharacterState(character);
+      await saveCharacterState(FIRST_CHARACTER_ID, character);
     }, clock),
     saveIndicator: new SaveIndicator(),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },

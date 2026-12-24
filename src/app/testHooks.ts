@@ -3,8 +3,10 @@ import {
   loadCharacterState,
   clearCharacterState,
   getVersionHistory,
-  loadCorruptedCharacterBackup,
+  loadCorruptedCharacterBackups,
 } from "@/storage/storageFactory";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
+import { firstCharacterData } from "./firstCharacterData";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 import type { CharacterVersion } from "@/types/versionHistory";
@@ -16,10 +18,10 @@ import type { AutoSaveService } from "@/services/autoSaveService";
 declare global {
   interface Window {
     __testStorage?: {
-      saveCharacterState: typeof saveCharacterState;
-      loadCharacterState: typeof loadCharacterState;
+      saveCharacterState: (character: Character) => Promise<void>;
+      loadCharacterState: () => Promise<Character | null>;
       clearCharacterState: () => Promise<void>;
-      loadCorruptedCharacterBackup: typeof loadCorruptedCharacterBackup;
+      loadCorruptedCharacterBackup: () => Promise<unknown>;
     };
     __testVersionHistory?: {
       createVersions: (versions: { character: Character; description: string }[]) => Promise<void>;
@@ -52,31 +54,32 @@ export function markBootComplete(): void {
 /** Expose storage, version-history and auto-save APIs for E2E tests (dev and production). */
 export function installTestHooks(ctx: AppContext): void {
   window.__testStorage = {
-    saveCharacterState,
-    loadCharacterState,
-    loadCorruptedCharacterBackup,
+    saveCharacterState: (character) => saveCharacterState(FIRST_CHARACTER_ID, character),
+    loadCharacterState: () => loadCharacterState(FIRST_CHARACTER_ID),
+    loadCorruptedCharacterBackup: async () =>
+      firstCharacterData(await loadCorruptedCharacterBackups()),
     clearCharacterState: async () => {
       localStorage.clear();
       // Through the real adapter, so whichever backend is active (IndexedDB or
       // the localStorage fallback) is the one cleared.
-      await clearCharacterState();
+      await clearCharacterState(FIRST_CHARACTER_ID);
     },
   };
 
   window.__testVersionHistory = {
     createVersions: async (versions) => {
-      const versionHistory = await getVersionHistory();
+      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
       for (const { character, description } of versions) {
         await versionHistory.saveVersion(character, description, ctx.clock.now());
       }
       await ctx.actions.updateVersionNavigator(true);
     },
     getAllVersions: async () => {
-      const versionHistory = await getVersionHistory();
+      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
       return await versionHistory.getAllVersions();
     },
     clearVersions: async () => {
-      const versionHistory = await getVersionHistory();
+      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
       await versionHistory.clear();
 
       await ctx.actions.updateVersionNavigator(true);
