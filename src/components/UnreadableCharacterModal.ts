@@ -3,7 +3,6 @@
 import { html, nothing, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
 import { ModalBehavior } from "@/services/modalBehavior";
-import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 
 /** Which of several questions, asked one after the other, this one is. */
 interface Progress {
@@ -37,13 +36,6 @@ export class UnreadableCharacterModal extends ModalBehavior {
     super({ onConfirm: config.onDownload, onCancel: config.onLater });
     this.onDiscard = config.onDiscard;
     this.progress = config.progress;
-  }
-
-  protected handleKeyDown(e: KeyboardEvent): void {
-    super.handleKeyDown(e);
-    if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="unreadable-modal"]');
-    }
   }
 
   private renderProgress(): TemplateResult | typeof nothing {

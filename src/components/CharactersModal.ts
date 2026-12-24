@@ -2,7 +2,6 @@
 
 import { html, nothing, type TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
-import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import { ModalBehavior } from "@/services/modalBehavior";
 import type { CharacterId } from "@/storage/characterId";
 import type { Character } from "@/types/character";
@@ -43,9 +42,6 @@ export class CharactersModal extends ModalBehavior {
       return;
     }
     super.handleKeyDown(e);
-    if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="characters-modal"]');
-    }
   }
 
   /** While a menu is open, a click next to it closes the menu and does nothing else. */

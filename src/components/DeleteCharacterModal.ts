@@ -2,7 +2,6 @@
 
 import { html, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
-import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import { ModalBehavior } from "@/services/modalBehavior";
 import { shownName } from "./CharactersModal";
 
@@ -17,13 +16,6 @@ export interface DeleteCharacterModalConfig {
 export class DeleteCharacterModal extends ModalBehavior {
   constructor(private readonly config: DeleteCharacterModalConfig) {
     super({ onConfirm: config.onDelete, onCancel: config.onCancel });
-  }
-
-  protected handleKeyDown(e: KeyboardEvent): void {
-    super.handleKeyDown(e);
-    if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="delete-character-modal"]');
-    }
   }
 
   render(): TemplateResult {

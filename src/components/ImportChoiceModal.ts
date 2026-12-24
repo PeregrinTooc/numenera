@@ -2,7 +2,6 @@
 
 import { html, type TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
-import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import { ModalBehavior } from "@/services/modalBehavior";
 import type { CharacterId } from "@/storage/characterId";
 import type { Character } from "@/types/character";
@@ -21,13 +20,6 @@ interface ImportChoiceModalConfig {
 export class ImportChoiceModal extends ModalBehavior {
   constructor(private readonly config: ImportChoiceModalConfig) {
     super({ onConfirm: config.onAddCopy, onCancel: config.onCancel });
-  }
-
-  protected handleKeyDown(e: KeyboardEvent): void {
-    super.handleKeyDown(e);
-    if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="import-choice-modal"]');
-    }
   }
 
   render(): TemplateResult {

@@ -3,7 +3,6 @@
 import { html, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
 import { ModalBehavior } from "@/services/modalBehavior";
-import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 
 interface LayoutChoiceModalConfig {
   onKeep: () => void;
@@ -14,13 +13,6 @@ interface LayoutChoiceModalConfig {
 export class LayoutChoiceModal extends ModalBehavior {
   constructor(config: LayoutChoiceModalConfig) {
     super({ onConfirm: config.onUseImported, onCancel: config.onKeep });
-  }
-
-  protected handleKeyDown(e: KeyboardEvent): void {
-    super.handleKeyDown(e);
-    if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="layout-choice-modal"]');
-    }
   }
 
   render(): TemplateResult {

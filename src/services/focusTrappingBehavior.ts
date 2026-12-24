@@ -1,9 +1,8 @@
 export class FocusTrappingBehavior {
-  static handleTabKey(e: KeyboardEvent, modalSelector: string): void {
-    const modalContent = document.querySelector(modalSelector);
-    if (!modalContent) return;
-
-    const focusableElements = modalContent.querySelectorAll(
+  /** Keeps Tab inside the element that listens for the key: the modal with its backdrop. */
+  static handleTabKey(e: KeyboardEvent): void {
+    const modal = e.currentTarget as HTMLElement;
+    const focusableElements = modal.querySelectorAll(
       'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
     );
     const focusableArray = Array.from(focusableElements) as HTMLElement[];
