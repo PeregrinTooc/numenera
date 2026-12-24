@@ -31,6 +31,8 @@ export class BasicInfo {
 
     const reader = new FileReader();
     reader.onload = () => this.onFieldUpdate("portrait", reader.result as string);
+    // Reading can outlast the character the picture was picked for
+    window.addEventListener("character-opened", () => (reader.onload = null), { once: true });
     reader.readAsDataURL(file);
   }
 

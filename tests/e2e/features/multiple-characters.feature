@@ -67,6 +67,16 @@ Feature: Keeping several characters
         When I switch to "Kael"
         Then I am on the latest version
 
+    Scenario: A version restored on a full storage is saved before I switch
+        Given "Kael" has a history of 3 versions
+        And the browser storage is full
+        When I go to version 1
+        And I restore this version
+        And the browser storage works again
+        And I switch to "Mira"
+        And I switch to "Kael"
+        Then my character sheet shows my Shins as 49
+
     Scenario: The character I used last opens next time
         When I switch to "Mira"
         And I reopen the app

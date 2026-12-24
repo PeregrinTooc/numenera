@@ -23,6 +23,13 @@ When("I import a character file with tier {int}", async function (this: CustomWo
   await this.characterImport.importsCharacterWithTier(tier);
 });
 
+When(
+  "I import a character file with an attack that has no modifier",
+  async function (this: CustomWorld) {
+    await this.characterImport.importsCharacterWithIncompleteAttack();
+  }
+);
+
 Then(
   "the tier should have been adjusted to {string}",
   async function (this: CustomWorld, tier: string) {

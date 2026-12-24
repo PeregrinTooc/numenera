@@ -1,5 +1,6 @@
 import { html, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
+import { FocusTrappingBehavior } from "./focusTrappingBehavior";
 
 export interface BaseModalConfig {
   onConfirm: () => void;
@@ -41,6 +42,8 @@ export class ModalBehavior {
     if (e.key === "Escape") {
       e.preventDefault();
       this.handleCancel();
+    } else if (e.key === "Tab") {
+      FocusTrappingBehavior.handleTabKey(e);
     }
   }
 }

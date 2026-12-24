@@ -45,16 +45,16 @@ interface ICharacterStorage {
 A `CharacterId` (`src/storage/characterId.ts`) names a character on this device; it is
 not part of the character. `FIRST_CHARACTER_ID` (`"current"`) is the character from
 before there were several, and its data keeps the names it always had. Every other id
-is a UUID and adds a suffix:
+is 32 random hex digits (`createCharacterId()`) and adds a suffix:
 
-| What                              | First character                        | Every further character                       |
-| --------------------------------- | -------------------------------------- | --------------------------------------------- |
-| Record in `numenera-character-db` | `current`                              | `<uuid>`                                      |
-| Unreadable copy in the same store | `unreadable-backup`                    | `unreadable-backup:<uuid>`                    |
-| localStorage fallback             | `numenera-character-state`             | `numenera-character-state:<uuid>`             |
-| Unreadable copy in localStorage   | `numenera-character-unreadable-backup` | `numenera-character-unreadable-backup:<uuid>` |
-| Version history database          | `numenera-version-history-db`          | `numenera-version-history-db-<uuid>`          |
-| Export file handle                | `lastExportFileHandle`                 | `lastExportFileHandle:<uuid>`                 |
+| What                              | First character                        | Every further character                     |
+| --------------------------------- | -------------------------------------- | ------------------------------------------- |
+| Record in `numenera-character-db` | `current`                              | `<id>`                                      |
+| Unreadable copy in the same store | `unreadable-backup`                    | `unreadable-backup:<id>`                    |
+| localStorage fallback             | `numenera-character-state`             | `numenera-character-state:<id>`             |
+| Unreadable copy in localStorage   | `numenera-character-unreadable-backup` | `numenera-character-unreadable-backup:<id>` |
+| Version history database          | `numenera-version-history-db`          | `numenera-version-history-db-<id>`          |
+| Export file handle                | `lastExportFileHandle`                 | `lastExportFileHandle:<id>`                 |
 
 - A character that is damaged again while a copy of it is kept gets one more copy, with a
   number behind its id: `unreadable-backup:current-2`.

@@ -233,6 +233,8 @@ navigation call each other through `ctx.actions`, so there is no import cycle.
 | `appContext.ts`            | `AppContext` / `OpenCharacter` types and `createAppContext()`          |
 | `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`                                    |
 | `initialCharacter.ts`      | Decides which character the app opens on                               |
+| `setAsideUnreadable.ts`    | Moves characters that cannot be read to copies of their own            |
+| `askAboutUnreadable.ts`    | Asks what to do with each of these copies, one at a time               |
 | `openCharacter.ts`         | Leaves the open character and opens another                            |
 | `characterList.ts`         | Opens the Characters list and does what is chosen in it                |
 | `storedCharacters.ts`      | Reads the stored characters: all that can be shown, one, their number  |
@@ -241,7 +243,7 @@ navigation call each other through `ctx.actions`, so there is no import cycle.
 | `renderCharacterSheet.ts`  | Shows a character on the sheet, which it creates on first use          |
 | `recordEdit.ts`            | Reports every edit to history and auto-save                            |
 | `conflictDetection.ts`     | Sets up multi-tab conflict detection: unrecorded edits can conflict    |
-| `versionBanner.ts`         | Old-version warning banner and read-only button state                  |
+| `versionBanner.ts`         | Old-version warning banner, with return and restore                    |
 | `deleteCharacter.ts`       | Deletes a character, and follows a deletion in another tab             |
 | `notice.ts`                | Shows and hides a notice in the corner                                 |
 | `continuingNotice.ts`      | Notice that an edit continues from an old version                      |
@@ -357,7 +359,7 @@ Hierarchical component organization provides:
 **Shared modal behavior for confirming, cancelling, keyboard shortcuts and focus trapping, in small pieces a modal picks from.**
 
 ```typescript
-// Base class: confirm, cancel, backdrop click, Escape
+// Base class: confirm, cancel, backdrop click, Escape, Tab
 export class ModalBehavior {
   protected handleConfirm(): void;
   protected handleCancel(): void;
@@ -365,9 +367,14 @@ export class ModalBehavior {
   protected handleKeyDown(e: KeyboardEvent): void;
 }
 
-// Keeps Tab and Shift+Tab inside the modal the selector finds
+// Keeps Tab and Shift+Tab inside the element that listens for the key
 export class FocusTrappingBehavior {
-  static handleTabKey(e: KeyboardEvent, modalSelector: string): void;
+  static handleTabKey(e: KeyboardEvent): void;
+}
+
+// The frame of a question: title, message, and a button per answer
+export abstract class ChoiceModal extends ModalBehavior {
+  protected renderChoice(choice: Choice): TemplateResult;
 }
 
 // The cancel and confirm icon buttons
@@ -399,7 +406,8 @@ export class ModalContainer {
 
 ### Components Using Modal System
 
-These extend `ModalBehavior` and use `FocusTrappingBehavior`:
+These extend `ModalBehavior`, which brings the focus trap. The four that ask a question
+(layout, import, delete, unreadable copy) do so through `ChoiceModal`:
 
 | Component                  | Purpose                                                 | Buttons                | Opened by                                     |
 | -------------------------- | ------------------------------------------------------- | ---------------------- | --------------------------------------------- |
@@ -509,6 +517,20 @@ opened. A replaced one is opened, also when it is open already: that records its
 edits and leaves an old version. The import then follows as one more change, so it can be
 undone and the history goes on. The first character of the file stays open.
 
+A file for one character holds `character`, `layout` and `sectionColumns` next to its
+header; a file for several holds a list of the same under `characters`
+(`src/storage/characterFile.ts`). So older versions of the app still read a file for one,
+and answer one for several with "no character data". Files carry no id: import matches by
+name.
+
+### Next to an Older Version of the App
+
+A tab may still run the app from before there were several characters. It knows only the
+first one, `current`, and shares its storage, which is why nothing was moved and no
+database version was raised. It may offer a newer version when another tab records some
+other character; reloading is harmless. If it edits the first character after that was
+deleted, the character is stored again.
+
 ### The Open Character
 
 `ctx.openCharacter` holds everything else that belongs to one character: its id,
@@ -520,13 +542,28 @@ from other tabs), its export file and its layout store. `openCharacter(ctx, id)`
    is written, and waiting edits are recorded in its own history. If the save fails,
    or an earlier one has failed and does so again, the character stays open.
 2. The next one is loaded. If the user edited the old one meanwhile, step 1 repeats.
-3. Both `ctx.openCharacter` and the sheet change without a wait in between.
+3. Both `ctx.openCharacter` and the sheet change without a wait in between. If the next
+   one cannot be shown, the character before is put back, so that the next edit goes to
+   the right one. Only a character that was shown is remembered as the last one opened.
 
 Calls run one after the other. A character without a readable history, as in a
 browser without IndexedDB, opens with `history: null` and can be edited and saved.
 
 The app opens on this tab's own character (sessionStorage), else the last one opened
-on this device (localStorage), else the first by name (`initialCharacter.ts`).
+on this device (localStorage), else the first by name (`initialCharacter.ts`). If that
+one cannot be opened, or another tab has just deleted it, the next one is tried.
+
+### Repairing What Is Read
+
+Stored characters and files are untrusted. `sanitizeCharacter()` repairs both from one
+table of repairs per type (`sanitizeItems.ts`, `sanitizeSections.ts`). `RepairsOf<T>` makes
+a field without a repair a compile error, so the sheet can rely on every field it shows.
+
+### Exporting While Saving Fails
+
+An export reads the stored character, which may be newer than what this tab holds. The
+open character is taken from memory when it cannot be saved (`characterToExport()`), as a
+full storage is when a file is needed most.
 
 ### Deleting a Character
 
@@ -599,7 +636,7 @@ wrong order after the drop.
 ### Decision
 
 **Which layout a character uses is decided in one place, where it is opened
-(`prepareCharacter()` in `src/app/openCharacter.ts`). Everything else is handed a
+(`exportParts()` in `src/app/openCharacter.ts`). Everything else is handed a
 `LayoutStore` and does not know the answer.**
 
 ### What Is Undecided

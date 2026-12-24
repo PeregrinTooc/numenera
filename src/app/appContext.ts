@@ -81,14 +81,10 @@ export function createAppContext(): AppContext {
     versionWarningBanner: null,
     compareView: null,
     clock,
-    autoSaveService: new AutoSaveService(async () => {
-      const { writer, history } = getOpenCharacter(ctx);
-      // Storage holds the latest character, also while an old version is on screen
-      const character = history?.state.isViewingOldVersion()
-        ? history.state.getLatestCharacter()
-        : ctx.characterStore.get();
-      await writer.save(character);
-    }, clock),
+    autoSaveService: new AutoSaveService(
+      async () => getOpenCharacter(ctx).writer.save(latestCharacter(ctx)),
+      clock
+    ),
     saveIndicator: new SaveIndicator(),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },
   };
@@ -98,4 +94,10 @@ export function createAppContext(): AppContext {
 export function getOpenCharacter(ctx: AppContext): OpenCharacter {
   if (!ctx.openCharacter) throw new Error("No character is open yet");
   return ctx.openCharacter;
+}
+
+/** The open character with every edit, also while an old version is on screen. */
+export function latestCharacter(ctx: AppContext): Character {
+  const state = getOpenCharacter(ctx).history?.state;
+  return state?.isViewingOldVersion() ? state.getLatestCharacter() : ctx.characterStore.get();
 }

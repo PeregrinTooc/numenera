@@ -38,7 +38,7 @@ interface PreparedCharacter {
  *
  * Calls run one after the other, so the last one decides what is on screen. Rejects, and
  * leaves the open character where it is, when its edits cannot be saved or `id` cannot be
- * loaded.
+ * loaded or shown.
  */
 export function openCharacter(
   ctx: AppContext,
@@ -52,6 +52,18 @@ export function openCharacter(
       isNew: newCharacter !== undefined,
     }))
   );
+}
+
+/** Give up what the user did to the open character since it was last saved, and show it as stored. */
+export function returnToStored(ctx: AppContext): Promise<void> {
+  return inTurn(ctx, () => {
+    const { id } = getOpenCharacter(ctx);
+    return replaceOpenCharacter(ctx, dropEdits, async () => ({
+      id,
+      character: await loadStoredCharacter(id),
+      isNew: false,
+    }));
+  });
 }
 
 /**
@@ -70,7 +82,7 @@ export function leaveDeletedCharacter(
     await remove();
     if (!next) return false;
 
-    await replaceOpenCharacter(ctx, dropEdits, () => Promise.resolve(next));
+    await replaceOpenCharacter(ctx, dropEditsOfDeleted, () => Promise.resolve(next));
     return true;
   });
 }
@@ -123,8 +135,12 @@ async function settleEdits(ctx: AppContext): Promise<void> {
 
 async function dropEdits(ctx: AppContext): Promise<void> {
   ctx.autoSaveService.discard();
-  ctx.saveIndicator.clearError();
   await ctx.openCharacter?.history?.service.discardBuffer();
+}
+
+async function dropEditsOfDeleted(ctx: AppContext): Promise<void> {
+  ctx.saveIndicator.clearError();
+  await dropEdits(ctx);
 }
 
 function hasUnsettledEdits(ctx: AppContext): boolean {
@@ -167,20 +183,32 @@ async function prepareCharacter(
   };
 }
 
-async function showInstead(
-  ctx: AppContext,
-  { character, parts }: PreparedCharacter
-): Promise<void> {
+/** Rejects when `next` cannot be shown; what was on screen before is put back then. */
+async function showInstead(ctx: AppContext, next: PreparedCharacter): Promise<void> {
+  const before = ctx.openCharacter && {
+    character: ctx.characterStore.get(),
+    parts: ctx.openCharacter,
+  };
+  try {
+    await show(ctx, next);
+  } catch (error) {
+    if (before) await show(ctx, before);
+    else ctx.openCharacter = null;
+    throw error;
+  }
+
   closeCompareView(ctx);
   hideContinuingNotice();
+  rememberOpenedCharacter(next.parts.id);
+  window.dispatchEvent(new CustomEvent("character-opened"));
+  void next.parts.exportManager.whenReady().then(() => syncExportButtons(ctx));
+}
 
+async function show(ctx: AppContext, { character, parts }: PreparedCharacter): Promise<void> {
   ctx.openCharacter = parts;
   window.__versionHistoryService = parts.history?.service ?? null;
-  rememberOpenedCharacter(parts.id);
 
   ctx.currentSheet?.useLayoutStore(parts.layoutStore);
   await ctx.actions.renderCharacterSheet(character, true);
   await ctx.actions.updateVersionNavigator(false);
-  window.dispatchEvent(new CustomEvent("character-opened"));
-  void parts.exportManager.whenReady().then(() => syncExportButtons(ctx));
 }

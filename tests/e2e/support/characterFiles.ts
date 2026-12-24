@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
 import type { Character } from "@/types/character";
 import { DEFAULT_LAYOUT } from "@/types/layout";
@@ -24,9 +24,9 @@ interface CharacterFile {
   opens: string;
 }
 
-function namesIn(content: unknown): string[] {
+function charactersIn(content: unknown): Character[] {
   const { characters } = content as { characters: { character: Character }[] };
-  return characters.map(({ character }) => character.name);
+  return characters.map(({ character }) => character);
 }
 
 function fileWithOne(name: string, changes: Partial<Character> = {}): CharacterFile {
@@ -93,12 +93,18 @@ export class CharacterFilesDsl {
     await this.list.exportAll();
     const { filename, data } = await this.exports.savedFile();
     const content: unknown = JSON.parse(data);
-    this.file = { filename, content, opens: namesIn(content)[0] };
+    this.file = { filename, content, opens: charactersIn(content)[0].name };
   }
 
   async importsFileOnOtherDevice(): Promise<void> {
     this.otherDevice = this.dslsFor(await this.files.openOtherDevice());
     await this.otherDevice.characterFiles.importsWithoutQuestion(this.currentFile());
+  }
+
+  expectFileHolds(name: string, tier: number): void {
+    expect(charactersIn(this.currentFile().content)).toContainEqual(
+      expect.objectContaining({ name, tier })
+    );
   }
 
   async expectAskedAbout(name: string): Promise<void> {

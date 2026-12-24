@@ -47,6 +47,13 @@ When("I import that file on another device", async function (this: CustomWorld) 
 });
 
 Then(
+  "that file holds {string} with tier {int}",
+  function (this: CustomWorld, name: string, tier: number) {
+    this.characterFiles.expectFileHolds(name, tier);
+  }
+);
+
+Then(
   "I am asked whether to replace {string} or add a copy",
   async function (this: CustomWorld, name: string) {
     await this.characterFiles.expectAskedAbout(name);
