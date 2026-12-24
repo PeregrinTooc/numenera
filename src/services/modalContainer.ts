@@ -16,6 +16,12 @@ export class ModalContainer {
     return this.container;
   }
 
+  /** False while another dialog, opened later, covers this one. */
+  isOnTop(): boolean {
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')];
+    return this.container.contains(dialogs[dialogs.length - 1]);
+  }
+
   remove(): void {
     window.removeEventListener("character-opened", this.remove);
     if (this.container.parentNode) {

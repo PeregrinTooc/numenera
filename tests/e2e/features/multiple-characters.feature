@@ -161,6 +161,23 @@ Feature: Keeping several characters
         Then I am told that "Kael" was deleted
         And the character "Mira" should be displayed
 
+    Scenario: A question I am asked stays when the open character is deleted in another tab
+        Given I also have the character "Zed"
+        And "Mira" is open in another tab
+        When I delete "Zed"
+        And "Kael" is deleted in the other tab
+        Then I am told that "Kael" was deleted
+        When I press the Escape key
+        Then my characters are listed as "Mira" and "Zed"
+
+    Scenario: A question about a character goes when that is deleted in another tab
+        Given I also have the character "Zed"
+        And "Mira" is open in another tab
+        When I delete "Zed"
+        And "Zed" is deleted in the other tab
+        Then I am no longer asked whether to delete a character
+        And my characters are listed as "Kael" and "Mira"
+
     Scenario: Going back to a page whose character was deleted meanwhile
         Given "Mira" is open in another tab
         When I leave the app for another page

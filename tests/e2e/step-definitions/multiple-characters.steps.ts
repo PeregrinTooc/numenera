@@ -99,6 +99,10 @@ When("I choose to export and then delete the character", async function (this: C
   await this.characters.exportsThenDeletes();
 });
 
+Then("I am no longer asked whether to delete a character", async function (this: CustomWorld) {
+  await this.characters.expectNotAskedToDelete();
+});
+
 Then("my only character is {string}", async function (this: CustomWorld, name: string) {
   await this.characters.expectListed([name]);
 });

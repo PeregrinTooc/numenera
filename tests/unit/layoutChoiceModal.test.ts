@@ -47,6 +47,15 @@ describe("LayoutChoiceModal", () => {
     expect(handlers.onKeep).toHaveBeenCalledOnce();
   });
 
+  it("goes with the character it was asked for, and changes nothing", () => {
+    const handlers = open();
+
+    window.dispatchEvent(new CustomEvent("character-opened"));
+
+    expect(byId("layout-choice-modal")).toBeNull();
+    expect(handlers.onUseImported).not.toHaveBeenCalled();
+  });
+
   it("focuses keeping the current layout as soon as it opens", () => {
     open();
 

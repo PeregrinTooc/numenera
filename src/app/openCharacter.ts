@@ -132,9 +132,9 @@ function hasUnsettledEdits(ctx: AppContext): boolean {
   return ctx.autoSaveService.hasUnsavedChanges() || unrecorded > 0;
 }
 
-/** Text being typed becomes an edit when its field loses the focus. */
+/** Text being typed on the sheet becomes an edit when its field loses the focus. */
 function finishTyping(): void {
-  (document.activeElement as HTMLElement | null)?.blur();
+  document.querySelector<HTMLElement>("#app :focus")?.blur();
 }
 
 /** The one place that decides which layout character `id` uses. */

@@ -16,6 +16,8 @@ import { listCharacters } from "./storedCharacters";
 export class CharacterList {
   /** Null while the list is closed. */
   private dialog: CharactersDialog | null = null;
+  /** What is asked on top of the list. */
+  private question: { characterId: CharacterId; close: () => void } | null = null;
   private isBusy = false;
 
   constructor(
@@ -33,6 +35,8 @@ export class CharacterList {
   async refresh(): Promise<void> {
     if (!this.dialog) return;
     const config = await this.describe();
+    const asksAbout = ({ id }: ListedCharacter): boolean => id === this.question?.characterId;
+    if (!config.characters.some(asksAbout)) this.closeQuestion();
     this.dialog?.update(config);
   }
 
@@ -77,18 +81,24 @@ export class CharacterList {
   }
 
   private askToDelete(character: ListedCharacter): void {
-    const closeQuestion = ModalService.openDeleteCharacterModal({
+    const close = ModalService.openDeleteCharacterModal({
       name: character.name,
       onDelete: () => backToList(() => deleteCharacter(this.ctx, character)),
       onExportThenDelete: () => backToList(() => exportThenDeleteCharacter(this.ctx, character)),
       onCancel: () => backToList(() => Promise.resolve()),
     });
+    this.question = { characterId: character.id, close };
     const backToList = (answer: () => Promise<void>): void =>
       void this.unlessBusy(async () => {
         await answer().catch(reportFailedDeletion);
-        closeQuestion();
+        this.closeQuestion();
         await this.refresh();
       });
+  }
+
+  private closeQuestion(): void {
+    this.question?.close();
+    this.question = null;
   }
 
   private importFile(): Promise<void> {

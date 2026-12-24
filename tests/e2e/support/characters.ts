@@ -93,4 +93,8 @@ export class CharactersDsl {
   async expectDeletionChoices(remove: string, exportFirst: string, cancel: string): Promise<void> {
     await this.list.expectDeletionChoices(remove, exportFirst, cancel);
   }
+
+  async expectNotAskedToDelete(): Promise<void> {
+    await this.list.expectNoDeletionQuestion();
+  }
 }

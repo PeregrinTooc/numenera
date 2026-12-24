@@ -109,11 +109,12 @@ export class ModalService {
   }
 
   /**
-   * Opens the modal asking whether an imported layout replaces the current
-   * one. Every choice closes it.
+   * Opens the modal asking whether an imported layout replaces the one of the
+   * open character. Every choice closes it.
    */
   static openLayoutChoiceModal(handlers: { onKeep: () => void; onUseImported: () => void }): void {
     const container = new ModalContainer();
+    container.removeWithCharacter();
     const closeAfter = closingAfter(container);
 
     const modal = new LayoutChoiceModal({
@@ -187,7 +188,7 @@ export class ModalService {
       update: (changed) => {
         modal.update(changed);
         // The element that had the focus may be gone with its row
-        if (document.activeElement === document.body) focus();
+        if (document.activeElement === document.body && container.isOnTop()) focus();
       },
       close: () => container.remove(),
     };

@@ -24,6 +24,7 @@ export interface CharacterListDriver {
   expectOnlyOneMarkedOpen(name: string): Promise<void>;
   expectDescribed(name: string, description: string): Promise<void>;
   expectDeletionChoices(remove: string, exportFirst: string, cancel: string): Promise<void>;
+  expectNoDeletionQuestion(): Promise<void>;
 }
 
 function exactly(text: string): RegExp {
@@ -147,5 +148,9 @@ export class PlaywrightCharacterListDriver implements CharacterListDriver {
     await expect(this.deletionQuestion.getByTestId("delete-confirm")).toHaveText(remove);
     await expect(this.deletionQuestion.getByTestId("delete-export")).toHaveText(exportFirst);
     await expect(this.deletionQuestion.getByTestId("delete-cancel")).toHaveText(cancel);
+  }
+
+  async expectNoDeletionQuestion(): Promise<void> {
+    await expect(this.deletionQuestion).toBeHidden();
   }
 }

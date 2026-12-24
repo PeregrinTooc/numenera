@@ -14,6 +14,7 @@ import {
 } from "@/storage/storageFactory";
 import { MockBroadcastChannel } from "../factories/mockBroadcastChannel";
 import {
+  askToDelete,
   find,
   holdHistory,
   inRow,
@@ -171,6 +172,62 @@ describe("a character is deleted in another tab", () => {
 
     await vi.waitFor(() => expect(listedNames()).toEqual(["Mira"]));
     expect(inRow(mira, "character-open").getAttribute("aria-current")).toBe("true");
+  });
+
+  describe("while a question is on top of the list", () => {
+    let zed: CharacterId;
+
+    beforeEach(async () => {
+      zed = await storeCharacter("Zed");
+      await openList();
+    });
+
+    afterEach(() => {
+      find("delete-cancel")?.click();
+    });
+
+    async function deleteElsewhere(id: CharacterId, name: string): Promise<void> {
+      await deleteInOtherTab(id);
+      tellThisTab(id, name);
+      await vi.waitFor(() => expect(inRow(id, "character-open")).toBeNull());
+    }
+
+    function pressEscape(): void {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+      );
+    }
+
+    it("leaves the focus there, so that Escape answers the question", async () => {
+      askToDelete(zed);
+      await deleteElsewhere(kael, "Kael");
+      expect(document.activeElement).toBe(find("delete-cancel"));
+
+      pressEscape();
+
+      await vi.waitFor(() => expect(find("delete-character-modal")).toBeNull());
+      expect(listedNames()).toEqual(["Mira", "Zed"]);
+    });
+
+    it("does not take the focus to the list either when nothing has it", async () => {
+      askToDelete(zed);
+      find("delete-cancel")!.blur();
+
+      await deleteElsewhere(kael, "Kael");
+
+      expect(find("characters-modal")!.contains(document.activeElement)).toBe(false);
+    });
+
+    it.each([
+      ["the open one", () => kael, "Kael"],
+      ["another one", () => zed, "Zed"],
+    ])("takes the question away with the character it is about, %s", async (_, asked, name) => {
+      askToDelete(asked());
+      await deleteElsewhere(asked(), name);
+
+      expect(find("delete-character-modal")).toBeNull();
+      expect(find("characters-modal")!.contains(document.activeElement)).toBe(true);
+    });
   });
 
   it("takes it off the list when it is tapped before this tab has heard of it", async () => {
