@@ -21,6 +21,13 @@ When(
 );
 
 When(
+  "{string} is exported and then deleted in a window next to this one",
+  async function (this: CustomWorld, name: string) {
+    await this.tabConflict.exportsThenDeletesInOtherWindow(name);
+  }
+);
+
+When(
   "a name change to {string} is recorded in the other tab",
   async function (this: CustomWorld, name: string) {
     await this.tabConflict.recordsNameChangeInOtherTab(name);
@@ -66,5 +73,12 @@ Then(
   "the file downloaded there holds {string} with tier {int}",
   async function (this: CustomWorld, name: string, tier: number) {
     await this.tabConflict.expectDownloadedInOtherTab(name, tier);
+  }
+);
+
+Then(
+  "the file downloaded there holds the notes {string}",
+  async function (this: CustomWorld, notes: string) {
+    await this.tabConflict.expectNotesDownloadedInOtherTab(notes);
   }
 );

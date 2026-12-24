@@ -113,6 +113,10 @@ export class FileExportDsl {
     expect((await this.exportedFile()).character).toMatchObject({ name, tier });
   }
 
+  async expectDownloadHoldsNotes(notes: string): Promise<void> {
+    expect((await this.exportedFile()).character).toMatchObject({ textFields: { notes } });
+  }
+
   async expectFileOnDiskHolds(filename: string, name: string): Promise<void> {
     const { character } = JSON.parse(await this.disk.contentOf(filename)) as ExportedCharacterFile;
     expect(character.name).toBe(name);

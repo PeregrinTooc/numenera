@@ -175,6 +175,13 @@ Feature: Keeping several characters
         And "Kael" is exported and then deleted in the other tab
         Then the file downloaded there holds "Kael" with tier 4
 
+    Scenario: Exporting and deleting in a window next to this one includes text I was still typing
+        Given "Mira" is open in another tab
+        When I click my notes
+        And I type "Met Mira" in my notes
+        And "Kael" is exported and then deleted in a window next to this one
+        Then the file downloaded there holds the notes "Met Mira"
+
     # Damaged data
 
     Scenario: A damaged character does not take the others with it

@@ -11,19 +11,22 @@ import { registerUndoRedoShortcuts } from "./undoRedo";
 import type { AppContext } from "./appContext";
 
 /**
- * Flush a pending debounced save on unload so a last-moment edit is not lost.
- * Best effort: the save is initiated synchronously, but unload cannot await it.
- * pagehide covers mobile Safari / bfcache; a second flush is a no-op.
- * A hidden tab saves too: phones freeze it, and another tab may export the character.
+ * Save at once, not after the pause that follows an edit, whenever the user may be about to leave
+ * the page, so that a last-moment edit is not lost. Best effort: the save is initiated
+ * synchronously, but unload cannot await it. pagehide covers mobile Safari and the back/forward
+ * cache. A tab that is hidden, or whose window loses the focus, saves too: phones freeze the one,
+ * and the character may be exported or deleted next to the other. A field gives up the text being
+ * typed before the window gets its blur event.
  */
-function registerUnloadFlush(ctx: AppContext): void {
-  const flushAutoSaveOnUnload = (): void => {
+function registerSaveOnLeaving(ctx: AppContext): void {
+  const saveNow = (): void => {
     void ctx.autoSaveService.flush();
   };
-  window.addEventListener("beforeunload", flushAutoSaveOnUnload);
-  window.addEventListener("pagehide", flushAutoSaveOnUnload);
+  window.addEventListener("beforeunload", saveNow);
+  window.addEventListener("pagehide", saveNow);
+  window.addEventListener("blur", saveNow);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flushAutoSaveOnUnload();
+    if (document.visibilityState === "hidden") saveNow();
   });
 }
 
@@ -37,7 +40,7 @@ function registerLanguageChangeRender(ctx: AppContext): void {
 
 /** Boot sequence, run on DOMContentLoaded. */
 export async function bootstrap(ctx: AppContext): Promise<void> {
-  registerUnloadFlush(ctx);
+  registerSaveOnLeaving(ctx);
 
   await initI18n();
   registerLanguageChangeRender(ctx);

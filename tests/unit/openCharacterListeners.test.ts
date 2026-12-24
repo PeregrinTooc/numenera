@@ -4,6 +4,7 @@ import { changeLanguage } from "@/i18n/index";
 import type { CharacterId } from "@/storage/characterId";
 import { persistFileHandle } from "@/storage/fileHandleStore";
 import { FILE_HANDLES_DB_NAME } from "@/storage/storageConstants";
+import { loadCharacterState } from "@/storage/storageFactory";
 import { MockBroadcastChannel } from "../factories/mockBroadcastChannel";
 import {
   connectStoreHold,
@@ -88,6 +89,19 @@ describe("what the app listens to follows the open character", () => {
     vi.restoreAllMocks();
 
     await vi.waitFor(async () => expect(await storedTier(kael)).toBe(4));
+  });
+
+  it("turning to another window saves the text just typed, which its field gives up first", async () => {
+    const notes = find("character-notes") as HTMLTextAreaElement;
+    notes.focus();
+    notes.value = "Met Mira";
+
+    notes.blur();
+    window.dispatchEvent(new Event("blur"));
+
+    await vi.waitFor(async () =>
+      expect((await loadCharacterState(kael))?.textFields.notes).toBe("Met Mira")
+    );
   });
 
   it("changing the language keeps the open character, unsaved edits included", async () => {

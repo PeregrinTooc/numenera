@@ -56,14 +56,24 @@ export class TabConflictDsl {
   }
 
   async exportsThenDeletesInOtherTab(name: string): Promise<void> {
-    await this.driver.whileHidden(async () => {
-      await this.otherTab().characters.asksToDelete(name);
-      await this.otherTab().characters.exportsThenDeletes();
-    });
+    await this.driver.whileHidden(() => this.exportsThenDeletesThere(name));
+  }
+
+  async exportsThenDeletesInOtherWindow(name: string): Promise<void> {
+    await this.driver.whileInOtherWindow(() => this.exportsThenDeletesThere(name));
+  }
+
+  private async exportsThenDeletesThere(name: string): Promise<void> {
+    await this.otherTab().characters.asksToDelete(name);
+    await this.otherTab().characters.exportsThenDeletes();
   }
 
   async expectDownloadedInOtherTab(name: string, tier: number): Promise<void> {
     await this.otherTab().fileExport.expectDownloadHolds(name, tier);
+  }
+
+  async expectNotesDownloadedInOtherTab(notes: string): Promise<void> {
+    await this.otherTab().fileExport.expectDownloadHoldsNotes(notes);
   }
 
   async expectToldOfDeletion(name: string): Promise<void> {

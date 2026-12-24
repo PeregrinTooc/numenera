@@ -23,6 +23,8 @@ export interface TabConflictDriver {
   untilRecordedVersionHeard(record: () => Promise<void>): Promise<void>;
   /** Runs `action` the way a person works in another tab: this one is hidden meanwhile. */
   whileHidden(action: () => Promise<void>): Promise<void>;
+  /** Runs `action` the way a person works in a window next to this one: both are visible. */
+  whileInOtherWindow(action: () => Promise<void>): Promise<void>;
   /** Goes to another page; the browser keeps the app as it is, in its back/forward cache. */
   leaveApp(): Promise<void>;
   goBackToApp(): Promise<void>;
@@ -77,6 +79,20 @@ export class PlaywrightTabConflictDriver implements TabConflictDriver {
     await this.turnVisibility("hidden");
     await action();
     await this.turnVisibility("visible");
+  }
+
+  // Playwright keeps every page focused. A browser takes the focus from the field first, which stays
+  // the active element, and then from the window.
+  async whileInOtherWindow(action: () => Promise<void>): Promise<void> {
+    await this.page.evaluate(() => {
+      document.activeElement?.dispatchEvent(new window.FocusEvent("blur"));
+      window.dispatchEvent(new window.FocusEvent("blur"));
+    });
+    await action();
+    await this.page.evaluate(() => {
+      window.dispatchEvent(new window.FocusEvent("focus"));
+      document.activeElement?.dispatchEvent(new window.FocusEvent("focus"));
+    });
   }
 
   // Playwright turns the back/forward cache off, so the page only gets the events of it.
