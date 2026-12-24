@@ -8,6 +8,7 @@ import { createTestCharacter } from "../factories/character.js";
 import { seedVersions, setupRealVersionHistory } from "./helpers/realVersionHistory";
 import { setupTestContainer } from "./helpers/testSetup.js";
 import { restoredDescription } from "@/services/versionDescriptionText";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("CompareView", () => {
   const history = setupRealVersionHistory();
@@ -41,6 +42,7 @@ describe("CompareView", () => {
     await setUpVersions(5);
     const compareView = new CompareView({
       versionState,
+      layoutStore: sharedLayoutStore,
       initialLeftIndex: 3,
       initialRightIndex: 4,
       onExit: vi.fn(),
@@ -66,6 +68,7 @@ describe("CompareView", () => {
       await setUpVersions(5);
       const compareView = new CompareView({
         versionState,
+        layoutStore: sharedLayoutStore,
         initialLeftIndex: 3,
         initialRightIndex: 4,
         onExit: vi.fn(),
@@ -95,6 +98,7 @@ describe("CompareView", () => {
     await setUpVersions(5);
     const compareView = new CompareView({
       versionState,
+      layoutStore: sharedLayoutStore,
       initialLeftIndex: 3,
       initialRightIndex: 4,
       onExit: vi.fn(),
@@ -118,6 +122,7 @@ describe("CompareView", () => {
     const onRestored = vi.fn();
     const compareView = new CompareView({
       versionState,
+      layoutStore: sharedLayoutStore,
       initialLeftIndex: 3,
       initialRightIndex: 4,
       onExit: vi.fn(),
@@ -142,6 +147,7 @@ describe("CompareView", () => {
     await setUpVersions(99);
     const compareView = new CompareView({
       versionState,
+      layoutStore: sharedLayoutStore,
       initialLeftIndex: 49, // "Version 50" - this pane must not move
       initialRightIndex: 80, // not the latest, so its restore is meaningful
       onExit: vi.fn(),
@@ -168,6 +174,7 @@ describe("CompareView", () => {
     const onExit = vi.fn();
     const compareView = new CompareView({
       versionState,
+      layoutStore: sharedLayoutStore,
       initialLeftIndex: 1,
       initialRightIndex: 2,
       onExit,
@@ -193,6 +200,7 @@ describe("CompareView", () => {
 
     const compareView = new CompareView({
       versionState,
+      layoutStore: sharedLayoutStore,
       initialLeftIndex: 0,
       initialRightIndex: 1,
       onExit: vi.fn(),

@@ -4,13 +4,7 @@ import { Header } from "./Header.js";
 import { SheetSections } from "@/components/helpers/SheetSections";
 import { changeLanguage } from "@/i18n/index";
 import { Layout, LayoutItem, SectionId } from "@/types/layout";
-import {
-  loadLayout,
-  saveLayout,
-  resetLayout,
-  loadSectionColumns,
-  saveSectionColumns,
-} from "@/storage/layoutStorage";
+import type { LayoutStore } from "@/storage/layoutStore";
 import {
   CardSectionId,
   SectionColumns,
@@ -43,6 +37,7 @@ export class CharacterSheet {
   constructor(
     private character: Character,
     clock: Clock,
+    private layoutStore: LayoutStore,
     private onLoad: () => void,
     private onNew: () => void,
     private onImport: () => void,
@@ -75,8 +70,8 @@ export class CharacterSheet {
     );
     this.sections = new SheetSections(this.character, this.edit);
 
-    this.layout = loadLayout();
-    this.sectionColumns = loadSectionColumns();
+    this.layout = layoutStore.loadLayout();
+    this.sectionColumns = layoutStore.loadSectionColumns();
   }
 
   private renderLayoutItem(item: LayoutItem, rowIndex: number): TemplateResult {
@@ -130,7 +125,7 @@ export class CharacterSheet {
   private toggleSectionColumns(sectionId: CardSectionId): void {
     const next = columnsFor(this.sectionColumns, sectionId) === 2 ? 1 : 2;
     this.sectionColumns = withColumns(this.sectionColumns, sectionId, next);
-    saveSectionColumns(this.sectionColumns);
+    this.layoutStore.saveSectionColumns(this.sectionColumns);
     this.rerender();
   }
 
@@ -140,7 +135,7 @@ export class CharacterSheet {
   private applyLayout(newLayout: Layout | null): void {
     if (!newLayout) return;
     this.layout = newLayout;
-    saveLayout(this.layout);
+    this.layoutStore.saveLayout(this.layout);
     this.rerender();
   }
 
@@ -151,7 +146,7 @@ export class CharacterSheet {
       // Re-sync with storage on entry so a long-lived instance (or one whose
       // layout changed elsewhere, e.g. import or another tab) starts the
       // session from the real persisted state rather than a stale snapshot.
-      this.layout = loadLayout();
+      this.layout = this.layoutStore.loadLayout();
     }
     // Leaving saves nothing: drops already persist as they mutate this.layout,
     // and a save here would overwrite storage with a possibly stale copy.
@@ -162,7 +157,7 @@ export class CharacterSheet {
   }
 
   resetLayoutToDefault(): void {
-    this.layout = resetLayout();
+    this.layout = this.layoutStore.resetLayout();
     this.sectionColumns = {};
     this.rerender();
   }
@@ -174,11 +169,11 @@ export class CharacterSheet {
   useLayout(layout: Layout | undefined, columns: SectionColumns | undefined): void {
     if (layout) {
       this.layout = layout;
-      saveLayout(this.layout);
+      this.layoutStore.saveLayout(this.layout);
     }
     if (columns) {
       this.sectionColumns = withColumnChoices(this.sectionColumns, columns);
-      saveSectionColumns(this.sectionColumns);
+      this.layoutStore.saveSectionColumns(this.sectionColumns);
     }
     this.rerender();
   }
@@ -263,7 +258,7 @@ export class CharacterSheet {
           @dragover=${(e: DragEvent) => this.drag.handleDragOver(e)}
           @drop=${(e: DragEvent) => this.drag.handleDrop(e)}
         >
-          ${this.header.render()} ${layoutSections}
+          ${this.header.render(this.layoutStore)} ${layoutSections}
         </div>
       </div>
     `;

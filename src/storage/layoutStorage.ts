@@ -1,6 +1,7 @@
 import { Layout, DEFAULT_LAYOUT, isValidLayout, cloneLayout } from "@/types/layout";
 import { SectionColumns, knownSectionColumns } from "@/types/sectionColumns";
 import { LAYOUT_STORAGE_KEY, SECTION_COLUMNS_STORAGE_KEY } from "./storageConstants.js";
+import type { LayoutStore } from "./layoutStore";
 
 /** Write `value` as JSON; on failure log and continue, with `failureMessage`. */
 function saveJson(key: string, value: unknown, failureMessage: string): void {
@@ -42,26 +43,19 @@ function parseLayout(value: unknown): Layout | undefined {
   return isValidLayout(layout) ? layout : undefined;
 }
 
-export function saveLayout(layout: Layout): void {
+function saveLayout(layout: Layout): void {
   // Continuing past a failure is fine: a lost layout is cosmetic - the sections visibly revert to the previous order.
   saveJson(LAYOUT_STORAGE_KEY, layout, "Failed to save layout:");
 }
 
-/**
- * @returns The stored layout, or the default layout if not found or invalid
- */
-export function loadLayout(): Layout {
+function loadLayout(): Layout {
   return loadParsed(LAYOUT_STORAGE_KEY, parseLayout, () => cloneLayout(DEFAULT_LAYOUT), {
     invalid: "Invalid layout in storage, using default",
     failed: "Failed to load layout:",
   });
 }
 
-/**
- * Reset layout to default
- * Clears the stored layout and column choices and returns the default
- */
-export function resetLayout(): Layout {
+function resetLayout(): Layout {
   try {
     localStorage.removeItem(LAYOUT_STORAGE_KEY);
     localStorage.removeItem(SECTION_COLUMNS_STORAGE_KEY);
@@ -72,10 +66,7 @@ export function resetLayout(): Layout {
   return cloneLayout(DEFAULT_LAYOUT);
 }
 
-/**
- * @returns true if a layout is stored in localStorage
- */
-export function hasCustomLayout(): boolean {
+function hasCustomLayout(): boolean {
   try {
     return localStorage.getItem(LAYOUT_STORAGE_KEY) !== null;
   } catch {
@@ -87,17 +78,24 @@ export function getDefaultLayout(): Layout {
   return cloneLayout(DEFAULT_LAYOUT);
 }
 
-export function saveSectionColumns(columns: SectionColumns): void {
+function saveSectionColumns(columns: SectionColumns): void {
   // Continuing past a failure is fine: a lost column choice is cosmetic - the section visibly reverts to its default.
   saveJson(SECTION_COLUMNS_STORAGE_KEY, columns, "Failed to save section columns:");
 }
 
-/**
- * @returns The stored choices this version knows, or none (every section at its default) if not found or invalid
- */
-export function loadSectionColumns(): SectionColumns {
+function loadSectionColumns(): SectionColumns {
   return loadParsed(SECTION_COLUMNS_STORAGE_KEY, knownSectionColumns, () => ({}), {
     invalid: "Invalid section columns in storage, using defaults",
     failed: "Failed to load section columns:",
   });
 }
+
+/** The one layout every character uses. */
+export const sharedLayoutStore: LayoutStore = {
+  loadLayout,
+  saveLayout,
+  resetLayout,
+  hasCustomLayout,
+  loadSectionColumns,
+  saveSectionColumns,
+};

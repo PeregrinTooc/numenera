@@ -11,6 +11,7 @@
 
 import { html, render, TemplateResult } from "lit-html";
 import type { VersionState } from "@/services/versionState";
+import type { LayoutStore } from "@/storage/layoutStore";
 import { diffCharacters } from "@/utils/characterDiff";
 import { describeDiff } from "@/services/diffDescriptions";
 import { ComparePane } from "./ComparePane.js";
@@ -18,6 +19,7 @@ import { t } from "@/i18n/index";
 
 export interface CompareViewProps {
   versionState: VersionState;
+  layoutStore: LayoutStore;
   initialLeftIndex: number;
   initialRightIndex: number;
   onExit: () => void;
@@ -91,7 +93,7 @@ export class CompareView {
   }
 
   private buildTemplate(): TemplateResult {
-    const { versionState } = this.props;
+    const { versionState, layoutStore } = this.props;
     const leftIndex = versionState.findVersionIndexById(this.leftId);
     const rightIndex = versionState.findVersionIndexById(this.rightId);
     const versionCount = versionState.getVersionCount();
@@ -111,6 +113,7 @@ export class CompareView {
       side: "left",
       character: leftCharacter,
       diff,
+      layoutStore,
       versionNumber: leftIndex + 1,
       versionCount,
       onNavigateBackward: () => this.navigate("left", "backward"),
@@ -122,6 +125,7 @@ export class CompareView {
       side: "right",
       character: rightCharacter,
       diff,
+      layoutStore,
       versionNumber: rightIndex + 1,
       versionCount,
       onNavigateBackward: () => this.navigate("right", "backward"),

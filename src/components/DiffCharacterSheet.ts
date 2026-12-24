@@ -22,7 +22,7 @@ import {
 } from "./diffCollectionSections.js";
 import { t } from "@/i18n/index";
 import { columnsFor } from "@/types/sectionColumns";
-import { loadSectionColumns } from "@/storage/layoutStorage";
+import type { LayoutStore } from "@/storage/layoutStore";
 
 function scalarClass(changed: boolean): string {
   return changed ? "diff-modified" : "";
@@ -31,7 +31,8 @@ function scalarClass(changed: boolean): string {
 export class DiffCharacterSheet {
   constructor(
     private character: Character,
-    private diff: CharacterDiff
+    private diff: CharacterDiff,
+    private layoutStore: LayoutStore
   ) {}
 
   private renderBasicInfo(): TemplateResult {
@@ -179,7 +180,7 @@ export class DiffCharacterSheet {
 
   render(): TemplateResult {
     const collections = this.diff.collections;
-    const chosen = loadSectionColumns();
+    const chosen = this.layoutStore.loadSectionColumns();
     return html`
       <div data-testid="diff-character-sheet" class="diff-character-sheet">
         ${this.renderBasicInfo()} ${this.renderStats()} ${this.renderResources()}

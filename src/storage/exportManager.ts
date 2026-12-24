@@ -9,14 +9,17 @@ import {
   deleteFileHandle,
   loadPersistedFileHandle,
 } from "./fileHandleStore";
-import { loadLayout, loadSectionColumns } from "./layoutStorage";
+import type { LayoutStore } from "./layoutStore";
 import { UserFacingError } from "@/utils/UserFacingError";
 
 export class ExportManager {
   private fileHandle: FileSystemFileHandle | null = null;
   private initPromise: Promise<void>;
 
-  constructor(private readonly clock: Clock) {
+  constructor(
+    private readonly clock: Clock,
+    private readonly layoutStore: LayoutStore
+  ) {
     // Start loading persisted handle but don't block constructor
     this.initPromise = this.loadPersistedHandle().catch((error) => {
       console.warn("Failed to load persisted handle during init:", error);
@@ -137,8 +140,8 @@ export class ExportManager {
       schemaVersion: SCHEMA_VERSION,
       exportDate: new Date(this.clock.now()).toISOString(),
       character: character,
-      layout: loadLayout(),
-      sectionColumns: loadSectionColumns(),
+      layout: this.layoutStore.loadLayout(),
+      sectionColumns: this.layoutStore.loadSectionColumns(),
     };
     return JSON.stringify(fileData, null, 2);
   }

@@ -8,6 +8,7 @@ import { ItemsBox } from "@/components/ItemsBox";
 import { BottomTextFields } from "@/components/BottomTextFields";
 import { setupTestContainer } from "./helpers/testSetup.js";
 import { createTestCharacter as createMockCharacter } from "../factories/character.js";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("DOM Structure Tests", () => {
   const getContainer = setupTestContainer();
@@ -15,7 +16,7 @@ describe("DOM Structure Tests", () => {
   describe("Header Component", () => {
     it("should render all required buttons with correct testids", () => {
       const header = new Header(vi.fn(), vi.fn(), vi.fn(), vi.fn());
-      render(header.render(), getContainer());
+      render(header.render(sharedLayoutStore), getContainer());
 
       expect(getContainer().querySelector('[data-testid="character-header"]')).toBeTruthy();
       expect(getContainer().querySelector('[data-testid="load-button"]')).toBeTruthy();
@@ -27,14 +28,14 @@ describe("DOM Structure Tests", () => {
 
     it("should render page title", () => {
       const header = new Header(vi.fn(), vi.fn(), vi.fn(), vi.fn());
-      render(header.render(), getContainer());
+      render(header.render(sharedLayoutStore), getContainer());
 
       expect(getContainer().querySelector('[data-testid="page-title"]')).toBeTruthy();
     });
 
     it("should render settings gear container", () => {
       const header = new Header(vi.fn(), vi.fn(), vi.fn(), vi.fn());
-      render(header.render(), getContainer());
+      render(header.render(sharedLayoutStore), getContainer());
 
       expect(getContainer().querySelector('[data-testid="settings-container"]')).toBeTruthy();
     });

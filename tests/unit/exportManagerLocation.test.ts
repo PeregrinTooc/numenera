@@ -6,6 +6,7 @@ import {
   setupDownloadTest,
   setupExportManager,
 } from "./helpers/exportManagerFixture";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("ExportManager", () => {
   const ctx = setupExportManager();
@@ -42,7 +43,7 @@ describe("ExportManager", () => {
       await vi.waitFor(async () => expect(await ctx.hasPersistedHandle()).toBe(false));
 
       // A fresh manager reloading from IndexedDB should no longer see it.
-      const reloaded = new ExportManager(ctx.clock);
+      const reloaded = new ExportManager(ctx.clock, sharedLayoutStore);
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(reloaded.hasRememberedLocation()).toBe(false);
     });

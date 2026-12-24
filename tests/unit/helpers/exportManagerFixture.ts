@@ -7,6 +7,7 @@ import {
   persistFileHandle,
 } from "@/storage/fileHandleStore";
 import type { Character } from "@/types/character";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 export const mockCharacter: Character = {
   name: "Glaive Warrior",
@@ -154,7 +155,7 @@ export function setupExportManager(): ExportManagerFixture {
     delete window.showSaveFilePicker;
 
     fixture.clock = new ManualClock();
-    fixture.exportManager = new ExportManager(fixture.clock);
+    fixture.exportManager = new ExportManager(fixture.clock, sharedLayoutStore);
   });
 
   afterEach(() => {

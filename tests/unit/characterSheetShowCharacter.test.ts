@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { ManualClock } from "@/services/manualClock";
 import { createTestCharacter } from "../factories/character.js";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("CharacterSheet showing another character", () => {
   const container = document.createElement("div");
@@ -12,6 +13,7 @@ describe("CharacterSheet showing another character", () => {
     sheet = new CharacterSheet(
       createTestCharacter({ name: "Kael" }),
       new ManualClock(),
+      sharedLayoutStore,
       vi.fn(),
       vi.fn(),
       vi.fn(),

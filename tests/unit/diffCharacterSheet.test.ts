@@ -4,7 +4,7 @@ import { DiffCharacterSheet } from "@/components/DiffCharacterSheet";
 import { diffCharacters } from "@/utils/characterDiff";
 import { createTestCharacter as createBaseCharacter } from "../factories/character.js";
 import { setupTestContainer } from "./helpers/testSetup.js";
-import { saveSectionColumns } from "@/storage/layoutStorage";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("DiffCharacterSheet", () => {
   const getContainer = setupTestContainer();
@@ -14,13 +14,16 @@ describe("DiffCharacterSheet", () => {
   });
 
   it("lays a card section out in the columns chosen for it", () => {
-    saveSectionColumns({ cyphers: 1 });
+    sharedLayoutStore.saveSectionColumns({ cyphers: 1 });
     const character = createBaseCharacter();
     character.cyphers = [{ name: "Detonation", level: "3", effect: "Explodes" }];
     character.equipment = [{ name: "Rope" }];
     const diff = diffCharacters(character, character);
 
-    render(new DiffCharacterSheet(character, diff).forSide("right").render(), getContainer());
+    render(
+      new DiffCharacterSheet(character, diff, sharedLayoutStore).forSide("right").render(),
+      getContainer()
+    );
 
     const inTwoColumns = (testId: string): boolean | undefined =>
       getContainer()
@@ -36,7 +39,7 @@ describe("DiffCharacterSheet", () => {
     right.name = "New Name";
     const diff = diffCharacters(left, right);
 
-    const sheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const sheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(sheet.render(), getContainer());
 
     expect(getContainer().querySelectorAll("input, textarea, button, select")).toHaveLength(0);
@@ -48,7 +51,7 @@ describe("DiffCharacterSheet", () => {
     right.name = "New Name";
     const diff = diffCharacters(left, right);
 
-    const leftSheet = new DiffCharacterSheet(left, diff).forSide("left");
+    const leftSheet = new DiffCharacterSheet(left, diff, sharedLayoutStore).forSide("left");
     render(leftSheet.render(), getContainer());
     expect(
       getContainer()
@@ -56,7 +59,7 @@ describe("DiffCharacterSheet", () => {
         ?.classList.contains("diff-modified")
     ).toBe(true);
 
-    const rightSheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const rightSheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(rightSheet.render(), getContainer());
     expect(
       getContainer()
@@ -71,7 +74,7 @@ describe("DiffCharacterSheet", () => {
     right.name = "New Name";
     const diff = diffCharacters(left, right);
 
-    const sheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const sheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(sheet.render(), getContainer());
 
     expect(
@@ -87,11 +90,11 @@ describe("DiffCharacterSheet", () => {
     right.cyphers = [{ name: "Detonation", level: "1d6", effect: "boom" }];
     const diff = diffCharacters(left, right);
 
-    const leftSheet = new DiffCharacterSheet(left, diff).forSide("left");
+    const leftSheet = new DiffCharacterSheet(left, diff, sharedLayoutStore).forSide("left");
     render(leftSheet.render(), getContainer());
     expect(getContainer().querySelector('[data-testid="cypher-item"]')).toBeNull();
 
-    const rightSheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const rightSheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(rightSheet.render(), getContainer());
     const card = getContainer().querySelector('[data-testid="cypher-item"]');
     expect(card?.classList.contains("diff-added")).toBe(true);
@@ -103,11 +106,11 @@ describe("DiffCharacterSheet", () => {
     const right = createBaseCharacter();
     const diff = diffCharacters(left, right);
 
-    const rightSheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const rightSheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(rightSheet.render(), getContainer());
     expect(getContainer().querySelector('[data-testid="cypher-item"]')).toBeNull();
 
-    const leftSheet = new DiffCharacterSheet(left, diff).forSide("left");
+    const leftSheet = new DiffCharacterSheet(left, diff, sharedLayoutStore).forSide("left");
     render(leftSheet.render(), getContainer());
     const card = getContainer().querySelector('[data-testid="cypher-item"]');
     expect(card?.classList.contains("diff-removed")).toBe(true);
@@ -120,7 +123,7 @@ describe("DiffCharacterSheet", () => {
     right.cyphers = [{ name: "Detonation", level: "1d6", effect: "bigger boom" }];
     const diff = diffCharacters(left, right);
 
-    const leftSheet = new DiffCharacterSheet(left, diff).forSide("left");
+    const leftSheet = new DiffCharacterSheet(left, diff, sharedLayoutStore).forSide("left");
     render(leftSheet.render(), getContainer());
     expect(
       getContainer()
@@ -128,7 +131,7 @@ describe("DiffCharacterSheet", () => {
         ?.classList.contains("diff-modified")
     ).toBe(true);
 
-    const rightSheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const rightSheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(rightSheet.render(), getContainer());
     expect(
       getContainer()
@@ -142,7 +145,7 @@ describe("DiffCharacterSheet", () => {
     const right = createBaseCharacter();
     const diff = diffCharacters(left, right);
 
-    const sheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const sheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(sheet.render(), getContainer());
 
     expect(getContainer().querySelector('[data-testid="cyphers-section"]')).toBeNull();
@@ -154,7 +157,7 @@ describe("DiffCharacterSheet", () => {
     right.cyphers = [{ name: "Detonation", level: "1d6", effect: "boom" }];
     const diff = diffCharacters(left, right);
 
-    const sheet = new DiffCharacterSheet(right, diff).forSide("right");
+    const sheet = new DiffCharacterSheet(right, diff, sharedLayoutStore).forSide("right");
     render(sheet.render(), getContainer());
 
     const list = getContainer().querySelector('[data-testid="cypher-item"]')?.parentElement;

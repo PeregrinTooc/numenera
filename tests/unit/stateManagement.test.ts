@@ -10,6 +10,7 @@ import type {
 import { render } from "lit-html";
 import { setupTestContainer } from "./helpers/testSetup.js";
 import { ManualClock } from "@/services/manualClock";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("State Management Components", () => {
   const getContainer = setupTestContainer();
@@ -238,6 +239,7 @@ describe("State Management Components", () => {
       const sheet = new CharacterSheet(
         mockCharacter,
         new ManualClock(),
+        sharedLayoutStore,
         vi.fn(),
         vi.fn(),
         vi.fn(),

@@ -1,13 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import {
-  saveLayout,
-  loadLayout,
-  resetLayout,
-  hasCustomLayout,
-  getDefaultLayout,
-  loadSectionColumns,
-  saveSectionColumns,
-} from "@/storage/layoutStorage";
+import { getDefaultLayout, sharedLayoutStore } from "@/storage/layoutStorage";
 import { DEFAULT_LAYOUT, Layout, layoutsAreEqual } from "@/types/layout";
 import { LAYOUT_STORAGE_KEY, SECTION_COLUMNS_STORAGE_KEY } from "@/storage/storageConstants";
 
@@ -32,7 +24,7 @@ describe("Layout Storage", () => {
         { type: "single", id: "notes" },
       ];
 
-      saveLayout(layout);
+      sharedLayoutStore.saveLayout(layout);
 
       const stored = localStorage.getItem(LAYOUT_STORAGE_KEY);
       expect(stored).not.toBeNull();
@@ -66,8 +58,8 @@ describe("Layout Storage", () => {
         { type: "single", id: "basicInfo" },
       ];
 
-      saveLayout(layout1);
-      saveLayout(layout2);
+      sharedLayoutStore.saveLayout(layout1);
+      sharedLayoutStore.saveLayout(layout2);
 
       const stored = localStorage.getItem(LAYOUT_STORAGE_KEY);
       expect(JSON.parse(stored!)).toEqual(layout2);
@@ -79,7 +71,7 @@ describe("Layout Storage", () => {
         throw new Error("Storage quota exceeded");
       });
 
-      saveLayout(DEFAULT_LAYOUT);
+      sharedLayoutStore.saveLayout(DEFAULT_LAYOUT);
 
       expect(consoleSpy).toHaveBeenCalledWith("Failed to save layout:", expect.any(Error));
       setItemSpy.mockRestore();
@@ -89,7 +81,7 @@ describe("Layout Storage", () => {
 
   describe("loadLayout", () => {
     it("should return default layout when nothing is stored", () => {
-      const layout = loadLayout();
+      const layout = sharedLayoutStore.loadLayout();
       expect(layoutsAreEqual(layout, DEFAULT_LAYOUT)).toBe(true);
     });
 
@@ -109,7 +101,7 @@ describe("Layout Storage", () => {
 
       localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(customLayout));
 
-      const layout = loadLayout();
+      const layout = sharedLayoutStore.loadLayout();
       expect(layoutsAreEqual(layout, customLayout)).toBe(true);
     });
 
@@ -117,7 +109,7 @@ describe("Layout Storage", () => {
       const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
       localStorage.setItem(LAYOUT_STORAGE_KEY, "invalid json{");
 
-      const layout = loadLayout();
+      const layout = sharedLayoutStore.loadLayout();
 
       expect(layoutsAreEqual(layout, DEFAULT_LAYOUT)).toBe(true);
       expect(consoleSpy).toHaveBeenCalled();
@@ -129,7 +121,7 @@ describe("Layout Storage", () => {
       const invalidLayout = [{ type: "single", id: "basicInfo" }]; // Missing sections
       localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(invalidLayout));
 
-      const layout = loadLayout();
+      const layout = sharedLayoutStore.loadLayout();
 
       expect(layoutsAreEqual(layout, DEFAULT_LAYOUT)).toBe(true);
       expect(consoleSpy).toHaveBeenCalledWith("Invalid layout in storage, using default");
@@ -137,8 +129,8 @@ describe("Layout Storage", () => {
     });
 
     it("should return a clone, not the original default", () => {
-      const layout1 = loadLayout();
-      const layout2 = loadLayout();
+      const layout1 = sharedLayoutStore.loadLayout();
+      const layout2 = sharedLayoutStore.loadLayout();
 
       expect(layout1).not.toBe(layout2);
     });
@@ -148,13 +140,13 @@ describe("Layout Storage", () => {
     it("should remove layout from localStorage", () => {
       localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(DEFAULT_LAYOUT));
 
-      resetLayout();
+      sharedLayoutStore.resetLayout();
 
       expect(localStorage.getItem(LAYOUT_STORAGE_KEY)).toBeNull();
     });
 
     it("should return default layout", () => {
-      const layout = resetLayout();
+      const layout = sharedLayoutStore.resetLayout();
       expect(layoutsAreEqual(layout, DEFAULT_LAYOUT)).toBe(true);
     });
 
@@ -164,7 +156,7 @@ describe("Layout Storage", () => {
         throw new Error("Storage error");
       });
 
-      const layout = resetLayout();
+      const layout = sharedLayoutStore.resetLayout();
 
       expect(consoleSpy).toHaveBeenCalledWith("Failed to clear layout:", expect.any(Error));
       expect(layoutsAreEqual(layout, DEFAULT_LAYOUT)).toBe(true);
@@ -175,12 +167,12 @@ describe("Layout Storage", () => {
 
   describe("hasCustomLayout", () => {
     it("should return false when no layout is stored", () => {
-      expect(hasCustomLayout()).toBe(false);
+      expect(sharedLayoutStore.hasCustomLayout()).toBe(false);
     });
 
     it("should return true when a layout is stored", () => {
       localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(DEFAULT_LAYOUT));
-      expect(hasCustomLayout()).toBe(true);
+      expect(sharedLayoutStore.hasCustomLayout()).toBe(true);
     });
 
     it("should handle localStorage errors gracefully", () => {
@@ -188,7 +180,7 @@ describe("Layout Storage", () => {
         throw new Error("Storage error");
       });
 
-      expect(hasCustomLayout()).toBe(false);
+      expect(sharedLayoutStore.hasCustomLayout()).toBe(false);
       getItemSpy.mockRestore();
     });
   });
@@ -211,31 +203,31 @@ describe("Layout Storage", () => {
 
   describe("section columns", () => {
     it("column choices round-trip through storage", () => {
-      saveSectionColumns({ cyphers: 1, attacks: 2 });
+      sharedLayoutStore.saveSectionColumns({ cyphers: 1, attacks: 2 });
 
-      expect(loadSectionColumns()).toEqual({ cyphers: 1, attacks: 2 });
+      expect(sharedLayoutStore.loadSectionColumns()).toEqual({ cyphers: 1, attacks: 2 });
     });
 
     it("missing, unparseable or invalid column choices load as none", () => {
-      expect(loadSectionColumns()).toEqual({});
+      expect(sharedLayoutStore.loadSectionColumns()).toEqual({});
 
       localStorage.setItem(SECTION_COLUMNS_STORAGE_KEY, "{");
-      expect(loadSectionColumns()).toEqual({});
+      expect(sharedLayoutStore.loadSectionColumns()).toEqual({});
 
       localStorage.setItem(SECTION_COLUMNS_STORAGE_KEY, '{"stats":2}');
-      expect(loadSectionColumns()).toEqual({});
+      expect(sharedLayoutStore.loadSectionColumns()).toEqual({});
     });
 
     it("stored choices for unknown sections cost only their own entry", () => {
       localStorage.setItem(SECTION_COLUMNS_STORAGE_KEY, '{"cyphers":1,"futureSection":2}');
 
-      expect(loadSectionColumns()).toEqual({ cyphers: 1 });
+      expect(sharedLayoutStore.loadSectionColumns()).toEqual({ cyphers: 1 });
     });
 
     it("resetting the layout clears the column choices", () => {
-      saveSectionColumns({ cyphers: 1 });
+      sharedLayoutStore.saveSectionColumns({ cyphers: 1 });
 
-      resetLayout();
+      sharedLayoutStore.resetLayout();
 
       expect(localStorage.getItem(SECTION_COLUMNS_STORAGE_KEY)).toBeNull();
     });

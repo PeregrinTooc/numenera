@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { t } from "@/i18n/index";
 import { SECTION_COLUMNS_STORAGE_KEY } from "@/storage/storageConstants";
-import { getDefaultLayout, loadLayout, loadSectionColumns } from "@/storage/layoutStorage";
+import { getDefaultLayout, sharedLayoutStore } from "@/storage/layoutStorage";
 import type { Layout } from "@/types/layout";
 import { createCharacterWithItems } from "../factories/character.js";
 import { ManualClock } from "@/services/manualClock";
@@ -12,6 +12,7 @@ function mountSheet(): CharacterSheet {
   const sheet = new CharacterSheet(
     createCharacterWithItems(),
     new ManualClock(),
+    sharedLayoutStore,
     vi.fn(),
     vi.fn(),
     vi.fn(),
@@ -177,8 +178,8 @@ describe("CharacterSheet section columns", () => {
 
       expect(sectionOrder()[0]).toBe("items");
       expect(columnsWrapper("cyphers")?.dataset.columns).toBe("1");
-      expect(loadLayout()).toEqual(itemsFirst());
-      expect(loadSectionColumns()).toEqual({ cyphers: 1 });
+      expect(sharedLayoutStore.loadLayout()).toEqual(itemsFirst());
+      expect(sharedLayoutStore.loadSectionColumns()).toEqual({ cyphers: 1 });
     });
 
     it("keeps the current column choices when it names none", () => {

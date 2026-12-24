@@ -10,7 +10,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { Layout } from "@/types/layout";
-import { loadLayout } from "@/storage/layoutStorage";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 import { LAYOUT_STORAGE_KEY } from "@/storage/storageConstants";
 import { createTestCharacter as createMockCharacter } from "../factories/character.js";
 import { ManualClock } from "@/services/manualClock";
@@ -35,6 +35,7 @@ describe("CharacterSheet layout persistence", () => {
     const characterSheet = new CharacterSheet(
       createMockCharacter(),
       new ManualClock(),
+      sharedLayoutStore,
       () => {},
       () => {},
       () => {},
@@ -53,6 +54,6 @@ describe("CharacterSheet layout persistence", () => {
 
     characterSheet.toggleLayoutEditMode();
 
-    expect(loadLayout()).toEqual(REORDERED_LAYOUT);
+    expect(sharedLayoutStore.loadLayout()).toEqual(REORDERED_LAYOUT);
   });
 });

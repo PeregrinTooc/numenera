@@ -10,7 +10,7 @@ import {
 } from "@/types/sectionColumns";
 import { SCHEMA_VERSION } from "./storageConstants.js";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
-import { loadLayout, loadSectionColumns } from "./layoutStorage.js";
+import type { LayoutStore } from "./layoutStore";
 import { t } from "@/i18n/index";
 import { UserFacingError } from "@/utils/UserFacingError";
 
@@ -84,11 +84,16 @@ function importLayout(fileData: Record<string, unknown>, warnings: string[]): La
 }
 
 /** Whether using the file's layout and column choices would change the sheet. */
-function layoutDiffers(layout?: Layout, sectionColumns?: SectionColumns): boolean {
+function layoutDiffers(
+  current: LayoutStore,
+  layout?: Layout,
+  sectionColumns?: SectionColumns
+): boolean {
   const arrangementDiffers =
-    layout !== undefined && JSON.stringify(layout) !== JSON.stringify(loadLayout());
+    layout !== undefined && JSON.stringify(layout) !== JSON.stringify(current.loadLayout());
   const columnsDiffer =
-    sectionColumns !== undefined && columnChoicesDiffer(sectionColumns, loadSectionColumns());
+    sectionColumns !== undefined &&
+    columnChoicesDiffer(sectionColumns, current.loadSectionColumns());
   return arrangementDiffers || columnsDiffer;
 }
 
@@ -107,7 +112,7 @@ function importSectionColumns(
 /**
  * @throws Error only for completely invalid JSON or missing character data
  */
-function parseAndSanitizeCharacter(text: string): ImportResult {
+function parseAndSanitizeCharacter(text: string, layoutStore: LayoutStore): ImportResult {
   const fileData = parseFileJson(text);
 
   const schemaWarnings: string[] = [];
@@ -123,7 +128,7 @@ function parseAndSanitizeCharacter(text: string): ImportResult {
     character: sanitizeResult.character,
     warnings,
     layout,
-    hasLayoutDifference: layoutDiffers(layout, sectionColumns),
+    hasLayoutDifference: layoutDiffers(layoutStore, layout, sectionColumns),
     sectionColumns,
   };
 }
@@ -132,7 +137,7 @@ function parseAndSanitizeCharacter(text: string): ImportResult {
  * @returns Import result with character and warnings, or null if user cancels
  * @throws Error only for invalid JSON or missing character data
  */
-async function importWithFileSystemAPI(): Promise<ImportResult | null> {
+async function importWithFileSystemAPI(layoutStore: LayoutStore): Promise<ImportResult | null> {
   try {
     if (!window.showOpenFilePicker) {
       throw new UserFacingError("errors.fileSystemUnavailable");
@@ -145,7 +150,7 @@ async function importWithFileSystemAPI(): Promise<ImportResult | null> {
     const file = await fileHandle.getFile();
     const text = await file.text();
 
-    return parseAndSanitizeCharacter(text);
+    return parseAndSanitizeCharacter(text, layoutStore);
   } catch (error: unknown) {
     if (error instanceof DOMException && error.name === "AbortError") {
       return null;
@@ -159,7 +164,7 @@ async function importWithFileSystemAPI(): Promise<ImportResult | null> {
  * @returns Import result with character and warnings, or null if user cancels
  * @throws Error only for invalid JSON or missing character data
  */
-async function importWithInputElement(): Promise<ImportResult | null> {
+async function importWithInputElement(layoutStore: LayoutStore): Promise<ImportResult | null> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -178,7 +183,7 @@ async function importWithInputElement(): Promise<ImportResult | null> {
 
       try {
         const text = await file.text();
-        const result = parseAndSanitizeCharacter(text);
+        const result = parseAndSanitizeCharacter(text, layoutStore);
         resolve(result);
       } catch (error) {
         reject(error);
@@ -199,10 +204,12 @@ async function importWithInputElement(): Promise<ImportResult | null> {
  * @returns Import result with character and warnings, or null if user cancels
  * @throws Error only for invalid JSON or missing character data
  */
-export async function importCharacterFromFile(): Promise<ImportResult | null> {
+export async function importCharacterFromFile(
+  layoutStore: LayoutStore
+): Promise<ImportResult | null> {
   if ("showOpenFilePicker" in window) {
-    return await importWithFileSystemAPI();
+    return await importWithFileSystemAPI(layoutStore);
   } else {
-    return await importWithInputElement();
+    return await importWithInputElement(layoutStore);
   }
 }

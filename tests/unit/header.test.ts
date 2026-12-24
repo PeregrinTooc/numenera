@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render } from "lit-html";
 import { Header } from "@/components/Header";
 import { setupTestContainer } from "./helpers/testSetup.js";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("Header", () => {
   const getContainer = setupTestContainer();
@@ -20,11 +21,11 @@ describe("Header", () => {
       vi.fn(),
       vi.fn()
     );
-    render(header.render(), container);
+    render(header.render(sharedLayoutStore), container);
     const before = container.innerHTML;
 
     window.dispatchEvent(new CustomEvent("export-handle-updated"));
-    render(header.render(), container);
+    render(header.render(sharedLayoutStore), container);
 
     expect(container.innerHTML).toBe(before);
   });

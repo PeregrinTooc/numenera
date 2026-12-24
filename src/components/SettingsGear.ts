@@ -1,6 +1,6 @@
 import { html, TemplateResult, nothing } from "lit-html";
 import { t } from "@/i18n/index";
-import { hasCustomLayout } from "@/storage/layoutStorage";
+import type { LayoutStore } from "@/storage/layoutStore";
 import {
   loadComparisonViewEnabled,
   saveComparisonViewEnabled,
@@ -120,7 +120,7 @@ export class SettingsGear {
     this.toggle();
   }
 
-  render(): TemplateResult {
+  render(layoutStore: LayoutStore): TemplateResult {
     return html`
       <div data-testid="settings-container" class="settings-container">
         <button
@@ -145,12 +145,13 @@ export class SettingsGear {
             ></path>
           </svg>
         </button>
-        ${this._isOpen ? this.renderPanel() : nothing}
+        ${this._isOpen ? this.renderPanel(layoutStore) : nothing}
       </div>
     `;
   }
 
-  private renderPanel(): TemplateResult {
+  private renderPanel(layoutStore: LayoutStore): TemplateResult {
+    const hasCustomLayout = layoutStore.hasCustomLayout();
     return html`
       <div data-testid="settings-panel" class="settings-panel">
         <div class="settings-panel-header">
@@ -201,10 +202,8 @@ export class SettingsGear {
           <button
             data-testid="settings-reset-layout"
             class="settings-reset-button"
-            ?disabled=${!hasCustomLayout()}
-            title=${
-              hasCustomLayout() ? t("settings.resetLayout") : t("settings.resetLayoutDisabled")
-            }
+            ?disabled=${!hasCustomLayout}
+            title=${hasCustomLayout ? t("settings.resetLayout") : t("settings.resetLayoutDisabled")}
             @click=${() => this.handleResetLayout()}
           >
             ${t("settings.resetLayout")}

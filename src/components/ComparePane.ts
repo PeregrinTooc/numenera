@@ -7,6 +7,7 @@
 import { html, TemplateResult } from "lit-html";
 import type { Character } from "@/types/character";
 import type { CharacterDiff } from "@/utils/characterDiff";
+import type { LayoutStore } from "@/storage/layoutStore";
 import { DiffCharacterSheet } from "./DiffCharacterSheet.js";
 import { t } from "@/i18n/index";
 
@@ -14,6 +15,7 @@ export interface ComparePaneProps {
   side: "left" | "right";
   character: Character;
   diff: CharacterDiff;
+  layoutStore: LayoutStore;
   /** 1-based version number, for the "Version X of Y" counter. */
   versionNumber: number;
   versionCount: number;
@@ -28,7 +30,7 @@ export class ComparePane {
   constructor(private props: ComparePaneProps) {}
 
   render(): TemplateResult {
-    const { side, character, diff, versionNumber, versionCount } = this.props;
+    const { side, character, diff, layoutStore, versionNumber, versionCount } = this.props;
     const isAtFirst = versionNumber <= 1;
     const isAtLast = versionNumber >= versionCount;
     const paneLabel =
@@ -73,7 +75,7 @@ export class ComparePane {
             ${t("versionHistory.warningBanner.restoreButton")}
           </button>
         </div>
-        ${new DiffCharacterSheet(character, diff).forSide(side).render()}
+        ${new DiffCharacterSheet(character, diff, layoutStore).forSide(side).render()}
       </div>
     `;
   }
