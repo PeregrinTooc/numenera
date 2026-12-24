@@ -167,6 +167,8 @@ A scenario loses its `@wip` tag when its step starts.
 - `export-enhancement.feature`: the Import button is no longer in the header.
 - `version-history-undo-redo.feature`: Import is blocked on an old version today,
   because it replaces the character. It becomes available, as it opens another one.
+- `version-history-undo-redo.feature`: "Importing a character creates a version" holds
+  only when the import replaces the character.
 - `tab-conflict.feature`: "An imported character counts as a change of mine" holds
   only when the import replaces the character.
 

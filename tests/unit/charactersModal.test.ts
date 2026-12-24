@@ -18,12 +18,12 @@ describe("the Characters dialog", () => {
     const config: CharactersModalConfig = {
       characters: [KAEL, MIRA, UNNAMED],
       openId: "kael",
-      canImport: true,
       onOpen: vi.fn(),
       onExport: vi.fn(),
       onNew: vi.fn(),
       onImport: vi.fn(),
       onAddExample: vi.fn(),
+      onExportAll: vi.fn(),
       onClose: vi.fn(),
       ...overrides,
     };
@@ -152,7 +152,7 @@ describe("the Characters dialog", () => {
 
   it("keeps Tab inside", () => {
     open();
-    find("load-button")!.focus();
+    find("export-all-button")!.focus();
 
     press("Tab");
 

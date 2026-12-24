@@ -39,7 +39,7 @@ export interface VersionHistoryDriver {
   returnToLatest(): Promise<void>;
   exportWhatIsShown(): Promise<ExportedView>;
   expectNavigatorHidden(): Promise<void>;
-  expectImportAvailable(available: boolean): Promise<void>;
+  expectImportAvailable(): Promise<void>;
   expectEditable(): Promise<void>;
   expectPosition(current: number, total: number): Promise<void>;
   expectCanStepBack(possible: boolean): Promise<void>;
@@ -196,9 +196,9 @@ export class PlaywrightVersionHistoryDriver implements VersionHistoryDriver {
     await expect(this.page.getByTestId("version-navigator")).toHaveCount(0);
   }
 
-  async expectImportAvailable(available: boolean): Promise<void> {
+  async expectImportAvailable(): Promise<void> {
     await this.characterList.open();
-    await this.expectEnabled("import-button", available);
+    await this.expectEnabled("import-button", true);
     await this.characterList.close();
   }
 

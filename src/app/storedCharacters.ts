@@ -5,6 +5,7 @@ import { listStoredCharacters, loadCharacterState } from "@/storage/storageFacto
 import type { Character } from "@/types/character";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { logger } from "@/utils/logger";
+import { UserFacingError } from "@/utils/UserFacingError";
 import { sortByName } from "@/utils/sortByName";
 import type { AppContext } from "./appContext";
 import { isUnreadableCharacter } from "./unreadableCharacter";
@@ -32,7 +33,7 @@ export async function loadStoredCharacter(id: CharacterId): Promise<Character> {
 /** Rejects when the edits of the open character cannot be saved. */
 export async function saveEdits(ctx: AppContext): Promise<void> {
   if (!(await ctx.autoSaveService.flush())) {
-    throw new Error("The open character could not be saved");
+    throw new UserFacingError("errors.openCharacterNotSaved");
   }
 }
 

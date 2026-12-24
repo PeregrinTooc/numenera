@@ -135,18 +135,18 @@ Feature: Version History Undo and Redo
         And the navigator shows version 3 of 3
         And I am not warned about an old version
 
-    Scenario: Importing a character creates a version
-        When I import a valid character file "test-hero.numenera"
+    Scenario: Replacing my character by an import creates a version
+        When I import a character file for "Original" with tier 5
+        And I choose to replace "Original"
         And my edits have settled into a version
         Then the navigator shows version 2 of 2
 
-    Scenario: Importing is not possible while viewing an old version
+    Scenario: Importing while viewing an old version opens the imported character
         Given my character has a history of 3 versions
-        Then I can import a character
         When I step back to the previous version
-        Then I cannot import a character
-        When I step forward to the next version
-        Then I can import a character
+        And I import a character file for "Test Hero"
+        Then the character "Test Hero" should be displayed
+        And I am not warned about an old version
 
     Scenario: Redo changes persist correctly after reload
         Given my character has a history of 3 versions
