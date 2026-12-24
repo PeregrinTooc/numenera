@@ -2,7 +2,7 @@
 
 import { html, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
-import { ModalBehavior } from "@/services/modalBehavior";
+import { ChoiceModal } from "./ChoiceModal";
 import { shownName } from "./CharactersModal";
 
 export interface DeleteCharacterModalConfig {
@@ -13,58 +13,44 @@ export interface DeleteCharacterModalConfig {
 }
 
 /** Delete is the confirm action; Escape, backdrop and Cancel all keep the character. */
-export class DeleteCharacterModal extends ModalBehavior {
+export class DeleteCharacterModal extends ChoiceModal {
   constructor(private readonly config: DeleteCharacterModalConfig) {
     super({ onConfirm: config.onDelete, onCancel: config.onCancel });
   }
 
   render(): TemplateResult {
+    return this.renderChoice({
+      name: "delete-character-modal",
+      title: t("characters.delete.title", { name: shownName(this.config.name) }),
+      message: t("characters.delete.message"),
+      announcesMessage: true,
+      buttons: this.renderButtons(),
+    });
+  }
+
+  private renderButtons(): TemplateResult {
     return html`
-      <div
-        class="edit-modal-backdrop"
-        @click=${this.handleBackdropClick}
-        @keydown=${this.handleKeyDown}
-        data-testid="delete-character-modal-backdrop"
+      <button
+        class="edit-modal-button cancel"
+        data-testid="delete-confirm"
+        @click=${this.handleConfirm}
       >
-        <div
-          class="edit-modal-content choice-modal"
-          data-testid="delete-character-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-character-modal-title"
-          aria-describedby="delete-character-modal-message"
-        >
-          <h2 id="delete-character-modal-title" class="edit-modal-title">
-            ${t("characters.delete.title", { name: shownName(this.config.name) })}
-          </h2>
-          <p id="delete-character-modal-message" class="choice-modal-message">
-            ${t("characters.delete.message")}
-          </p>
-          <div class="choice-modal-buttons">
-            <button
-              class="edit-modal-button cancel"
-              data-testid="delete-confirm"
-              @click=${this.handleConfirm}
-            >
-              ${t("characters.delete.confirm")}
-            </button>
-            <button
-              class="edit-modal-button confirm"
-              data-testid="delete-export"
-              @click=${this.config.onExportThenDelete}
-            >
-              ${t("characters.delete.exportFirst")}
-            </button>
-            <button
-              class="edit-modal-button secondary"
-              data-testid="delete-cancel"
-              @click=${this.handleCancel}
-            >
-              ${t("modal.edit.cancel")}
-            </button>
-          </div>
-        </div>
-      </div>
+        ${t("characters.delete.confirm")}
+      </button>
+      <button
+        class="edit-modal-button confirm"
+        data-testid="delete-export"
+        @click=${this.config.onExportThenDelete}
+      >
+        ${t("characters.delete.exportFirst")}
+      </button>
+      <button
+        class="edit-modal-button secondary"
+        data-testid="delete-cancel"
+        @click=${this.handleCancel}
+      >
+        ${t("modal.edit.cancel")}
+      </button>
     `;
   }
 }

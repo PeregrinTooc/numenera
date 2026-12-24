@@ -2,10 +2,10 @@
 
 import { html, type TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
-import { ModalBehavior } from "@/services/modalBehavior";
 import type { CharacterId } from "@/storage/characterId";
 import type { Character } from "@/types/character";
 import { summarizeCharacter } from "@/utils/characterSummary";
+import { ChoiceModal } from "./ChoiceModal";
 import type { ListedCharacter } from "./CharactersModal";
 
 interface ImportChoiceModalConfig {
@@ -17,52 +17,38 @@ interface ImportChoiceModalConfig {
   onCancel: () => void;
 }
 
-export class ImportChoiceModal extends ModalBehavior {
+export class ImportChoiceModal extends ChoiceModal {
   constructor(private readonly config: ImportChoiceModalConfig) {
     super({ onConfirm: config.onAddCopy, onCancel: config.onCancel });
   }
 
   render(): TemplateResult {
-    const { imported, existing } = this.config;
+    const { imported } = this.config;
+    return this.renderChoice({
+      name: "import-choice-modal",
+      title: t("importChoice.title", { name: imported.name.trim() }),
+      message: t("importChoice.message", { summary: summarizeCharacter(imported) }),
+      buttons: this.renderButtons(),
+    });
+  }
+
+  private renderButtons(): TemplateResult {
     return html`
-      <div
-        class="edit-modal-backdrop"
-        @click=${this.handleBackdropClick}
-        @keydown=${this.handleKeyDown}
-        data-testid="import-choice-modal-backdrop"
+      ${this.config.existing.map((character) => this.renderReplace(character))}
+      <button
+        class="edit-modal-button confirm"
+        data-testid="import-add-copy"
+        @click=${this.handleConfirm}
       >
-        <div
-          class="edit-modal-content choice-modal"
-          data-testid="import-choice-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="import-choice-modal-title"
-        >
-          <h2 id="import-choice-modal-title" class="edit-modal-title">
-            ${t("importChoice.title", { name: imported.name.trim() })}
-          </h2>
-          <p class="choice-modal-message">
-            ${t("importChoice.message", { summary: summarizeCharacter(imported) })}
-          </p>
-          <div class="choice-modal-buttons">
-            ${existing.map((character) => this.renderReplace(character))}
-            <button
-              class="edit-modal-button confirm"
-              data-testid="import-add-copy"
-              @click=${this.handleConfirm}
-            >
-              ${t("importChoice.addCopy")}
-            </button>
-            <button
-              class="edit-modal-button secondary"
-              data-testid="import-cancel"
-              @click=${this.handleCancel}
-            >
-              ${t("importChoice.cancel")}
-            </button>
-          </div>
-        </div>
-      </div>
+        ${t("importChoice.addCopy")}
+      </button>
+      <button
+        class="edit-modal-button secondary"
+        data-testid="import-cancel"
+        @click=${this.handleCancel}
+      >
+        ${t("importChoice.cancel")}
+      </button>
     `;
   }
 
