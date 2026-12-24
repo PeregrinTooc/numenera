@@ -29,7 +29,7 @@ export function registerConflictDetection(ctx: AppContext, otherTabs: CrossTabCh
   });
 
   window.addEventListener("version-squashed", (event: Event) => {
-    const { character } = (event as CustomEvent<VersionSquashedDetail>).detail;
-    void conflictDetectionService.notifyVersionSaved(character);
+    const { characterId, character } = (event as CustomEvent<VersionSquashedDetail>).detail;
+    void conflictDetectionService.notifyVersionSaved(characterId, character);
   });
 }

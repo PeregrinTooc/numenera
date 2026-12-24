@@ -39,11 +39,12 @@ export async function openCharacterHistory(
     await reconcileVersionHistory(versionHistory, character, clock);
   }
 
-  const service = new VersionHistoryService(versionHistory, clock);
+  const service = new VersionHistoryService(id, versionHistory, clock);
   const state = new VersionState(character, versionHistory, service, clock);
   await state.init();
 
   const recorded = new RecordedState(
+    id,
     await generateETag(character),
     () => service.getBufferLength() > 0
   );

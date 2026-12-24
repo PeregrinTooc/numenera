@@ -1,5 +1,6 @@
 import { ManualClock } from "@/services/manualClock";
 import { beforeEach } from "vitest";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { VersionHistoryService } from "@/services/versionHistoryService";
 import { VersionState } from "@/services/versionState";
 import type { VersionHistoryManager } from "@/storage/versionHistory";
@@ -29,7 +30,7 @@ export function setupVersionState(): VersionStateFixture {
   beforeEach(() => {
     mockCharacter = createMockCharacter("Test Character");
     const clock = new ManualClock();
-    historyService = new VersionHistoryService(history.manager, clock);
+    historyService = new VersionHistoryService(FIRST_CHARACTER_ID, history.manager, clock);
     versionState = new VersionState(mockCharacter, history.manager, historyService, clock);
   });
 

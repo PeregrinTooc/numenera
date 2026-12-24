@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, vi } from "vitest";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { VersionHistoryService } from "@/services/versionHistoryService";
 import { ManualClock } from "@/services/manualClock";
 import type { Character } from "@/types/character";
@@ -37,7 +38,7 @@ export function setupVersionHistoryService(): VersionHistoryServiceFixture {
       },
     });
 
-    service = new VersionHistoryService(history.manager, clock, 1000);
+    service = new VersionHistoryService(FIRST_CHARACTER_ID, history.manager, clock, 1000);
   });
 
   afterEach(() => {

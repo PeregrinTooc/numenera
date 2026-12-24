@@ -37,12 +37,13 @@ describe("what the app listens to follows the open character", () => {
     );
   }
 
-  function otherTabRecords(): void {
+  function otherTabRecords(characterId: CharacterId): void {
     MockBroadcastChannel.latest().receive({
       type: "version-saved",
       tabId: "other-tab",
       etag: "other-etag",
       timestamp: app.clock.now(),
+      characterId,
     });
   }
 
@@ -92,7 +93,7 @@ describe("what the app listens to follows the open character", () => {
   it("a version another tab recorded of the character left raises no conflict", async () => {
     const onConflict = vi.fn();
     window.addEventListener("version-conflict", onConflict);
-    otherTabRecords();
+    otherTabRecords(kael);
     await openCharacter(app.ctx, mira);
 
     app.ctx.characterStore.edit(withTier(4));
@@ -107,7 +108,7 @@ describe("what the app listens to follows the open character", () => {
     await openCharacter(app.ctx, mira);
     app.ctx.characterStore.edit(withTier(4));
 
-    otherTabRecords();
+    otherTabRecords(mira);
 
     window.removeEventListener("version-conflict", onConflict);
     expect(onConflict).toHaveBeenCalledOnce();

@@ -135,13 +135,11 @@ Feature: Keeping several characters
 
     # Two tabs
 
-    @wip
     Scenario: Two tabs can show different characters
         Given "Mira" is open in another tab
         When I reload the page
         Then the character "Kael" should be displayed
 
-    @wip
     Scenario: Changes to different characters do not conflict
         Given "Mira" is open in another tab
         When I change my tier to 4

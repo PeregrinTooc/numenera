@@ -11,9 +11,11 @@ import { VersionHistoryManager } from "@/storage/versionHistory";
 import { squashDescriptions } from "@/utils/squashDescriptions";
 import { ChangeBuffer } from "./changeBuffer.js";
 import type { Clock, TimerHandle } from "@/services/clock";
+import type { CharacterId } from "@/storage/characterId";
 
 /** Payload of `version-squashed`. */
 export interface VersionSquashedDetail {
+  characterId: CharacterId;
   /** The character as recorded, which need not be the one on screen. */
   character: Character;
 }
@@ -33,6 +35,7 @@ export class VersionHistoryService {
   private squashInFlight: Promise<void> | null = null;
 
   constructor(
+    private readonly characterId: CharacterId,
     manager: VersionHistoryManager,
     clock: Clock,
     squashDelayMs: number = SQUASH_DELAY_MS
@@ -115,7 +118,7 @@ export class VersionHistoryService {
       await this.persistSquash(latest.character, squashedCount);
       this.dropSquashedAndRearm(squashedCount, latest.character);
 
-      emitVersionSquashed({ character: latest.character });
+      emitVersionSquashed({ characterId: this.characterId, character: latest.character });
     } catch (error) {
       // Log-and-continue is deliberate: the character itself was auto-saved,
       // and reconcileVersionHistory rebuilds the missing version on next boot.

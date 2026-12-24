@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { VersionHistoryManager } from "@/storage/versionHistory";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { VersionHistoryService } from "@/services/versionHistoryService";
 import { ManualClock } from "@/services/manualClock";
 import type { Character } from "@/types/character";
@@ -22,7 +23,7 @@ describe("VersionHistoryService - edits during an in-flight squash", () => {
 
     // Squash timers fire only when a test advances the clock.
     clock = new ManualClock();
-    service = new VersionHistoryService(manager, clock, 1000);
+    service = new VersionHistoryService(FIRST_CHARACTER_ID, manager, clock, 1000);
     mockCharacter = createMockCharacter();
   });
 

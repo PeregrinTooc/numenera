@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ManualClock } from "@/services/manualClock";
 import { CrossTabChannel } from "@/services/crossTabChannel";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { ConflictDetectionService, RecordedState } from "@/services/conflictDetectionService";
 import {
   installMockBroadcastChannel,
@@ -16,7 +17,7 @@ describe("ConflictDetectionService messaging", () => {
   beforeEach(() => {
     clock = new ManualClock();
     unrecordedChanges = false;
-    recordedState = new RecordedState("own-etag", () => unrecordedChanges);
+    recordedState = new RecordedState(FIRST_CHARACTER_ID, "own-etag", () => unrecordedChanges);
     restoreBroadcastChannel = installMockBroadcastChannel();
   });
 

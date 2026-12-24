@@ -1,4 +1,5 @@
 import type { Clock } from "@/services/clock";
+import { FIRST_CHARACTER_ID, type CharacterId } from "@/storage/characterId";
 import type { Character } from "@/types/character";
 import { generateETag } from "@/utils/etag";
 
@@ -19,6 +20,7 @@ export class RecordedState {
   remoteVersion: { etag: string; timestamp: number } | null = null;
 
   constructor(
+    readonly characterId: CharacterId,
     /** The version this tab's character builds on. */
     public etag: string,
     readonly hasUnrecordedChanges: () => boolean
@@ -48,8 +50,14 @@ export class ConflictDetectionService {
     }
   }
 
-  private handleVersionSaved(message: ConflictMessage): void {
+  /** Null unless `characterId` is the character that is open. */
+  private recordedStateOf(characterId: CharacterId): RecordedState | null {
     const recorded = this.recordedState();
+    return recorded?.characterId === characterId ? recorded : null;
+  }
+
+  private handleVersionSaved(message: ConflictMessage): void {
+    const recorded = this.recordedStateOf(message.characterId ?? FIRST_CHARACTER_ID);
     if (!recorded || !message.etag || !message.timestamp) {
       return;
     }
@@ -101,15 +109,16 @@ export class ConflictDetectionService {
     });
   }
 
-  /** Tell the other tabs that `character`, the open one, has been recorded as a version. */
-  public async notifyVersionSaved(character: Character): Promise<void> {
+  /** Tell the other tabs that `character` has been recorded as a version. */
+  public async notifyVersionSaved(characterId: CharacterId, character: Character): Promise<void> {
     // Read before waiting: another character may be open by the time the etag is there
-    const recorded = this.recordedState();
+    const recorded = this.recordedStateOf(characterId);
     const etag = await generateETag(character);
     if (recorded) recorded.etag = etag;
 
     this.otherTabs.broadcast({
       type: "version-saved",
+      characterId,
       etag,
       timestamp: this.clock.now(),
       characterName: character.name,

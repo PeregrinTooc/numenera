@@ -5,6 +5,7 @@ import {
   RecordedState,
   type ConflictDetail,
 } from "@/services/conflictDetectionService";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { CrossTabChannel } from "@/services/crossTabChannel";
 import { generateETag } from "@/utils/etag";
 import { createTestCharacter } from "../factories/character";
@@ -29,7 +30,7 @@ describe("ConflictDetectionService", () => {
     restoreBroadcastChannel = installMockBroadcastChannel();
     conflicts = [];
     unrecordedChanges = false;
-    recordedState = new RecordedState("own-etag", () => unrecordedChanges);
+    recordedState = new RecordedState(FIRST_CHARACTER_ID, "own-etag", () => unrecordedChanges);
     window.addEventListener("version-conflict", onConflict);
   });
 
@@ -125,7 +126,7 @@ describe("ConflictDetectionService", () => {
       const { service, channel } = openService();
       const mockCharacter = createTestCharacter({ name: "Test Character" });
 
-      await service.notifyVersionSaved(mockCharacter);
+      await service.notifyVersionSaved(FIRST_CHARACTER_ID, mockCharacter);
 
       expect(channel.postMessage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -141,7 +142,7 @@ describe("ConflictDetectionService", () => {
     it("raises no conflict when another tab saves the character this tab saved last", async () => {
       const { service, channel } = openService();
       const saved = createTestCharacter({ name: "Saved" });
-      await service.notifyVersionSaved(saved);
+      await service.notifyVersionSaved(FIRST_CHARACTER_ID, saved);
 
       unrecordedChanges = true;
       otherTabSavesVersion(channel, await generateETag(saved));
@@ -167,7 +168,7 @@ describe("ConflictDetectionService", () => {
       const { service, channel } = openService();
       otherTabSavesVersion(channel);
 
-      recordedState = new RecordedState("next-etag", () => true);
+      recordedState = new RecordedState("next", "next-etag", () => true);
       service.checkForStaleState();
 
       expect(conflicts).toHaveLength(0);
@@ -178,8 +179,8 @@ describe("ConflictDetectionService", () => {
       const left = recordedState;
       const saved = createTestCharacter({ name: "Saved" });
 
-      const announced = service.notifyVersionSaved(saved);
-      recordedState = new RecordedState("next-etag", () => false);
+      const announced = service.notifyVersionSaved(FIRST_CHARACTER_ID, saved);
+      recordedState = new RecordedState("next", "next-etag", () => false);
       await announced;
 
       expect(left.etag).toBe(await generateETag(saved));
