@@ -96,6 +96,15 @@ export class AutoSaveService {
     return this.savedCount < this.requestedCount;
   }
 
+  /** Forget what is not saved yet; a save already running goes on. */
+  discard(): void {
+    if (this.timerId !== null) {
+      this.clock.clearTimeout(this.timerId);
+      this.timerId = null;
+    }
+    this.savedCount = this.requestedCount;
+  }
+
   on<E extends EventType>(event: E, listener: EventListener<E>): void {
     this.listeners[event].add(listener);
   }

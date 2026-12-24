@@ -15,11 +15,16 @@ export class SaveIndicator {
 
   /**
    * Report that saving failed. Stays until the next successful save
-   * (updateTimestamp) clears it.
+   * (updateTimestamp) or clearError() clears it.
    * @param reason "quota" when the storage is full, "unknown" otherwise
    */
   showError(reason: FailureReason): void {
     this.error = reason;
+  }
+
+  /** Nothing is left that could not be saved. */
+  clearError(): void {
+    this.error = null;
   }
 
   /**

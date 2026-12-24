@@ -183,3 +183,17 @@ export function getVersionHistory(id: CharacterId): Promise<VersionHistoryManage
   versionHistories.set(id, opening);
   return opening;
 }
+
+/**
+ * Clear the versions of character `id`. The database stays: dropping it is blocked while
+ * another tab has it open.
+ */
+export async function deleteVersionHistory(id: CharacterId): Promise<void> {
+  // Closed first: a version this page is still recording must not be written after the others are gone
+  (await getVersionHistory(id)).close();
+  versionHistories.delete(id);
+
+  const versionHistory = await openVersionHistory(id);
+  await versionHistory.clear();
+  versionHistory.close();
+}

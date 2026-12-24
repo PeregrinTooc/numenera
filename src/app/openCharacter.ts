@@ -1,4 +1,5 @@
-import type { CharacterId } from "@/storage/characterId";
+import { NEW_CHARACTER } from "@/data/mockCharacters";
+import { createCharacterId, type CharacterId } from "@/storage/characterId";
 import { ExportManager } from "@/storage/exportManager";
 import { rememberOpenedCharacter } from "@/storage/lastOpenedCharacter";
 import { sharedLayoutStore } from "@/storage/layoutStorage";
@@ -11,7 +12,20 @@ import { openCharacterHistory } from "./characterHistory";
 import { closeCompareView } from "./compareViewController";
 import { hideContinuingNotice } from "./continuingNotice";
 import { syncExportButtons } from "./exportButtons";
-import { loadStoredCharacter, saveEdits, syncCharacterCount } from "./storedCharacters";
+import {
+  listCharacters,
+  loadStoredCharacter,
+  saveEdits,
+  syncCharacterCount,
+} from "./storedCharacters";
+
+/** A character about to be opened. */
+interface NextCharacter {
+  id: CharacterId;
+  character: Character;
+  /** It is not stored yet. */
+  isNew: boolean;
+}
 
 interface PreparedCharacter {
   character: Character;
@@ -31,27 +45,65 @@ export function openCharacter(
   id: CharacterId,
   newCharacter?: Character
 ): Promise<void> {
-  const opened = ctx.lastOpening.then(() => replaceOpenCharacter(ctx, id, newCharacter));
-  ctx.lastOpening = opened.catch(() => undefined);
+  return inTurn(ctx, () =>
+    replaceOpenCharacter(ctx, settleEdits, async () => ({
+      id,
+      character: newCharacter ?? (await loadStoredCharacter(id)),
+      isNew: newCharacter !== undefined,
+    }))
+  );
+}
+
+/**
+ * If the deleted character `id` is open, show the first of the others instead, or a blank new
+ * one. Its edits are dropped: saving them would bring it back. Resolves to whether it was open.
+ */
+export function leaveDeletedCharacter(ctx: AppContext, id: CharacterId): Promise<boolean> {
+  return inTurn(ctx, async () => {
+    if (ctx.openCharacter?.id !== id) return false;
+
+    const next = await firstCharacterExcept(id);
+    await replaceOpenCharacter(ctx, dropEdits, () => Promise.resolve(next));
+    return true;
+  });
+}
+
+function inTurn<T>(ctx: AppContext, open: () => Promise<T>): Promise<T> {
+  const opened = ctx.lastOpening.then(open);
+  ctx.lastOpening = opened.then(
+    () => undefined,
+    () => undefined
+  );
   return opened;
 }
 
+async function firstCharacterExcept(id: CharacterId): Promise<NextCharacter> {
+  const first = (await listCharacters()).find((character) => character.id !== id);
+  if (!first) return { id: createCharacterId(), character: NEW_CHARACTER, isNew: true };
+
+  const { id: firstId, ...character } = first;
+  return { id: firstId, character, isNew: false };
+}
+
+/** `finishEdits` leaves nothing of the open character waiting to be saved or recorded. */
 async function replaceOpenCharacter(
   ctx: AppContext,
-  id: CharacterId,
-  newCharacter?: Character
+  finishEdits: (ctx: AppContext) => Promise<void>,
+  load: () => Promise<NextCharacter>
 ): Promise<void> {
-  let next: PreparedCharacter;
+  let next: NextCharacter;
+  let prepared: PreparedCharacter;
   do {
-    await settleEdits(ctx);
-    next = await prepareCharacter(ctx, id, newCharacter);
+    await finishEdits(ctx);
+    next = await load();
+    prepared = await prepareCharacter(ctx, next);
     finishTyping();
     // Nothing may wait between this check and the swap: an edit made then would be lost
   } while (hasUnsettledEdits(ctx));
-  await showInstead(ctx, next);
+  await showInstead(ctx, prepared);
 
-  if (newCharacter) {
-    await saveCharacterState(id, newCharacter).catch(reportStorageWriteFailure);
+  if (next.isNew) {
+    await saveCharacterState(next.id, next.character).catch(reportStorageWriteFailure);
   }
   void syncCharacterCount(ctx);
 }
@@ -60,6 +112,12 @@ async function replaceOpenCharacter(
 async function settleEdits(ctx: AppContext): Promise<void> {
   await saveEdits(ctx);
   await ctx.openCharacter?.history?.service.recordBuffer();
+}
+
+async function dropEdits(ctx: AppContext): Promise<void> {
+  ctx.autoSaveService.discard();
+  ctx.saveIndicator.clearError();
+  await ctx.openCharacter?.history?.service.discardBuffer();
 }
 
 function hasUnsettledEdits(ctx: AppContext): boolean {
@@ -89,17 +147,13 @@ export function exportManagerOf(ctx: AppContext, id: CharacterId): ExportManager
 
 async function prepareCharacter(
   ctx: AppContext,
-  id: CharacterId,
-  newCharacter?: Character
+  { id, character, isNew }: NextCharacter
 ): Promise<PreparedCharacter> {
-  const character = newCharacter ?? (await loadStoredCharacter(id));
-  const history = await openCharacterHistory(id, character, !!newCharacter, ctx.clock).catch(
-    (error) => {
-      // Continuing is fine: the character is stored elsewhere, and shows no versions to go to.
-      logger.error("Failed to open the version history:", error);
-      return null;
-    }
-  );
+  const history = await openCharacterHistory(id, character, isNew, ctx.clock).catch((error) => {
+    // Continuing is fine: the character is stored elsewhere, and shows no versions to go to.
+    logger.error("Failed to open the version history:", error);
+    return null;
+  });
   return { character, parts: { ...exportParts(ctx, id), id, history } };
 }
 

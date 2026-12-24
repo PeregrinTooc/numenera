@@ -1,16 +1,21 @@
 import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
-import { ModalService } from "@/services/modalService";
+import type { CharactersModalConfig, ListedCharacter } from "@/components/CharactersModal";
+import { t } from "@/i18n/index";
+import { ModalService, type CharactersDialog } from "@/services/modalService";
 import { createCharacterId, type CharacterId } from "@/storage/characterId";
 import type { Character } from "@/types/character";
+import { describeError } from "@/utils/describeError";
 import { logger } from "@/utils/logger";
 import { getOpenCharacter, type AppContext } from "./appContext";
+import { deleteCharacter, exportThenDeleteCharacter } from "./deleteCharacter";
 import type { FileActions } from "./fileActions";
 import { openCharacter } from "./openCharacter";
 import { listCharacters } from "./storedCharacters";
 
 /** Opens the Characters dialog and does what is chosen in it. */
 export class CharacterList {
-  private closeModal: () => void = () => undefined;
+  /** Null while the list is closed. */
+  private dialog: CharactersDialog | null = null;
   private isBusy = false;
 
   constructor(
@@ -20,27 +25,40 @@ export class CharacterList {
 
   open(): Promise<void> {
     return this.unlessBusy(async () => {
-      await this.ctx.autoSaveService.flush();
-      const characters = await listCharacters();
-      this.ctx.currentSheet?.setHeaderCharacterCount(characters.length);
-
-      const { id: openId, history } = getOpenCharacter(this.ctx);
-      this.closeModal = ModalService.openCharactersModal({
-        characters,
-        openId,
-        canImport: !history?.state.isViewingOldVersion(),
-        onOpen: (id) => (id === openId ? this.close() : void this.switchTo(id)),
-        onExport: (id) => void this.files.handleExportStored(id),
-        onNew: () => void this.switchTo(createCharacterId(), NEW_CHARACTER),
-        onImport: () => this.importFile(),
-        onAddExample: () => void this.switchTo(createCharacterId(), FULL_CHARACTER),
-        onClose: () => this.close(),
-      });
+      this.dialog = ModalService.openCharactersModal(await this.describe());
     });
   }
 
+  /** Bring the list up to date if it is on screen. */
+  async refresh(): Promise<void> {
+    if (!this.dialog) return;
+    const config = await this.describe();
+    this.dialog?.update(config);
+  }
+
+  private async describe(): Promise<CharactersModalConfig> {
+    await this.ctx.autoSaveService.flush();
+    const characters = await listCharacters();
+    this.ctx.currentSheet?.setHeaderCharacterCount(characters.length);
+
+    const { id: openId, history } = getOpenCharacter(this.ctx);
+    return {
+      characters,
+      openId,
+      canImport: !history?.state.isViewingOldVersion(),
+      onOpen: (id) => (id === openId ? this.close() : void this.switchTo(id)),
+      onExport: (id) => void this.files.handleExportStored(id),
+      onDelete: (character) => this.askToDelete(character),
+      onNew: () => void this.switchTo(createCharacterId(), NEW_CHARACTER),
+      onImport: () => this.importFile(),
+      onAddExample: () => void this.switchTo(createCharacterId(), FULL_CHARACTER),
+      onClose: () => this.close(),
+    };
+  }
+
   private close(): void {
-    this.closeModal();
+    this.dialog?.close();
+    this.dialog = null;
     this.ctx.currentSheet?.focusCharactersButton();
   }
 
@@ -49,11 +67,28 @@ export class CharacterList {
       try {
         await openCharacter(this.ctx, id, newCharacter);
       } catch (error) {
-        // The open character stays on screen, where the save indicator tells of a failed save
         logger.error("Failed to open the character:", error);
+        // Another tab may have deleted it
+        if (!this.ctx.autoSaveService.hasUnsavedChanges()) return this.refresh();
+        // Else closed, so that the save indicator can be read, which tells of the failed save
       }
       this.close();
     });
+  }
+
+  private askToDelete(character: ListedCharacter): void {
+    const closeQuestion = ModalService.openDeleteCharacterModal({
+      name: character.name,
+      onDelete: () => backToList(() => deleteCharacter(this.ctx, character)),
+      onExportThenDelete: () => backToList(() => exportThenDeleteCharacter(this.ctx, character)),
+      onCancel: () => backToList(() => Promise.resolve()),
+    });
+    const backToList = (answer: () => Promise<void>): void =>
+      void this.unlessBusy(async () => {
+        await answer().catch(reportFailedDeletion);
+        closeQuestion();
+        await this.refresh();
+      });
   }
 
   private importFile(): void {
@@ -71,4 +106,9 @@ export class CharacterList {
       this.isBusy = false;
     }
   }
+}
+
+function reportFailedDeletion(error: unknown): void {
+  logger.error("Failed to delete the character:", error);
+  alert(t("characters.delete.failed", { reason: describeError(error) }));
 }

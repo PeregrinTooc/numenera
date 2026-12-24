@@ -8,6 +8,9 @@
     "saveAs": "Speichern unter...",
     "close": "Schließen"
   },
+  "notice": {
+    "dismiss": "Diesen Hinweis schließen"
+  },
   "characters": {
     "title": "Charaktere",
     "unnamed": "Unbenannter Charakter",
@@ -15,7 +18,15 @@
     "new": "Neuer Charakter",
     "import": "Datei importieren",
     "addExample": "Beispiel hinzufügen",
-    "menu": "Mehr zu {{name}}"
+    "menu": "Mehr zu {{name}}",
+    "delete": {
+      "title": "„{{name}}“ löschen?",
+      "message": "Der Charakter und sein Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Löschen",
+      "exportFirst": "Exportieren, dann löschen",
+      "failed": "Der Charakter wurde nicht gelöscht: {{reason}}",
+      "inOtherTab": "„{{name}}“ wurde in einem anderen Tab gelöscht."
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -330,8 +341,7 @@
       "restoreButton": "Version Wiederherstellen"
     },
     "continuing": {
-      "message": "Sie machen mit Version {{version}} weiter. Ihre neuere Version bleibt im Verlauf.",
-      "dismiss": "Diesen Hinweis schließen"
+      "message": "Sie machen mit Version {{version}} weiter. Ihre neuere Version bleibt im Verlauf."
     },
     "changes": {
       "generic": "Charakter aktualisiert",

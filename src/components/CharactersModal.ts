@@ -6,7 +6,7 @@ import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import { ModalBehavior } from "@/services/modalBehavior";
 import type { CharacterId } from "@/storage/characterId";
 import type { Character } from "@/types/character";
-import { summarizeCharacter } from "@/utils/characterSummary";
+import { shownName, summarizeCharacter } from "@/utils/characterSummary";
 
 export interface ListedCharacter extends Character {
   id: CharacterId;
@@ -18,6 +18,7 @@ export interface CharactersModalConfig {
   canImport: boolean;
   onOpen: (id: CharacterId) => void;
   onExport: (id: CharacterId) => void;
+  onDelete: (character: ListedCharacter) => void;
   onNew: () => void;
   onImport: () => void;
   onAddExample: () => void;
@@ -29,7 +30,7 @@ export class CharactersModal extends ModalBehavior {
   private menuId: CharacterId | null = null;
 
   constructor(
-    private readonly config: CharactersModalConfig,
+    private config: CharactersModalConfig,
     private readonly requestRender: () => void
   ) {
     super({ onConfirm: config.onClose, onCancel: config.onClose });
@@ -57,6 +58,12 @@ export class CharactersModal extends ModalBehavior {
     }
   }
 
+  /** Show other characters, or another one as the open one. */
+  update(config: CharactersModalConfig): void {
+    this.config = config;
+    this.setMenu(null);
+  }
+
   private setMenu(id: CharacterId | null): void {
     this.menuId = id;
     this.requestRender();
@@ -68,9 +75,9 @@ export class CharactersModal extends ModalBehavior {
     this.setMenu(null);
   }
 
-  private chooseFromMenu(action: (id: CharacterId) => void, id: CharacterId): void {
+  private chooseFromMenu(id: CharacterId, action: () => void): void {
     this.closeMenu(id);
-    action(id);
+    action();
   }
 
   render(): TemplateResult {
@@ -132,7 +139,8 @@ export class CharactersModal extends ModalBehavior {
     `;
   }
 
-  private renderActions({ id, name }: ListedCharacter): TemplateResult {
+  private renderActions(character: ListedCharacter): TemplateResult {
+    const { id, name } = character;
     const isMenuOpen = id === this.menuId;
     return html`
       <div class="character-row-actions">
@@ -146,18 +154,28 @@ export class CharactersModal extends ModalBehavior {
         >
           <span aria-hidden="true">⋮</span>
         </button>
-        ${
-          isMenuOpen
-            ? html`<div class="character-row-menu">
-                <button
-                  data-testid="character-export"
-                  @click=${() => this.chooseFromMenu(this.config.onExport, id)}
-                >
-                  ${t("buttons.export")}
-                </button>
-              </div>`
-            : nothing
-        }
+        ${isMenuOpen ? this.renderMenu(character) : nothing}
+      </div>
+    `;
+  }
+
+  private renderMenu(character: ListedCharacter): TemplateResult {
+    const { id } = character;
+    const { onExport, onDelete } = this.config;
+    return html`
+      <div class="character-row-menu">
+        <button
+          data-testid="character-export"
+          @click=${() => this.chooseFromMenu(id, () => onExport(id))}
+        >
+          ${t("buttons.export")}
+        </button>
+        <button
+          data-testid="character-delete"
+          @click=${() => this.chooseFromMenu(id, () => onDelete(character))}
+        >
+          ${t("characters.delete.confirm")}
+        </button>
       </div>
     `;
   }
@@ -214,8 +232,4 @@ function renderIntroduction(character: ListedCharacter, isOpen: boolean): Templa
       }
     </span>
   `;
-}
-
-function shownName(name: string): string {
-  return name.trim() || t("characters.unnamed");
 }

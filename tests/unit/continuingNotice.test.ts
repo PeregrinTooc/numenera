@@ -1,26 +1,24 @@
-import { describe, it, expect, vi } from "vitest";
-import { render } from "lit-html";
-import { ContinuingNotice } from "@/components/ContinuingNotice";
+import { afterEach, describe, expect, it } from "vitest";
+import { hideContinuingNotice, showContinuingNotice } from "@/app/continuingNotice";
+import { find } from "./helpers/appFixture";
 
-describe("ContinuingNotice", () => {
-  function renderNotice(onDismiss: () => void = () => {}): HTMLElement {
-    const container = document.createElement("div");
-    render(new ContinuingNotice(2, onDismiss).render(), container);
-    return container;
-  }
+describe("the notice that an edit continues from an old version", () => {
+  afterEach(hideContinuingNotice);
 
   it("names the version and says the newer one is kept, announced to screen readers", () => {
-    const notice = renderNotice().querySelector('[role="status"]');
+    showContinuingNotice(2);
 
-    expect(notice?.textContent).toContain(
+    expect(find("continuing-notice")?.getAttribute("role")).toBe("status");
+    expect(find("continuing-notice")?.textContent).toContain(
       "Continuing from version 2. Your newer version is still in the history."
     );
   });
 
   it("can be dismissed", () => {
-    const onDismiss = vi.fn();
-    renderNotice(onDismiss).querySelector("button")?.click();
+    showContinuingNotice(2);
 
-    expect(onDismiss).toHaveBeenCalledOnce();
+    find("continuing-notice-dismiss")?.click();
+
+    expect(find("continuing-notice")).toBeNull();
   });
 });

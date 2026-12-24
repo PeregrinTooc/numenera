@@ -184,6 +184,13 @@ export class VersionHistoryService {
     await this.performSquash();
   }
 
+  /** Forget the edits not recorded yet. Resolves once none is being recorded any more. */
+  async discardBuffer(): Promise<void> {
+    this.cancelTimer();
+    this.buffer.clear();
+    await this.squashInFlight;
+  }
+
   /** Resolves once no change waits in the buffer any more, waiting for a running squash first. */
   async recordBuffer(): Promise<void> {
     while (this.buffer.length > 0) {

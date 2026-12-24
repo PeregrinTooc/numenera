@@ -1,5 +1,9 @@
 import { render } from "lit-html";
 import { CharactersModal, type CharactersModalConfig } from "@/components/CharactersModal";
+import {
+  DeleteCharacterModal,
+  type DeleteCharacterModalConfig,
+} from "@/components/DeleteCharacterModal";
 import { EditFieldModal } from "@/components/EditFieldModal";
 import { UnreadableCharacterModal } from "@/components/UnreadableCharacterModal";
 import { LayoutChoiceModal } from "@/components/LayoutChoiceModal";
@@ -17,6 +21,11 @@ export interface ModalConfig {
   versionHistoryService?: VersionHistoryService;
 }
 
+export interface CharactersDialog {
+  update: (config: CharactersModalConfig) => void;
+  close: () => void;
+}
+
 /** Wraps a choice's handler so the modal closes once it has run. */
 function closingAfter(container: ModalContainer): (handler: () => void) => () => void {
   return (handler) => () => {
@@ -28,6 +37,7 @@ function closingAfter(container: ModalContainer): (handler: () => void) => () =>
 export class ModalService {
   static openEditModal(config: ModalConfig): void {
     const container = new ModalContainer();
+    container.removeWithCharacter();
 
     const modal = new EditFieldModal({
       fieldType: config.fieldType,
@@ -50,6 +60,7 @@ export class ModalService {
 
   static openPortraitModal(portraitSrc: string): void {
     const container = new ModalContainer();
+    container.removeWithCharacter();
 
     const modal = new PortraitDisplayModal({
       portraitSrc,
@@ -102,18 +113,42 @@ export class ModalService {
     container.focusElement('[data-testid="keep-current-layout"]');
   }
 
-  /** Opens the Characters list, which stays until the returned function closes it. */
-  static openCharactersModal(config: CharactersModalConfig): () => void {
+  /** Asks before a character is deleted. The question stays until the returned function closes it. */
+  static openDeleteCharacterModal(config: DeleteCharacterModalConfig): () => void {
+    const container = new ModalContainer();
+    const askedFrom = document.activeElement as HTMLElement;
+
+    render(new DeleteCharacterModal(config).render(), container.getElement());
+    container.focusElement('[data-testid="delete-cancel"]');
+    return () => {
+      container.remove();
+      askedFrom.focus();
+    };
+  }
+
+  /** Opens the Characters list, which stays until it is closed through what is returned. */
+  static openCharactersModal(config: CharactersModalConfig): CharactersDialog {
     const container = new ModalContainer();
     const show = (): void => {
       render(modal.render(), container.getElement());
     };
     const modal = new CharactersModal(config, show);
 
+    const focus = (): void => {
+      container.focusElement('[data-testid="characters-modal"]');
+      container.focusElement('[aria-current="true"]');
+    };
+
     show();
-    container.focusElement('[data-testid="characters-modal"]');
-    container.focusElement('[aria-current="true"]');
-    return () => container.remove();
+    focus();
+    return {
+      update: (changed) => {
+        modal.update(changed);
+        // The element that had the focus may be gone with its row
+        if (document.activeElement === document.body) focus();
+      },
+      close: () => container.remove(),
+    };
   }
 }
 

@@ -1,14 +1,12 @@
-import { nothing, render } from "lit-html";
-import { ContinuingNotice } from "@/components/ContinuingNotice";
-import { ensureBodyContainer } from "./bodyContainer";
+import { t } from "@/i18n/index";
+import { hideNotice, showNotice } from "./notice";
 
-const CONTAINER_ID = "continuing-notice-container";
+const TEST_ID = "continuing-notice";
 
 export function showContinuingNotice(version: number): void {
-  const notice = new ContinuingNotice(version, hideContinuingNotice);
-  render(notice.render(), ensureBodyContainer(CONTAINER_ID));
+  showNotice(TEST_ID, t("versionHistory.continuing.message", { version }));
 }
 
 export function hideContinuingNotice(): void {
-  render(nothing, ensureBodyContainer(CONTAINER_ID));
+  hideNotice(TEST_ID);
 }

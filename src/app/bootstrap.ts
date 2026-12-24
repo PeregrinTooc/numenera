@@ -9,6 +9,7 @@ import { initI18n, onLanguageChanged } from "@/i18n/index";
 import { registerAppEventListeners } from "./appEvents";
 import { registerConflictDetection } from "./conflictDetection";
 import { hideContinuingNotice } from "./continuingNotice";
+import { registerDeletionAcrossTabs } from "./deleteCharacter";
 import { openInitialCharacter } from "./initialCharacter";
 import { installTestHooks, markBootComplete } from "./testHooks";
 import { registerUndoRedoShortcuts } from "./undoRedo";
@@ -61,8 +62,10 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
 
   // Before the first render, as the sheet can be edited from then on
   registerAppEventListeners(ctx);
-  // Before the character is read, as another tab may record a version of it from then on
-  registerConflictDetection(ctx, new CrossTabChannel());
+  // Before the character is read, as another tab may change or delete it from then on
+  const otherTabs = new CrossTabChannel();
+  registerConflictDetection(ctx, otherTabs);
+  registerDeletionAcrossTabs(ctx, otherTabs);
 
   await openInitialCharacter(ctx);
   installTestHooks(ctx);

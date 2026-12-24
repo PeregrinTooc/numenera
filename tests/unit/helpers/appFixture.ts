@@ -1,4 +1,4 @@
-import { beforeAll } from "vitest";
+import { beforeAll, expect, vi } from "vitest";
 import type { AppContext } from "@/app/appContext";
 import { bootstrap } from "@/app/bootstrap";
 import { createApp } from "@/app/createApp";
@@ -81,6 +81,36 @@ export function onScreen(): { name?: string; versions: string | null } {
     name: find("character-name")?.textContent?.trim(),
     versions: find("version-counter")?.textContent ?? null,
   };
+}
+
+export async function openList(): Promise<void> {
+  find("characters-button")!.click();
+  await vi.waitFor(() => expect(find("characters-modal")).not.toBeNull());
+}
+
+/** What the elements with `testId` in the Characters list say, row by row. */
+export function listed(testId: string): (string | undefined)[] {
+  const shown = document.querySelectorAll(`[data-testid="${testId}"]`);
+  return [...shown].map((element) => element.textContent?.trim());
+}
+
+export function listedNames(): (string | undefined)[] {
+  return listed("character-row-name");
+}
+
+export function inRow(id: CharacterId, testId: string): HTMLElement {
+  return document.querySelector(`[data-character-id="${id}"] [data-testid="${testId}"]`)!;
+}
+
+export function askToDelete(id: CharacterId): void {
+  inRow(id, "character-menu").click();
+  inRow(id, "character-delete").click();
+}
+
+/** Answers with the button `testId`, and waits for the list without the character. */
+export async function deleteAsAsked(id: CharacterId, testId = "delete-confirm"): Promise<void> {
+  find(testId)!.click();
+  await vi.waitFor(() => expect(inRow(id, "character-open")).toBeNull(), { timeout: 4000 });
 }
 
 export interface StoreHold {

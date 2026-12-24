@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CharactersModalConfig } from "@/components/CharactersModal";
-import { ModalService } from "@/services/modalService";
+import { ModalService, type CharactersDialog } from "@/services/modalService";
 import { createTestCharacter } from "../factories/character";
 import { find } from "./helpers/appFixture";
 
@@ -12,7 +12,7 @@ const MIRA = {
 const UNNAMED = { ...createTestCharacter({ name: " ", portrait: undefined }), id: "unnamed" };
 
 describe("the Characters dialog", () => {
-  let close = (): void => undefined;
+  let dialog: CharactersDialog;
 
   function open(overrides: Partial<CharactersModalConfig> = {}): CharactersModalConfig {
     const config: CharactersModalConfig = {
@@ -21,17 +21,18 @@ describe("the Characters dialog", () => {
       canImport: true,
       onOpen: vi.fn(),
       onExport: vi.fn(),
+      onDelete: vi.fn(),
       onNew: vi.fn(),
       onImport: vi.fn(),
       onAddExample: vi.fn(),
       onClose: vi.fn(),
       ...overrides,
     };
-    close = ModalService.openCharactersModal(config);
+    dialog = ModalService.openCharactersModal(config);
     return config;
   }
 
-  afterEach(() => close());
+  afterEach(() => dialog.close());
 
   function inRow(id: string, testId: string): HTMLElement | null {
     return document.querySelector(`[data-character-id="${id}"] [data-testid="${testId}"]`);
@@ -98,6 +99,25 @@ describe("the Characters dialog", () => {
     expect(onExport).toHaveBeenCalledExactlyOnceWith("mira");
     expect(find("character-export")).toBeNull();
     expect(document.activeElement).toBe(inRow("mira", "character-menu"));
+  });
+
+  it("offers to delete a character in the menu of its row", () => {
+    const { onDelete } = open();
+
+    openMenu("mira");
+    inRow("mira", "character-delete")!.click();
+
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith(MIRA);
+  });
+
+  it("keeps the focus in the dialog when the row that has it goes away", () => {
+    const config = open();
+    openMenu("unnamed").click();
+
+    dialog.update({ ...config, characters: [KAEL, MIRA] });
+
+    expect(inRow("unnamed", "character-open")).toBeNull();
+    expect(document.activeElement).toBe(inRow("kael", "character-open"));
   });
 
   it("closes the menu on Escape before the dialog", () => {

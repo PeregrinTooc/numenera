@@ -24,3 +24,16 @@ export function lastOpenedCharacters(): CharacterId[] {
     return [];
   }
 }
+
+export function forgetOpenedCharacter(id: CharacterId): void {
+  try {
+    for (const storage of [sessionStorage, localStorage]) {
+      if (storage.getItem(OPENED_CHARACTER_STORAGE_KEY) === id) {
+        storage.removeItem(OPENED_CHARACTER_STORAGE_KEY);
+      }
+    }
+  } catch (error) {
+    // Continuing is fine: an id that is no longer stored is passed over.
+    console.error("Failed to forget the opened character:", error);
+  }
+}

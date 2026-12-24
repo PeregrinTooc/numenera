@@ -8,6 +8,9 @@
     "saveAs": "Save As...",
     "close": "Close"
   },
+  "notice": {
+    "dismiss": "Dismiss this notice"
+  },
   "characters": {
     "title": "Characters",
     "unnamed": "Unnamed character",
@@ -15,7 +18,15 @@
     "new": "New character",
     "import": "Import file",
     "addExample": "Add example",
-    "menu": "More for {{name}}"
+    "menu": "More for {{name}}",
+    "delete": {
+      "title": "Delete “{{name}}”?",
+      "message": "The character and its history will be deleted. This cannot be undone.",
+      "confirm": "Delete",
+      "exportFirst": "Export, then delete",
+      "failed": "The character was not deleted: {{reason}}",
+      "inOtherTab": "“{{name}}” was deleted in another tab."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -330,8 +341,7 @@
       "restoreButton": "Restore Version"
     },
     "continuing": {
-      "message": "Continuing from version {{version}}. Your newer version is still in the history.",
-      "dismiss": "Dismiss this notice"
+      "message": "Continuing from version {{version}}. Your newer version is still in the history."
     },
     "changes": {
       "generic": "Updated character",

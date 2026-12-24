@@ -12,7 +12,6 @@ import {
   installMockBroadcastChannel,
   MockBroadcastChannel,
 } from "../factories/mockBroadcastChannel";
-
 import { find } from "./helpers/appFixture";
 
 describe("conflict detection in the app", () => {

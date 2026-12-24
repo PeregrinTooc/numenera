@@ -9,6 +9,7 @@ import type { VersionNavigator } from "@/components/VersionNavigator";
 import type { VersionWarningBanner } from "@/components/VersionWarningBanner";
 import type { CompareView } from "@/components/CompareView";
 import type { Clock } from "@/services/clock";
+import type { CharacterList } from "./characterList";
 import type { CharacterHistory } from "./characterHistory";
 import { CharacterStore } from "./characterStore";
 import { createAppClock } from "./testHooks";
@@ -49,6 +50,8 @@ export interface AppContext {
   openCharacter: OpenCharacter | null;
   /** Settles with the latest call of `openCharacter()`; the next one waits for it. */
   lastOpening: Promise<void>;
+  /** Null until there is a sheet to open it from. */
+  characterList: CharacterList | null;
   versionNavigator: VersionNavigator | null;
   versionWarningBanner: VersionWarningBanner | null;
   /** Comparison View overlay, opt-in via settings. */
@@ -72,6 +75,7 @@ export function createAppContext(): AppContext {
     characterStore: new CharacterStore(),
     openCharacter: null,
     lastOpening: Promise.resolve(),
+    characterList: null,
     versionNavigator: null,
     versionWarningBanner: null,
     compareView: null,

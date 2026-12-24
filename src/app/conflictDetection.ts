@@ -55,7 +55,7 @@ async function noticeMissedVersion(
   if (!history) return;
 
   const versions = await (await getVersionHistory(id)).getAllVersions();
-  const latest = versions.at(-1);
+  const latest = versions[versions.length - 1];
   if (latest && history.state.findVersionIndexById(latest.id) === -1) {
     conflictDetectionService.handleVersionSaved(id, latest.etag, latest.timestamp);
   }

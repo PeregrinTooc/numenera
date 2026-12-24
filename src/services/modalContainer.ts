@@ -4,6 +4,12 @@ export class ModalContainer {
   constructor() {
     this.container = document.createElement("div");
     document.body.appendChild(this.container);
+    this.remove = this.remove.bind(this);
+  }
+
+  /** For a modal about the open character: it must not outlast it, nor change the next one. */
+  removeWithCharacter(): void {
+    window.addEventListener("character-opened", this.remove);
   }
 
   getElement(): HTMLElement {
@@ -11,6 +17,7 @@ export class ModalContainer {
   }
 
   remove(): void {
+    window.removeEventListener("character-opened", this.remove);
     if (this.container.parentNode) {
       document.body.removeChild(this.container);
     }

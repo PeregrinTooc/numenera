@@ -2,9 +2,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AppContext } from "@/app/appContext";
 import { bootstrap } from "@/app/bootstrap";
 import { createApp } from "@/app/createApp";
+import { deleteCharacter } from "@/app/deleteCharacter";
 import { openCharacter } from "@/app/openCharacter";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
-import { saveCharacterState } from "@/storage/storageFactory";
+import { loadCharacterState, saveCharacterState } from "@/storage/storageFactory";
 import { createTestCharacter } from "../factories/character";
 import { installMockBroadcastChannel } from "../factories/mockBroadcastChannel";
 import { onScreen, storedTier, withTier } from "./helpers/appFixture";
@@ -46,5 +47,15 @@ describe("a browser whose IndexedDB never answers", () => {
     expect(onScreen().name).toBe("Mira");
     expect(await storedTier("kael")).toBe(5);
     expect(await storedTier("mira")).toBe(2);
+  });
+
+  it("deletes a character", async () => {
+    await saveCharacterState("zed", createTestCharacter({ name: "Zed" }));
+    await openCharacter(ctx, "zed");
+
+    await deleteCharacter(ctx, { id: "zed", name: "Zed" });
+
+    expect(onScreen().name).not.toBe("Zed");
+    expect(await loadCharacterState("zed")).toBeNull();
   });
 });

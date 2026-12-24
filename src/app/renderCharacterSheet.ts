@@ -13,6 +13,7 @@ import type { Character } from "@/types/character";
 function createSheet(ctx: AppContext, character: Character): CharacterSheet {
   const fileActions = createFileActions(ctx);
   const characterList = new CharacterList(ctx, fileActions);
+  ctx.characterList = characterList;
   return new CharacterSheet(
     character,
     ctx.clock,

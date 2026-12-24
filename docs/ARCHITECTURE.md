@@ -242,6 +242,8 @@ navigation call each other through `ctx.actions`, so there is no import cycle.
 | `recordEdit.ts`            | Reports every edit to history and auto-save                            |
 | `conflictDetection.ts`     | Sets up multi-tab conflict detection: unrecorded edits can conflict    |
 | `versionBanner.ts`         | Old-version warning banner and read-only button state                  |
+| `deleteCharacter.ts`       | Deletes a character, and follows a deletion in another tab             |
+| `notice.ts`                | Shows and hides a notice in the corner                                 |
 | `continuingNotice.ts`      | Notice that an edit continues from an old version                      |
 | `versionNavigation.ts`     | Version navigator and squash listener                                  |
 | `showVersion.ts`           | Shows a version moved to, or continues with a restored one             |
@@ -402,6 +404,7 @@ These extend `ModalBehavior` and use `FocusTrappingBehavior`:
 | `CardEditModal`            | Wraps the edit form of a card                           | `renderModalButtons()` | `openCardEditModal()` (`CardEditModal.ts`)    |
 | `LayoutChoiceModal`        | Asks whether an imported layout replaces the current    | Its own                | `ModalService.openLayoutChoiceModal()`        |
 | `CharactersModal`          | Lists the characters: switch, add, a menu per character | Its own                | `ModalService.openCharactersModal()`          |
+| `DeleteCharacterModal`     | Asks before a character is deleted                      | Its own                | `ModalService.openDeleteCharacterModal()`     |
 | `UnreadableCharacterModal` | Offers the kept copy of a character that cannot be read | Its own                | `ModalService.openUnreadableCharacterModal()` |
 
 Two dialogs do not extend `ModalBehavior`:
@@ -422,10 +425,14 @@ Two dialogs do not extend `ModalBehavior`:
    - Enter: confirms (`EditFieldModal` only)
 3. **Focus**: the opening function moves focus into the modal. Closing does not
    return it to the element that opened the modal, except for the Characters list,
-   which returns it to its button in the header.
+   which returns it to its button in the header, and the question before deleting,
+   which returns it to the list.
 4. **Lifecycle**: the opening function creates a `ModalContainer`, renders the modal
    into it, and removes it once a choice has been made. The Characters list stays
-   until the app closes it, which is when the chosen character is fully open.
+   until the app closes it, which is when the chosen character is fully open, and the
+   question before deleting until the character is deleted. A modal that edits or shows
+   something of the open character calls `removeWithCharacter()`: it goes away when
+   another tab's deletion puts another character on screen.
 
 ---
 
@@ -509,6 +516,26 @@ browser without IndexedDB, opens with `history: null` and can be edited and save
 
 The app opens on this tab's own character (sessionStorage), else the last one opened
 on this device (localStorage), else the first by name (`initialCharacter.ts`).
+
+### Deleting a Character
+
+`deleteCharacter()` (`src/app/deleteCharacter.ts`) goes in this order:
+
+1. If the character is open, `leaveDeletedCharacter()` shows the first of the others, or
+   a blank new one. Its waiting save and edits are dropped, so that nothing brings it
+   back, and so that it works when saving fails.
+2. `deleteStoredCharacter()` clears the versions, then removes the character. In between,
+   a restore that is still running can no longer save the character.
+3. The other tabs are told. Each repeats steps 1 and 2, as it may have saved the character
+   after it was deleted. The blank character is stored by then, so none adds another.
+
+### Several Tabs
+
+There is one `CrossTabChannel` per page. Every message names its character; one without
+comes from a tab with the old app and is about `FIRST_CHARACTER_ID`. A tab ignores versions
+of a character it does not show. A version recorded while the character is being loaded is
+found in the history once it is open (`conflictDetection.ts`). A tab that is hidden saves at
+once, as phones freeze hidden tabs and another tab may export the character.
 
 ### Rules That Follow
 

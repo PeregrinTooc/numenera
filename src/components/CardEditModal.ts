@@ -82,6 +82,7 @@ export class CardEditModal extends ModalBehavior {
 
 export function openCardEditModal(config: CardEditModalConfig): void {
   const container = new ModalContainer();
+  container.removeWithCharacter();
 
   const modal = new CardEditModal({
     content: config.content,

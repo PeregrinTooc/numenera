@@ -4,7 +4,7 @@
 import type { CharacterId } from "@/storage/characterId";
 
 export interface ConflictMessage {
-  type: "version-saved" | "conflict-resolved" | "tab-opened" | "tab-closed";
+  type: "version-saved" | "conflict-resolved" | "tab-opened" | "tab-closed" | "character-deleted";
   tabId: string;
   /** Missing in what a tab with an older app sends, which knows only the first character. */
   characterId?: CharacterId;
