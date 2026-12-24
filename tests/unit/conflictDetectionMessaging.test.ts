@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ManualClock } from "@/services/manualClock";
+import { CrossTabChannel } from "@/services/crossTabChannel";
 import { ConflictDetectionService, RecordedState } from "@/services/conflictDetectionService";
 import {
   installMockBroadcastChannel,
@@ -26,7 +27,7 @@ describe("ConflictDetectionService messaging", () => {
 
   describe("conflict detection", () => {
     it("should emit version-conflict when receiving version-saved with unrecorded changes", async () => {
-      const service = new ConflictDetectionService(clock, () => recordedState);
+      new ConflictDetectionService(new CrossTabChannel(), clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
       const conflictHandler = vi.fn();
 
@@ -47,11 +48,10 @@ describe("ConflictDetectionService messaging", () => {
       expect(conflictHandler).toHaveBeenCalled();
 
       window.removeEventListener("version-conflict", conflictHandler);
-      service.close();
     });
 
     it("should emit newer-version-available when receiving version-saved without unrecorded changes", async () => {
-      const service = new ConflictDetectionService(clock, () => recordedState);
+      new ConflictDetectionService(new CrossTabChannel(), clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
       const newerVersionHandler = vi.fn();
 
@@ -70,11 +70,10 @@ describe("ConflictDetectionService messaging", () => {
       expect(newerVersionHandler).toHaveBeenCalled();
 
       window.removeEventListener("newer-version-available", newerVersionHandler);
-      service.close();
     });
 
     it("should ignore messages from same tab", async () => {
-      const service = new ConflictDetectionService(clock, () => recordedState);
+      new ConflictDetectionService(new CrossTabChannel(), clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
       const tabId = mockChannel.tabId;
       const conflictHandler = vi.fn();
@@ -100,11 +99,14 @@ describe("ConflictDetectionService messaging", () => {
 
       window.removeEventListener("version-conflict", conflictHandler);
       window.removeEventListener("newer-version-available", newerVersionHandler);
-      service.close();
     });
 
     it("should emit conflict when a change follows a newer remote version", async () => {
-      const service = new ConflictDetectionService(clock, () => recordedState);
+      const service = new ConflictDetectionService(
+        new CrossTabChannel(),
+        clock,
+        () => recordedState
+      );
       const mockChannel = MockBroadcastChannel.latest();
       const conflictHandler = vi.fn();
 
@@ -128,18 +130,17 @@ describe("ConflictDetectionService messaging", () => {
       expect(conflictHandler).toHaveBeenCalled();
 
       window.removeEventListener("version-conflict", conflictHandler);
-      service.close();
     });
   });
 
   describe("close", () => {
     it("should broadcast tab-closed message on close", () => {
-      const service = new ConflictDetectionService(clock, () => recordedState);
+      const otherTabs = new CrossTabChannel();
       const mockChannel = MockBroadcastChannel.latest();
 
       mockChannel.postMessage.mockClear();
 
-      service.close();
+      otherTabs.close();
 
       expect(mockChannel.postMessage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -150,10 +151,10 @@ describe("ConflictDetectionService messaging", () => {
     });
 
     it("should close the BroadcastChannel", () => {
-      const service = new ConflictDetectionService(clock, () => recordedState);
+      const otherTabs = new CrossTabChannel();
       const mockChannel = MockBroadcastChannel.latest();
 
-      service.close();
+      otherTabs.close();
 
       expect(mockChannel.close).toHaveBeenCalled();
     });

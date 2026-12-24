@@ -2,6 +2,7 @@ import {
   loadCorruptedCharacterBackups,
   deleteCorruptedCharacterBackup,
 } from "@/storage/storageFactory";
+import { CrossTabChannel } from "@/services/crossTabChannel";
 import { ModalService } from "@/services/modalService";
 import { downloadTextFile } from "@/utils/downloadFile";
 import { initI18n, onLanguageChanged } from "@/i18n/index";
@@ -60,7 +61,7 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
   await openInitialCharacter(ctx);
   installTestHooks(ctx);
   await offerKeptUnreadableBackup(ctx);
-  registerConflictDetection(ctx);
+  registerConflictDetection(ctx, new CrossTabChannel());
   registerUndoRedoShortcuts(ctx);
   markBootComplete();
 }

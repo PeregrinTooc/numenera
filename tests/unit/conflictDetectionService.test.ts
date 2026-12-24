@@ -5,6 +5,7 @@ import {
   RecordedState,
   type ConflictDetail,
 } from "@/services/conflictDetectionService";
+import { CrossTabChannel } from "@/services/crossTabChannel";
 import { generateETag } from "@/utils/etag";
 import { createTestCharacter } from "../factories/character";
 import {
@@ -14,6 +15,7 @@ import {
 
 describe("ConflictDetectionService", () => {
   let clock: ManualClock;
+  let otherTabs: CrossTabChannel;
   let restoreBroadcastChannel: () => void;
   let conflicts: ConflictDetail[];
   let unrecordedChanges: boolean;
@@ -38,7 +40,8 @@ describe("ConflictDetectionService", () => {
   });
 
   function openService(): { service: ConflictDetectionService; channel: MockBroadcastChannel } {
-    const service = new ConflictDetectionService(clock, () => recordedState);
+    otherTabs = new CrossTabChannel();
+    const service = new ConflictDetectionService(otherTabs, clock, () => recordedState);
     return { service, channel: MockBroadcastChannel.latest() };
   }
 
@@ -54,14 +57,13 @@ describe("ConflictDetectionService", () => {
 
   describe("initialization", () => {
     it("should create a BroadcastChannel with correct name", () => {
-      const { service, channel } = openService();
+      const { channel } = openService();
 
       expect(channel.name).toBe("numenera-character-sync");
-      service.close();
     });
 
     it("should broadcast tab-opened message on creation", () => {
-      const { service, channel } = openService();
+      const { channel } = openService();
 
       expect(channel.postMessage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -69,7 +71,6 @@ describe("ConflictDetectionService", () => {
           tabId: expect.any(String),
         })
       );
-      service.close();
     });
 
     it("should generate unique tab IDs", () => {
@@ -77,34 +78,29 @@ describe("ConflictDetectionService", () => {
       const second = openService();
 
       expect(first.channel.tabId).not.toBe(second.channel.tabId);
-
-      first.service.close();
-      second.service.close();
     });
   });
 
   describe("unrecorded changes", () => {
     it("raises no conflict while there are none", () => {
-      const { service, channel } = openService();
+      const { channel } = openService();
 
       otherTabSavesVersion(channel);
 
       expect(conflicts).toHaveLength(0);
-      service.close();
     });
 
     it("raises a conflict when another tab saves while there are some", () => {
-      const { service, channel } = openService();
+      const { channel } = openService();
 
       unrecordedChanges = true;
       otherTabSavesVersion(channel);
 
       expect(conflicts).toHaveLength(1);
-      service.close();
     });
 
     it("raises no conflict when another tab saves the character this tab holds", async () => {
-      const { service, channel } = openService();
+      const { channel } = openService();
       const held = createTestCharacter({ name: "Held" });
       recordedState.etag = await generateETag(held);
 
@@ -112,7 +108,6 @@ describe("ConflictDetectionService", () => {
       otherTabSavesVersion(channel, await generateETag(held));
 
       expect(conflicts).toHaveLength(0);
-      service.close();
     });
 
     it("raises no conflict over a newer version while there are still none", () => {
@@ -122,7 +117,6 @@ describe("ConflictDetectionService", () => {
       service.checkForStaleState();
 
       expect(conflicts).toHaveLength(0);
-      service.close();
     });
   });
 
@@ -142,8 +136,6 @@ describe("ConflictDetectionService", () => {
           characterName: "Test Character",
         })
       );
-
-      service.close();
     });
 
     it("raises no conflict when another tab saves the character this tab saved last", async () => {
@@ -155,7 +147,6 @@ describe("ConflictDetectionService", () => {
       otherTabSavesVersion(channel, await generateETag(saved));
 
       expect(conflicts).toHaveLength(0);
-      service.close();
     });
 
     it("reports the remote save time when editing starts after a remote save", () => {
@@ -168,7 +159,6 @@ describe("ConflictDetectionService", () => {
 
       expect(conflicts).toHaveLength(1);
       expect(conflicts[0].remoteTimestamp).toBe(DEFAULT_START_MS);
-      service.close();
     });
   });
 
@@ -181,7 +171,6 @@ describe("ConflictDetectionService", () => {
       service.checkForStaleState();
 
       expect(conflicts).toHaveLength(0);
-      service.close();
     });
 
     it("keeps a save still being announced with the character it was made for", async () => {
@@ -195,7 +184,6 @@ describe("ConflictDetectionService", () => {
 
       expect(left.etag).toBe(await generateETag(saved));
       expect(recordedState.etag).toBe("next-etag");
-      service.close();
     });
   });
 });

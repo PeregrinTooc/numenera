@@ -4,6 +4,7 @@ import { registerAppEventListeners } from "@/app/appEvents";
 import { registerConflictDetection } from "@/app/conflictDetection";
 import { createApp } from "@/app/createApp";
 import { openCharacter } from "@/app/openCharacter";
+import { CrossTabChannel } from "@/services/crossTabChannel";
 import type { VersionHistoryService } from "@/services/versionHistoryService";
 import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { createTestCharacter } from "../factories/character";
@@ -35,7 +36,7 @@ describe("conflict detection in the app", () => {
     const ctx = createApp();
     registerAppEventListeners(ctx);
     await openCharacter(ctx, FIRST_CHARACTER_ID, createTestCharacter({ name: "Original" }));
-    registerConflictDetection(ctx);
+    registerConflictDetection(ctx, new CrossTabChannel());
     return ctx;
   }
 

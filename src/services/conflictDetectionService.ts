@@ -2,7 +2,7 @@ import type { Clock } from "@/services/clock";
 import type { Character } from "@/types/character";
 import { generateETag } from "@/utils/etag";
 
-import { CrossTabChannel, type ConflictMessage } from "./crossTabChannel.js";
+import type { CrossTabChannel, ConflictMessage } from "./crossTabChannel.js";
 
 export type ConflictResolution = "load-remote" | "save-local";
 
@@ -26,14 +26,13 @@ export class RecordedState {
 }
 
 export class ConflictDetectionService {
-  private transport: CrossTabChannel;
-
   constructor(
+    private readonly otherTabs: CrossTabChannel,
     private readonly clock: Clock,
     /** The open character's, or null while there is none to compare with. */
     private readonly recordedState: () => RecordedState | null
   ) {
-    this.transport = new CrossTabChannel((message) => this.handleMessage(message));
+    otherTabs.onMessage((message) => this.handleMessage(message));
   }
 
   private handleMessage(message: ConflictMessage): void {
@@ -96,7 +95,7 @@ export class ConflictDetectionService {
       })
     );
 
-    this.transport.broadcast({
+    this.otherTabs.broadcast({
       type: "conflict-resolved",
       etag: resolution === "save-local" ? recorded.etag : remoteEtag,
     });
@@ -109,7 +108,7 @@ export class ConflictDetectionService {
     const etag = await generateETag(character);
     if (recorded) recorded.etag = etag;
 
-    this.transport.broadcast({
+    this.otherTabs.broadcast({
       type: "version-saved",
       etag,
       timestamp: this.clock.now(),
@@ -127,9 +126,5 @@ export class ConflictDetectionService {
       this.emitConflict(recorded, etag, timestamp);
       recorded.remoteVersion = null;
     }
-  }
-
-  public close(): void {
-    this.transport.close();
   }
 }

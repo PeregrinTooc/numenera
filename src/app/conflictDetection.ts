@@ -1,11 +1,13 @@
 import { ConflictDetectionService } from "@/services/conflictDetectionService";
+import type { CrossTabChannel } from "@/services/crossTabChannel";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
 import type { VersionSquashedDetail } from "@/services/versionHistoryService";
 import type { AppContext } from "./appContext";
 
 /** Multi-tab conflict detection: service, modal, and the events that feed it. */
-export function registerConflictDetection(ctx: AppContext): void {
+export function registerConflictDetection(ctx: AppContext, otherTabs: CrossTabChannel): void {
   const conflictDetectionService = new ConflictDetectionService(
+    otherTabs,
     ctx.clock,
     () => ctx.openCharacter?.history?.recorded ?? null
   );
