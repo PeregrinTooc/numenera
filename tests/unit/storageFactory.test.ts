@@ -10,33 +10,14 @@ import {
   reportStorageWriteFailure,
   STORAGE_WRITE_FAILED_EVENT,
 } from "@/storage/storageWriteFailure";
-import { CHARACTER_DB_NAME } from "@/storage/storageConstants";
 import { NEW_CHARACTER } from "@/data/mockCharacters";
 import { abortWriteTransactions } from "./helpers/abortingTransaction";
-
-/** Writes `value` as the stored character, exactly as an older app version left it. */
-function seedStoredCharacter(value: unknown): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open(CHARACTER_DB_NAME, 1);
-    open.onupgradeneeded = () => open.result.createObjectStore("characters");
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result;
-      const transaction = db.transaction("characters", "readwrite");
-      transaction.objectStore("characters").put(value, "current");
-      transaction.oncomplete = () => {
-        db.close();
-        resolve();
-      };
-      transaction.onerror = () => reject(transaction.error);
-    };
-  });
-}
+import { seedStoredRecord } from "./helpers/seedStoredRecord";
 
 describe("storageFactory", () => {
   describe("loadCharacterState", () => {
     it("migrates a legacy xp-only character to currentXp/totalXp on load", async () => {
-      await seedStoredCharacter({ xp: 12 });
+      await seedStoredRecord("current", { xp: 12 });
 
       const result = await loadCharacterState();
 
