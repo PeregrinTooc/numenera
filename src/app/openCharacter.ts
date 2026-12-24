@@ -117,5 +117,6 @@ async function showInstead(
   ctx.currentSheet?.useLayoutStore(parts.layoutStore);
   await ctx.actions.renderCharacterSheet(character, true);
   await ctx.actions.updateVersionNavigator(false);
+  window.dispatchEvent(new CustomEvent("character-opened"));
   void parts.exportManager.whenReady().then(() => syncExportButtons(ctx));
 }

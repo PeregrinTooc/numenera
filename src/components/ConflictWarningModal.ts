@@ -14,21 +14,17 @@ export class ConflictWarningModal {
     this.container = container;
 
     window.addEventListener("version-conflict", this.handleConflict.bind(this) as EventListener);
-    window.addEventListener(
-      "newer-version-available",
-      this.handleNewerVersion.bind(this) as EventListener
-    );
+    window.addEventListener("newer-version-available", () => this.showNewerVersionBanner());
+    // Both are about the character left
+    window.addEventListener("character-opened", () => {
+      this.close();
+      this.removeNewerVersionBanner();
+    });
   }
 
   private handleConflict(event: CustomEvent<ConflictDetail>): void {
     this.currentConflict = event.detail;
     this.showConflictModal();
-  }
-
-  private handleNewerVersion(
-    event: CustomEvent<{ etag: string; timestamp: number; characterName?: string }>
-  ): void {
-    this.showNewerVersionBanner(event.detail);
   }
 
   private showConflictModal(): void {
@@ -102,13 +98,12 @@ export class ConflictWarningModal {
     this.close();
   }
 
-  private showNewerVersionBanner(_detail: {
-    etag: string;
-    timestamp: number;
-    characterName?: string;
-  }): void {
-    const existingBanner = document.querySelector('[data-testid="newer-version-banner"]');
-    existingBanner?.remove();
+  private removeNewerVersionBanner(): void {
+    document.querySelector('[data-testid="newer-version-banner"]')?.remove();
+  }
+
+  private showNewerVersionBanner(): void {
+    this.removeNewerVersionBanner();
 
     const banner = document.createElement("div");
     banner.className = "newer-version-banner";

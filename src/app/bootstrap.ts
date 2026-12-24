@@ -57,11 +57,12 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
 
   // Before the first render, as the sheet can be edited from then on
   registerAppEventListeners(ctx);
+  // Before the character is read, as another tab may record a version of it from then on
+  registerConflictDetection(ctx, new CrossTabChannel());
 
   await openInitialCharacter(ctx);
   installTestHooks(ctx);
   await offerKeptUnreadableBackup(ctx);
-  registerConflictDetection(ctx, new CrossTabChannel());
   registerUndoRedoShortcuts(ctx);
   markBootComplete();
 }

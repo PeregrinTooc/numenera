@@ -4,7 +4,7 @@ import { SQUASH_DELAY_MS } from "@/services/versionHistoryService";
 import { FIRST_CHARACTER_ID, type CharacterId } from "@/storage/characterId";
 import { createTestCharacter } from "../factories/character";
 import { MockBroadcastChannel } from "../factories/mockBroadcastChannel";
-import { setupApp, storeCharacter, withTier } from "./helpers/appFixture";
+import { find, setupApp, storeCharacter, withTier } from "./helpers/appFixture";
 
 describe("what tabs tell each other names its character", () => {
   const app = setupApp();
@@ -57,6 +57,18 @@ describe("what tabs tell each other names its character", () => {
     app.ctx.characterStore.edit(withTier(4));
     otherTabRecords();
     expect(conflicts).toBe(1);
+  });
+
+  it("what is said about a character goes when another one is opened", async () => {
+    otherTabRecords(kael);
+    app.ctx.characterStore.edit(withTier(4));
+    expect(find("newer-version-banner")).not.toBeNull();
+    expect(find("conflict-modal")).not.toBeNull();
+
+    await openCharacter(app.ctx, mira);
+
+    expect(find("newer-version-banner")).toBeNull();
+    expect(find("conflict-modal")).toBeNull();
   });
 
   it("a version recorded when leaving a character is announced as one of that character", async () => {

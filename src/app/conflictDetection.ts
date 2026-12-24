@@ -2,7 +2,9 @@ import { ConflictDetectionService } from "@/services/conflictDetectionService";
 import type { CrossTabChannel } from "@/services/crossTabChannel";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
 import type { VersionSquashedDetail } from "@/services/versionHistoryService";
-import type { AppContext } from "./appContext";
+import { getVersionHistory } from "@/storage/storageFactory";
+import { logger } from "@/utils/logger";
+import { getOpenCharacter, type AppContext } from "./appContext";
 
 /** Multi-tab conflict detection: service, modal, and the events that feed it. */
 export function registerConflictDetection(ctx: AppContext, otherTabs: CrossTabChannel): void {
@@ -28,8 +30,33 @@ export function registerConflictDetection(ctx: AppContext, otherTabs: CrossTabCh
     }
   });
 
+  window.addEventListener("character-opened", () => {
+    noticeMissedVersion(ctx, conflictDetectionService).catch((error) => {
+      // Continuing is fine: the next version another tab records is noticed again
+      logger.error("Failed to look for a version recorded meanwhile:", error);
+    });
+  });
+
   window.addEventListener("version-squashed", (event: Event) => {
     const { characterId, character } = (event as CustomEvent<VersionSquashedDetail>).detail;
     void conflictDetectionService.notifyVersionSaved(characterId, character);
   });
+}
+
+/**
+ * Look for a version another tab has recorded while the open character was being loaded:
+ * it is not among the versions loaded, and its message came before the character was open.
+ */
+async function noticeMissedVersion(
+  ctx: AppContext,
+  conflictDetectionService: ConflictDetectionService
+): Promise<void> {
+  const { id, history } = getOpenCharacter(ctx);
+  if (!history) return;
+
+  const versions = await (await getVersionHistory(id)).getAllVersions();
+  const latest = versions.at(-1);
+  if (latest && history.state.findVersionIndexById(latest.id) === -1) {
+    conflictDetectionService.handleVersionSaved(id, latest.etag, latest.timestamp);
+  }
 }

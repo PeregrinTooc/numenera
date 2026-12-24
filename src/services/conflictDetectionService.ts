@@ -40,7 +40,13 @@ export class ConflictDetectionService {
   private handleMessage(message: ConflictMessage): void {
     switch (message.type) {
       case "version-saved":
-        this.handleVersionSaved(message);
+        if (message.etag && message.timestamp) {
+          this.handleVersionSaved(
+            message.characterId ?? FIRST_CHARACTER_ID,
+            message.etag,
+            message.timestamp
+          );
+        }
         break;
       case "tab-opened":
         window.dispatchEvent(new CustomEvent("tab-opened", { detail: { tabId: message.tabId } }));
@@ -56,26 +62,16 @@ export class ConflictDetectionService {
     return recorded?.characterId === characterId ? recorded : null;
   }
 
-  private handleVersionSaved(message: ConflictMessage): void {
-    const recorded = this.recordedStateOf(message.characterId ?? FIRST_CHARACTER_ID);
-    if (!recorded || !message.etag || !message.timestamp) {
-      return;
-    }
+  /** Another tab has recorded a version of character `characterId`. */
+  public handleVersionSaved(characterId: CharacterId, etag: string, timestamp: number): void {
+    const recorded = this.recordedStateOf(characterId);
+    if (!recorded) return;
 
-    if (recorded.hasUnrecordedChanges() && recorded.etag !== message.etag) {
-      this.emitConflict(recorded, message.etag, message.timestamp);
+    if (recorded.hasUnrecordedChanges() && recorded.etag !== etag) {
+      this.emitConflict(recorded, etag, timestamp);
     } else {
-      recorded.remoteVersion = { etag: message.etag, timestamp: message.timestamp };
-
-      window.dispatchEvent(
-        new CustomEvent("newer-version-available", {
-          detail: {
-            etag: message.etag,
-            timestamp: message.timestamp,
-            characterName: message.characterName,
-          },
-        })
-      );
+      recorded.remoteVersion = { etag, timestamp };
+      window.dispatchEvent(new CustomEvent("newer-version-available"));
     }
   }
 
