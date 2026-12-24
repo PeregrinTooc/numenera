@@ -359,7 +359,7 @@ Hierarchical component organization provides:
 **Shared modal behavior for confirming, cancelling, keyboard shortcuts and focus trapping, in small pieces a modal picks from.**
 
 ```typescript
-// Base class: confirm, cancel, backdrop click, Escape
+// Base class: confirm, cancel, backdrop click, Escape, Tab
 export class ModalBehavior {
   protected handleConfirm(): void;
   protected handleCancel(): void;
@@ -367,9 +367,14 @@ export class ModalBehavior {
   protected handleKeyDown(e: KeyboardEvent): void;
 }
 
-// Keeps Tab and Shift+Tab inside the modal the selector finds
+// Keeps Tab and Shift+Tab inside the element that listens for the key
 export class FocusTrappingBehavior {
-  static handleTabKey(e: KeyboardEvent, modalSelector: string): void;
+  static handleTabKey(e: KeyboardEvent): void;
+}
+
+// The frame of a question: title, message, and a button per answer
+export abstract class ChoiceModal extends ModalBehavior {
+  protected renderChoice(choice: Choice): TemplateResult;
 }
 
 // The cancel and confirm icon buttons
@@ -401,7 +406,8 @@ export class ModalContainer {
 
 ### Components Using Modal System
 
-These extend `ModalBehavior` and use `FocusTrappingBehavior`:
+These extend `ModalBehavior`, which brings the focus trap. The four that ask a question
+(layout, import, delete, unreadable copy) do so through `ChoiceModal`:
 
 | Component                  | Purpose                                                 | Buttons                | Opened by                                     |
 | -------------------------- | ------------------------------------------------------- | ---------------------- | --------------------------------------------- |
