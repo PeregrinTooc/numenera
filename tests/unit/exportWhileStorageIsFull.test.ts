@@ -13,16 +13,17 @@ import {
   storeCharacter,
   withTier,
 } from "./helpers/appFixture";
-import { captureDownloads } from "./helpers/captureDownloads";
+import { setupDownloadTest } from "./helpers/exportManagerFixture";
 
 describe("exporting while the open character cannot be saved", () => {
   const app = setupApp();
-  const downloads = captureDownloads();
+  let files: ReturnType<typeof setupDownloadTest>;
   let kael: CharacterId;
   let mira: CharacterId;
 
   beforeEach(async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
+    files = setupDownloadTest();
     const earlier = await listStoredCharacters();
     kael = await storeCharacter("Kael", [1, 2]);
     mira = await storeCharacter("Mira", [1]);
@@ -50,8 +51,8 @@ describe("exporting while the open character cannot be saved", () => {
 
   /** The only file downloaded, once there is one. */
   async function downloaded(): Promise<unknown> {
-    await vi.waitFor(() => expect(downloads.filenames()).toHaveLength(1));
-    return JSON.parse((await downloads.contents())[0]);
+    await vi.waitFor(() => expect(files.downloads).toHaveLength(1));
+    return JSON.parse(await files.contentOf(files.downloads[0]));
   }
 
   it("exports another character", async () => {

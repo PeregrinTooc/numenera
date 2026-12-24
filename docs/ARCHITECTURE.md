@@ -542,13 +542,28 @@ from other tabs), its export file and its layout store. `openCharacter(ctx, id)`
    is written, and waiting edits are recorded in its own history. If the save fails,
    or an earlier one has failed and does so again, the character stays open.
 2. The next one is loaded. If the user edited the old one meanwhile, step 1 repeats.
-3. Both `ctx.openCharacter` and the sheet change without a wait in between.
+3. Both `ctx.openCharacter` and the sheet change without a wait in between. If the next
+   one cannot be shown, the character before is put back, so that the next edit goes to
+   the right one. Only a character that was shown is remembered as the last one opened.
 
 Calls run one after the other. A character without a readable history, as in a
 browser without IndexedDB, opens with `history: null` and can be edited and saved.
 
 The app opens on this tab's own character (sessionStorage), else the last one opened
-on this device (localStorage), else the first by name (`initialCharacter.ts`).
+on this device (localStorage), else the first by name (`initialCharacter.ts`). If that
+one cannot be opened, or another tab has just deleted it, the next one is tried.
+
+### Repairing What Is Read
+
+Stored characters and files are untrusted. `sanitizeCharacter()` repairs both from one
+table of repairs per type (`sanitizeItems.ts`, `sanitizeSections.ts`). `RepairsOf<T>` makes
+a field without a repair a compile error, so the sheet can rely on every field it shows.
+
+### Exporting While Saving Fails
+
+An export reads the stored character, which may be newer than what this tab holds. The
+open character is taken from memory when it cannot be saved (`characterToExport()`), as a
+full storage is when a file is needed most.
 
 ### Deleting a Character
 
