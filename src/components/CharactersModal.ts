@@ -92,22 +92,28 @@ export class CharactersModal extends ModalBehavior {
           aria-labelledby="characters-modal-title"
           tabindex="-1"
         >
-          <div class="characters-modal-header">
-            <h2 id="characters-modal-title">${t("characters.title")}</h2>
-            <button
-              class="characters-icon-button"
-              data-testid="characters-close"
-              aria-label=${t("buttons.close")}
-              @click=${this.handleCancel}
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
+          ${this.renderHeader()}
           <ul class="characters-list">
             ${this.config.characters.map((character) => this.renderRow(character))}
           </ul>
           ${this.renderFooter()}
         </div>
+      </div>
+    `;
+  }
+
+  private renderHeader(): TemplateResult {
+    return html`
+      <div class="characters-modal-header">
+        <h2 id="characters-modal-title">${t("characters.title")}</h2>
+        <button
+          class="characters-icon-button"
+          data-testid="characters-close"
+          aria-label=${t("buttons.close")}
+          @click=${this.handleCancel}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
       </div>
     `;
   }
