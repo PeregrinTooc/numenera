@@ -2,7 +2,8 @@ import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorag
 import { ModalService } from "@/services/modalService";
 import { t } from "@/i18n/index";
 import { describeError } from "@/utils/describeError";
-import { activeHistoryService, type AppContext } from "./appContext";
+import { getOpenCharacter, type AppContext } from "./appContext";
+import { syncExportButtons } from "./exportButtons";
 
 export interface FileActions {
   handleLoadFromFile: () => Promise<void>;
@@ -18,10 +19,13 @@ export const IMPORT_FEEDBACK_DELAY_MS = 100;
  * has rendered; alert() blocks, so the prompt opens once the warning is closed.
  */
 async function importCharacter(ctx: AppContext): Promise<void> {
-  const result = await importCharacterFromFile(ctx.layoutStore);
+  const result = await importCharacterFromFile(getOpenCharacter(ctx).layoutStore);
   if (!result) return;
 
-  activeHistoryService(ctx)?.bufferChange(result.character, "versionHistory.changes.imported");
+  getOpenCharacter(ctx).history?.service.bufferChange(
+    result.character,
+    "versionHistory.changes.imported"
+  );
   void ctx.actions.renderCharacterSheet(result.character);
 
   ctx.clock.setTimeout(() => {
@@ -48,14 +52,7 @@ function offerImportedLayout(ctx: AppContext, result: ImportResult): void {
 }
 
 /** Import / export handlers for the sheet header, acting on the character on screen. */
-export function createFileActions(ctx: AppContext, app: HTMLElement): FileActions {
-  const updateHeaderButtonState = (): void => {
-    if (ctx.currentSheet) {
-      ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
-      ctx.currentSheet.mount(app);
-    }
-  };
-
+export function createFileActions(ctx: AppContext): FileActions {
   return {
     handleLoadFromFile: () =>
       runFileOp(
@@ -66,26 +63,26 @@ export function createFileActions(ctx: AppContext, app: HTMLElement): FileAction
 
     handleExport: () =>
       runFileOp(
-        () => ctx.exportManager.export(ctx.characterStore.get()),
+        () => getOpenCharacter(ctx).exportManager.export(ctx.characterStore.get()),
         "Error exporting character:",
         "fileOperations.exportFailed",
-        updateHeaderButtonState
+        () => syncExportButtons(ctx)
       ),
 
     // Handler for Quick Export (success feedback is handled by the export-success event)
     handleQuickExport: () =>
       runFileOp(
-        () => ctx.exportManager.quickExport(ctx.characterStore.get()),
+        () => getOpenCharacter(ctx).exportManager.quickExport(ctx.characterStore.get()),
         "Error in quick export:",
         "fileOperations.saveFailed"
       ),
 
     handleSaveAs: () =>
       runFileOp(
-        () => ctx.exportManager.saveAs(ctx.characterStore.get()),
+        () => getOpenCharacter(ctx).exportManager.saveAs(ctx.characterStore.get()),
         "Error in save as:",
         "fileOperations.saveFailed",
-        updateHeaderButtonState
+        () => syncExportButtons(ctx)
       ),
   };
 }

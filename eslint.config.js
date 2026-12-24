@@ -48,6 +48,7 @@ export default [
         console: "readonly",
         document: "readonly",
         localStorage: "readonly",
+        sessionStorage: "readonly",
         HTMLElement: "readonly",
         HTMLInputElement: "readonly",
         HTMLAnchorElement: "readonly",

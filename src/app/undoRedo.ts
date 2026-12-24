@@ -1,15 +1,15 @@
 import { announceContinuation } from "./recordEdit";
 import { showVersion } from "./showVersion";
-import type { AppContext } from "./appContext";
+import { getOpenCharacter, type AppContext } from "./appContext";
 
 /** Undo the last unrecorded edit, or else step back to the previous version. */
 async function handleUndo(ctx: AppContext): Promise<void> {
-  const versionState = ctx.versionState;
-  if (!versionState) return;
+  const { history } = getOpenCharacter(ctx);
+  if (!history) return;
 
-  const service = ctx.versionHistoryService;
-  const previousState = service?.undo();
-  if (service && previousState) {
+  const { state: versionState, service } = history;
+  const previousState = service.undo();
+  if (previousState) {
     const oldVersion =
       service.getBufferLength() === 0 ? versionState.returnToContinuedVersion() : null;
     if (!oldVersion) versionState.showAsLatest(previousState);
@@ -25,12 +25,12 @@ async function handleUndo(ctx: AppContext): Promise<void> {
 
 /** Redo the last undone edit, or else step forward to the next version. */
 async function handleRedo(ctx: AppContext): Promise<void> {
-  const versionState = ctx.versionState;
-  if (!versionState) return;
+  const { history } = getOpenCharacter(ctx);
+  if (!history) return;
 
-  const service = ctx.versionHistoryService;
-  const redoesFirstEdit = service?.getBufferLength() === 0;
-  const redoneState = service?.redo();
+  const { state: versionState, service } = history;
+  const redoesFirstEdit = service.getBufferLength() === 0;
+  const redoneState = service.redo();
   if (redoneState) {
     versionState.showAsLatest(redoneState);
     ctx.characterStore.replay(redoneState);

@@ -1,20 +1,14 @@
-import { ConflictDetectionService, RecordedState } from "@/services/conflictDetectionService";
+import { ConflictDetectionService } from "@/services/conflictDetectionService";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
 import type { VersionSquashedDetail } from "@/services/versionHistoryService";
-import { generateETag } from "@/utils/etag";
-import { activeHistoryService, type AppContext } from "./appContext";
-import type { Character } from "@/types/character";
+import type { AppContext } from "./appContext";
 
 /** Multi-tab conflict detection: service, modal, and the events that feed it. */
-export async function initConflictDetection(
-  ctx: AppContext,
-  initialCharacter: Character
-): Promise<void> {
-  const recordedState = new RecordedState(
-    await generateETag(initialCharacter),
-    () => (activeHistoryService(ctx)?.getBufferLength() ?? 0) > 0
+export function registerConflictDetection(ctx: AppContext): void {
+  const conflictDetectionService = new ConflictDetectionService(
+    ctx.clock,
+    () => ctx.openCharacter?.history?.recorded ?? null
   );
-  const conflictDetectionService = new ConflictDetectionService(ctx.clock, () => recordedState);
   ctx.characterStore.onEdit(() => conflictDetectionService.checkForStaleState());
   ctx.characterStore.onReplay(() => conflictDetectionService.checkForStaleState());
 

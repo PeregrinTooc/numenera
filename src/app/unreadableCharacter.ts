@@ -1,5 +1,7 @@
 import { isCompleteCharacter, isRecord } from "@/utils/typeGuards";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
+import type { CharacterId } from "@/storage/characterId";
+import type { StoredCharacterRecord } from "@/storage/ICharacterStorage";
 
 /** What the user can do with a kept copy of unreadable data. */
 export interface UnreadableChoiceHandlers {
@@ -18,8 +20,8 @@ export interface KeepUnreadableDeps {
 }
 
 export interface OfferUnreadableDeps {
-  loadBackup: () => Promise<unknown>;
-  deleteBackup: () => Promise<void>;
+  loadBackup: () => Promise<StoredCharacterRecord | undefined>;
+  deleteBackup: (id: CharacterId) => Promise<void>;
   download: (filename: string, content: string) => void;
   showChoice: (handlers: UnreadableChoiceHandlers) => void;
   now: () => Date;
@@ -75,15 +77,15 @@ export async function keepUnreadableCharacter(
  */
 export async function offerUnreadableBackup(deps: OfferUnreadableDeps): Promise<void> {
   const backup = await deps.loadBackup();
-  if (backup === null || backup === undefined) return;
+  if (!backup) return;
 
   deps.showChoice({
     onDownload: () => {
-      deps.download(unreadableFilename(deps.now()), serializeUnreadable(backup));
-      void deps.deleteBackup();
+      deps.download(unreadableFilename(deps.now()), serializeUnreadable(backup.raw));
+      void deps.deleteBackup(backup.id);
     },
     onDiscard: () => {
-      void deps.deleteBackup();
+      void deps.deleteBackup(backup.id);
     },
     onLater: () => {},
   });

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createAppContext, type AppContext } from "@/app/appContext";
+import type { AppContext } from "@/app/appContext";
+import { createApp } from "@/app/createApp";
+import { openCharacter } from "@/app/openCharacter";
 import { renderCharacterSheet } from "@/app/renderCharacterSheet";
 import { getDefaultLayout, sharedLayoutStore } from "@/storage/layoutStorage";
 import type { Layout } from "@/types/layout";
@@ -22,15 +24,15 @@ describe("renderCharacterSheet: the layout of the character shown", () => {
   beforeEach(async () => {
     localStorage.clear();
     document.body.innerHTML = '<div id="app"></div>';
-    ctx = createAppContext();
-    await renderCharacterSheet(ctx, createTestCharacter({ name: "Kael" }));
+    ctx = createApp();
+    await openCharacter(ctx, "kael", createTestCharacter({ name: "Kael" }));
   });
 
   it("opening a character shows the layout stored by then", async () => {
     sharedLayoutStore.saveLayout(notesFirst());
     sharedLayoutStore.saveSectionColumns({ cyphers: 1 });
 
-    await renderCharacterSheet(ctx, createTestCharacter({ name: "Aria" }));
+    await openCharacter(ctx, "aria", createTestCharacter({ name: "Aria" }));
 
     expect(firstSection()).toBe("background");
     expect(cypherColumns()).toBe("1");

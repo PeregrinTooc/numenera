@@ -8,6 +8,7 @@ import {
   type OfferUnreadableDeps,
   type UnreadableChoiceHandlers,
 } from "@/app/unreadableCharacter";
+import type { StoredCharacterRecord } from "@/storage/ICharacterStorage";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
 
 describe("isUnreadableCharacter", () => {
@@ -91,7 +92,7 @@ describe("keepUnreadableCharacter", () => {
 });
 
 describe("offerUnreadableBackup", () => {
-  function setup(backup: unknown) {
+  function setup(backup: StoredCharacterRecord | undefined) {
     let handlers: UnreadableChoiceHandlers | undefined;
     const deps: OfferUnreadableDeps = {
       loadBackup: async () => backup,
@@ -106,7 +107,7 @@ describe("offerUnreadableBackup", () => {
   }
 
   it("shows nothing when there is no backup", async () => {
-    const { deps } = setup(null);
+    const { deps } = setup(undefined);
 
     await offerUnreadableBackup(deps);
 
@@ -114,7 +115,7 @@ describe("offerUnreadableBackup", () => {
   });
 
   it("downloads the raw data and then removes the backup", async () => {
-    const { deps, choose } = setup("{raw");
+    const { deps, choose } = setup({ id: "damaged", raw: "{raw" });
     await offerUnreadableBackup(deps);
 
     choose().onDownload();
@@ -123,21 +124,21 @@ describe("offerUnreadableBackup", () => {
       "numenera-unreadable-character-2026-03-04.json",
       "{raw"
     );
-    expect(deps.deleteBackup).toHaveBeenCalledOnce();
+    expect(deps.deleteBackup).toHaveBeenCalledExactlyOnceWith("damaged");
   });
 
   it("removes the backup without downloading when discarded", async () => {
-    const { deps, choose } = setup("{raw");
+    const { deps, choose } = setup({ id: "damaged", raw: "{raw" });
     await offerUnreadableBackup(deps);
 
     choose().onDiscard();
 
     expect(deps.download).not.toHaveBeenCalled();
-    expect(deps.deleteBackup).toHaveBeenCalledOnce();
+    expect(deps.deleteBackup).toHaveBeenCalledExactlyOnceWith("damaged");
   });
 
   it("keeps the backup when the user asks later", async () => {
-    const { deps, choose } = setup("{raw");
+    const { deps, choose } = setup({ id: "damaged", raw: "{raw" });
     await offerUnreadableBackup(deps);
 
     choose().onLater();

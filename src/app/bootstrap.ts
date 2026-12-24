@@ -1,36 +1,18 @@
 import {
-  loadCharacterState,
-  listStoredCharacters,
-  saveCharacterState,
-  saveCorruptedCharacterBackup,
   loadCorruptedCharacterBackups,
   deleteCorruptedCharacterBackup,
-  getVersionHistory,
 } from "@/storage/storageFactory";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { ModalService } from "@/services/modalService";
 import { downloadTextFile } from "@/utils/downloadFile";
-import { logger } from "@/utils/logger";
-import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
-import { sanitizeCharacter } from "@/utils/characterSanitizer";
-import {
-  isUnreadableCharacter,
-  keepUnreadableCharacter,
-  offerUnreadableBackup,
-} from "./unreadableCharacter";
-import { firstCharacterData } from "./firstCharacterData";
-import { VersionState } from "@/services/versionState";
-import { VersionHistoryService } from "@/services/versionHistoryService";
-import { FULL_CHARACTER } from "@/data/mockCharacters";
 import { initI18n, onLanguageChanged } from "@/i18n/index";
-import { migrateLegacyVersionDescriptions } from "@/services/versionDescriptionMigration";
-import { reconcileVersionHistory } from "@/services/versionHistoryReconciliation";
 import { registerAppEventListeners } from "./appEvents";
-import { initConflictDetection } from "./conflictDetection";
+import { registerConflictDetection } from "./conflictDetection";
+import { hideContinuingNotice } from "./continuingNotice";
+import { openInitialCharacter } from "./initialCharacter";
 import { installTestHooks, markBootComplete } from "./testHooks";
 import { registerUndoRedoShortcuts } from "./undoRedo";
+import { offerUnreadableBackup } from "./unreadableCharacter";
 import type { AppContext } from "./appContext";
-import type { Character } from "@/types/character";
 
 /**
  * Flush a pending debounced save on unload so a last-moment edit is not lost.
@@ -45,45 +27,19 @@ function registerUnloadFlush(ctx: AppContext): void {
   window.addEventListener("pagehide", flushAutoSaveOnUnload);
 }
 
-/** Re-render the sheet from storage (or the default character) when the language changes. */
+/** Re-render what is on screen when the language changes. */
 function registerLanguageChangeRender(ctx: AppContext): void {
-  onLanguageChanged(async () => {
-    const storedCharacter = await loadCharacterState(FIRST_CHARACTER_ID);
-    if (storedCharacter) {
-      void ctx.actions.renderCharacterSheet(storedCharacter);
-    } else {
-      void ctx.actions.renderCharacterSheet(FULL_CHARACTER);
-    }
+  onLanguageChanged(() => {
+    hideContinuingNotice();
+    void ctx.actions.renderCharacterSheet(ctx.characterStore.get(), true);
   });
-}
-
-/**
- * Priority: stored character > default. `stored` is null when the default takes over.
- * Unreadable data is copied to a backup before the default character takes over;
- * it is never deleted here.
- */
-async function loadInitialCharacter(): Promise<{ character: Character; stored: Character | null }> {
-  const rawStored = firstCharacterData(await listStoredCharacters());
-
-  let stored: Character | null = null;
-  if (isUnreadableCharacter(rawStored)) {
-    await keepUnreadableCharacter(rawStored, {
-      saveBackup: (raw) => saveCorruptedCharacterBackup(FIRST_CHARACTER_ID, raw),
-      persistDefault: () => saveCharacterState(FIRST_CHARACTER_ID, FULL_CHARACTER),
-      warn: (message, detail) => logger.warn(message, detail),
-      reportFailure: reportStorageWriteFailure,
-    });
-  } else if (rawStored) {
-    stored = sanitizeCharacter(rawStored).character;
-  }
-  return { character: stored ?? FULL_CHARACTER, stored };
 }
 
 /** While a kept copy of unreadable data exists, ask what to do with it on every load. */
 async function offerKeptUnreadableBackup(ctx: AppContext): Promise<void> {
   await offerUnreadableBackup({
-    loadBackup: async () => firstCharacterData(await loadCorruptedCharacterBackups()),
-    deleteBackup: () => deleteCorruptedCharacterBackup(FIRST_CHARACTER_ID),
+    loadBackup: async () => (await loadCorruptedCharacterBackups())[0],
+    deleteBackup: deleteCorruptedCharacterBackup,
     download: (filename, content) =>
       downloadTextFile(filename, content, "application/json", ctx.clock),
     showChoice: (handlers) => ModalService.openUnreadableCharacterModal(handlers),
@@ -91,63 +47,20 @@ async function offerKeptUnreadableBackup(ctx: AppContext): Promise<void> {
   });
 }
 
-/**
- * Migrate and reconcile stored versions, create the VersionHistoryService and
- * Version 1 if needed, then initialise VersionState and the navigator.
- */
-async function initVersionHistory(
-  ctx: AppContext,
-  initialCharacter: Character,
-  stored: Character | null
-): Promise<void> {
-  const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
-  const versions = await versionHistory.getAllVersions();
-
-  // Must complete before VersionState is constructed below, so it sees the
-  // migrated descriptions on this same load.
-  await migrateLegacyVersionDescriptions(versionHistory, versions);
-
-  // Recover a squash lost to the last unload. Only a stored character counts:
-  // the default character was never edited, so it has nothing to recover.
-  if (initialCharacter === stored) {
-    await reconcileVersionHistory(versionHistory, initialCharacter, ctx.clock);
-  }
-
-  const historyService = new VersionHistoryService(versionHistory, ctx.clock);
-  ctx.versionHistoryService = historyService;
-  window.__versionHistoryService = historyService;
-
-  if (versions.length === 0) {
-    await versionHistory.saveVersion(
-      initialCharacter,
-      "versionHistory.changes.initialState",
-      ctx.clock.now()
-    );
-  }
-
-  ctx.versionState = new VersionState(initialCharacter, versionHistory, historyService, ctx.clock);
-  await ctx.versionState.init();
-
-  await ctx.actions.updateVersionNavigator(true);
-}
-
 /** Boot sequence, run on DOMContentLoaded. */
 export async function bootstrap(ctx: AppContext): Promise<void> {
-  installTestHooks(ctx);
   registerUnloadFlush(ctx);
 
   await initI18n();
   registerLanguageChangeRender(ctx);
 
-  const { character: initialCharacter, stored } = await loadInitialCharacter();
-
-  // Register the app-level event listeners once, before the first render
+  // Before the first render, as the sheet can be edited from then on
   registerAppEventListeners(ctx);
 
-  await ctx.actions.renderCharacterSheet(initialCharacter);
+  await openInitialCharacter(ctx);
+  installTestHooks(ctx);
   await offerKeptUnreadableBackup(ctx);
-  await initVersionHistory(ctx, initialCharacter, stored);
-  await initConflictDetection(ctx, initialCharacter);
+  registerConflictDetection(ctx);
   registerUndoRedoShortcuts(ctx);
   markBootComplete();
 }
