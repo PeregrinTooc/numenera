@@ -14,7 +14,7 @@ import {
 } from "@/storage/storageFactory";
 import { createTestCharacter } from "../../factories/character";
 import { find, onScreen, setupApp } from "./appFixture";
-import { captureDownloads } from "./captureDownloads";
+import { setupDownloadTest } from "./exportManagerFixture";
 
 export interface StorageBackend {
   /** Leaves `raw` where the app keeps character `id`, without the app. */
@@ -26,7 +26,6 @@ export interface StorageBackend {
 /** What happens to damaged characters, which must not depend on where they are stored. */
 export function describeDamagedCharacters({ seed, fillUp }: StorageBackend): void {
   const app = setupApp();
-  const downloads = captureDownloads();
 
   const loadApp = async (): Promise<void> => {
     await openInitialCharacter(app.ctx);
@@ -175,6 +174,7 @@ export function describeDamagedCharacters({ seed, fillUp }: StorageBackend): voi
     });
 
     it("asks one at a time, the first character's data first, then in a fixed order", async () => {
+      const { downloads, contentOf } = setupDownloadTest();
       await loadApp();
       const progress: (string | undefined)[] = [];
       while (find("unreadable-modal")) {
@@ -184,15 +184,16 @@ export function describeDamagedCharacters({ seed, fillUp }: StorageBackend): voi
       }
 
       expect(progress).toEqual(["1 of 3", "2 of 3", "3 of 3"]);
-      expect(await downloads.contents()).toEqual(["{first", "{anna", "{zoe"]);
+      expect(await Promise.all(downloads.map(contentOf))).toEqual(["{first", "{anna", "{zoe"]);
       expect(await keptData()).toEqual([]);
     });
 
     it("names each file after its own character", async () => {
+      const { downloads } = setupDownloadTest();
       await loadApp();
       for (let count = 0; count < 3; count++) await answer("download");
 
-      const [first, ...others] = downloads.filenames();
+      const [first, ...others] = downloads.map(({ filename }) => filename);
       expect(first).toMatch(/^numenera-unreadable-character-\d{4}-\d{2}-\d{2}\.json$/);
       expect(others).toEqual([
         first.replace(".json", "-anna.json"),
