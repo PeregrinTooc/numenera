@@ -53,12 +53,14 @@ describe("deleting a stored character", () => {
   it("refuses to record another version, and to finish recording one", async () => {
     const versions = await getVersionHistory(mira);
     const release = await holdHistory(mira);
-    const recorded = versions.saveVersion(createTestCharacter(), "early", 0);
+    const refused = expect(
+      versions.saveVersion(createTestCharacter(), "early", 0)
+    ).rejects.toThrow();
     await nextTick();
 
     const deleted = deleteStoredCharacter(mira);
     await expect(versions.saveVersion(createTestCharacter(), "late", 0)).rejects.toThrow();
-    await Promise.all([release(), expect(recorded).rejects.toThrow()]);
+    await Promise.all([release(), refused]);
     await deleted;
 
     expect(await recordedVersions(mira)).toEqual([]);

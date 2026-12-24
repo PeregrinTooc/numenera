@@ -9,6 +9,7 @@ import {
   listStoredCharacters,
   loadCharacterState,
 } from "@/storage/storageFactory";
+import { persistFileHandle } from "@/storage/fileHandleStore";
 import { MockBroadcastChannel } from "../factories/mockBroadcastChannel";
 import {
   askToDelete,
@@ -143,6 +144,45 @@ describe("deleting a character", () => {
     await letTimePass();
 
     await expectGone(kael);
+  });
+
+  it("exports it with the edit just made, as a download even if it has a file, then deletes it", async () => {
+    const { downloads, contentOf } = setupDownloadTest();
+    const picker = vi.fn();
+    window.showSaveFilePicker = picker;
+    await persistFileHandle(mira, { name: "mira.numenera" } as FileSystemFileHandle);
+    await openCharacter(app.ctx, mira);
+    await openList();
+    app.ctx.characterStore.edit(withTier(5));
+
+    askToDelete(mira);
+    await deleteAsAsked(mira, "delete-export");
+    delete window.showSaveFilePicker;
+
+    expect(picker).not.toHaveBeenCalled();
+    expect(downloads).toHaveLength(1);
+    expect(JSON.parse(await contentOf(downloads[0])).character).toMatchObject({
+      name: "Mira",
+      tier: 5,
+    });
+    await expectGone(mira);
+  });
+
+  it("deletes nothing when the export fails, and says so", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => undefined);
+    vi.spyOn(URL, "createObjectURL").mockImplementation(() => {
+      throw new Error("no download");
+    });
+    await openList();
+    askToDelete(kael);
+    find("delete-export")!.click();
+    await vi.waitFor(() => expect(find("delete-character-modal")).toBeNull());
+
+    expect(alert.mock.calls[0][0]).toContain("The character was not deleted");
+    expect(onScreen()).toEqual({ name: "Kael", versions: "Version 2 of 2" });
+    expect(await recordedVersions(kael)).toEqual(["Kael 1", "Kael 2"]);
+    expect((await loadCharacterState(kael))?.tier).toBe(2);
   });
 
   it("leaves a blank character when it was the last one", async () => {

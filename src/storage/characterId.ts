@@ -1,3 +1,5 @@
+import { createRandomId } from "@/utils/randomId";
+
 export type CharacterId = string;
 
 /**
@@ -8,7 +10,5 @@ export const FIRST_CHARACTER_ID: CharacterId = "current";
 
 /** An id for one more character. */
 export function createCharacterId(): CharacterId {
-  // crypto.randomUUID() is missing on plain HTTP at a network address, where the app also runs
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return createRandomId();
 }

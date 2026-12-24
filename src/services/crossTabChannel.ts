@@ -2,6 +2,7 @@
 /* eslint-disable no-undef */
 
 import type { CharacterId } from "@/storage/characterId";
+import { createRandomId } from "@/utils/randomId";
 
 export interface ConflictMessage {
   type: "version-saved" | "conflict-resolved" | "tab-opened" | "tab-closed" | "character-deleted";
@@ -25,7 +26,7 @@ export class CrossTabChannel {
   private listeners: MessageListener[] = [];
 
   constructor() {
-    this.tabId = `tab-${crypto.randomUUID()}`;
+    this.tabId = `tab-${createRandomId()}`;
     this.channel = new BroadcastChannel("numenera-character-sync");
 
     this.channel.onmessage = (event: MessageEvent) => {
