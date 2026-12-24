@@ -4,7 +4,7 @@ import type { CustomWorld } from "../support/world.js";
 Given(
   "my character's {textarea} reads {string}",
   async function (this: CustomWorld, field: string, text: string) {
-    await this.character.hasText(field, text);
+    await this.startingCharacter.hasText(field, text);
   }
 );
 

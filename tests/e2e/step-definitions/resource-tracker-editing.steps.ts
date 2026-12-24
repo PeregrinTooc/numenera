@@ -4,21 +4,21 @@ import type { CustomWorld } from "../support/world.js";
 Given(
   "my character has {int} current XP and {int} total XP",
   async function (this: CustomWorld, current: number, total: number) {
-    await this.character.hasXp(current, total);
+    await this.startingCharacter.hasXp(current, total);
   }
 );
 
 Given(
   "my character was saved with a single legacy XP value of {int}",
   async function (this: CustomWorld, xp: number) {
-    await this.character.hasLegacyXp(xp);
+    await this.startingCharacter.hasLegacyXp(xp);
   }
 );
 
 Given(
   "my character's {resourceName} is {int}",
   async function (this: CustomWorld, resource: string, value: number) {
-    await this.character.hasResource(resource, value);
+    await this.startingCharacter.hasResource(resource, value);
   }
 );
 

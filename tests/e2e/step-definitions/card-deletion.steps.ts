@@ -4,7 +4,7 @@ import type { CustomWorld } from "../support/world.js";
 Given(
   "my character has the {cardKind} {string} and {string}",
   async function (this: CustomWorld, kind: string, first: string, second: string) {
-    await this.character.has(kind, [first, second]);
+    await this.startingCharacter.has(kind, [first, second]);
   }
 );
 

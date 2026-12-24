@@ -1,38 +1,12 @@
 import { intCell } from "./tableRows.js";
-import {
-  CARD_CONFIGS,
-  CARD_TYPE_TO_PROPERTY,
-  EMPTY_ARRAYS,
-  nameOf,
-  sampleCard,
-} from "./cardTestFixtures.js";
+import { CARD_TYPE_TO_PROPERTY, nameOf } from "./cardTestFixtures.js";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
 import type { Character } from "@/types/character";
 import type { InlineFieldsDriver } from "./inlineFieldsDriver.js";
-import type { SetupDsl } from "./setup.js";
 import { englishText } from "./i18nKeys.js";
 import { statLabel } from "./valueEditor.js";
 import type { ValueEditorDriver } from "./valueEditorDriver.js";
 import type { SheetDriver } from "./sheetDriver.js";
-
-const NUMERIC_PROPERTIES = ["damage", "modifier", "cost"];
-
-function cardWith(name: string, properties: Record<string, string>): Record<string, unknown> {
-  const card: Record<string, unknown> = { name };
-  for (const [property, value] of Object.entries(properties)) {
-    card[property] = NUMERIC_PROPERTIES.includes(property) ? intCell(value, property) : value;
-  }
-  return card;
-}
-
-const RESOURCE_PROPERTIES: Record<string, string> = {
-  "Current XP": "currentXp",
-  "Total XP": "totalXp",
-  Shins: "shins",
-  Armor: "armor",
-  "Max Cyphers": "maxCyphers",
-  Effort: "effort",
-};
 
 function basicInfoLabel(field: string): string {
   return field === "name" ? "character name" : field;
@@ -47,12 +21,12 @@ export interface StatRow {
 
 const SECTIONS_WITH_DATA = ["cypher", "artifact", "oddity", "equipment", "ability"];
 
+/** What a player sees of the character on the sheet and does with it. */
 export class CharacterDsl {
   private shown?: Character;
 
   constructor(
     private sheet: SheetDriver,
-    private setup: SetupDsl,
     private valueEditor: ValueEditorDriver,
     private fields: InlineFieldsDriver
   ) {}
@@ -108,57 +82,8 @@ export class CharacterDsl {
     await this.fields.expectReads("notes", character.textFields.notes);
   }
 
-  async hasStat(stat: string, field: string, value: number): Promise<void> {
-    const current = FULL_CHARACTER.stats[stat.toLowerCase() as keyof typeof FULL_CHARACTER.stats];
-    await this.setup.newCharacter({
-      stats: {
-        ...FULL_CHARACTER.stats,
-        [stat.toLowerCase()]: { ...current, [field.toLowerCase()]: value },
-      },
-    });
-  }
-
-  async hasBasicInfo(field: string, value: string | number): Promise<void> {
-    await this.setup.newCharacter({ [field]: value });
-  }
-
   async openSheet(): Promise<void> {
     await this.sheet.open();
-  }
-
-  async hasBasicInformation(fields: Record<string, string>): Promise<void> {
-    const { tier, ...rest } = fields;
-    await this.setup.newCharacter({
-      ...rest,
-      ...(tier === undefined ? {} : { tier: intCell(tier, "Tier") }),
-    });
-  }
-
-  async hasEveryKindOfEntry(): Promise<void> {
-    await this.setup.newCharacter(
-      Object.fromEntries(
-        Object.keys(EMPTY_ARRAYS).map((collection) => [
-          collection,
-          FULL_CHARACTER[collection as keyof typeof EMPTY_ARRAYS],
-        ])
-      )
-    );
-  }
-
-  async hasNameWithoutSpaces(length: number): Promise<void> {
-    await this.hasBasicInfo("name", "W".repeat(length));
-  }
-
-  async hasStats(rows: StatRow[]): Promise<void> {
-    const stats = { ...FULL_CHARACTER.stats } as Record<string, unknown>;
-    for (const { stat, pool, edge, current } of rows) {
-      stats[stat.toLowerCase()] = {
-        pool: intCell(pool, `${stat} pool`),
-        edge: intCell(edge, `${stat} edge`),
-        current: intCell(current, `${stat} current`),
-      };
-    }
-    await this.setup.newCharacter({ stats });
   }
 
   async expectStatsShow(rows: StatRow[]): Promise<void> {
@@ -183,27 +108,6 @@ export class CharacterDsl {
 
   async expectSectionsInOrder(names: string[]): Promise<void> {
     await this.sheet.expectSectionsInOrder(names);
-  }
-
-  async hasText(field: string, text: string): Promise<void> {
-    await this.setup.newCharacter({ textFields: { ...FULL_CHARACTER.textFields, [field]: text } });
-  }
-
-  async hasResource(resource: string, value: number): Promise<void> {
-    await this.setup.newCharacter({ [RESOURCE_PROPERTIES[resource]]: value });
-  }
-
-  async hasXp(current: number, total: number): Promise<void> {
-    await this.setup.newCharacter({ currentXp: current, totalXp: total });
-  }
-
-  async hasLegacyXp(xp: number): Promise<void> {
-    const {
-      currentXp: _currentXp,
-      totalXp: _totalXp,
-      ...rest
-    } = { ...FULL_CHARACTER, ...EMPTY_ARRAYS };
-    await this.setup.replaceCharacter({ ...rest, xp });
   }
 
   async change(valueName: string, value: string): Promise<void> {
@@ -278,30 +182,6 @@ export class CharacterDsl {
     await this.sheet.expectValueShows(statLabel(stat, field), String(value));
   }
 
-  async has(kind: string, names: string[]): Promise<void> {
-    await this.setup.newCharacter({
-      [CARD_TYPE_TO_PROPERTY[kind]]: names.map((name) => sampleCard(kind, name)),
-    });
-  }
-
-  private async hasEntry(
-    kind: string,
-    name: string,
-    properties: Record<string, string>
-  ): Promise<void> {
-    await this.setup.newCharacter({ [CARD_TYPE_TO_PROPERTY[kind]]: [cardWith(name, properties)] });
-  }
-
-  async hasCount(kind: string, count: number): Promise<void> {
-    const samples = CARD_CONFIGS[kind].sampleCards;
-    if (count > samples.length) {
-      throw new Error(
-        `Only ${samples.length} sample ${kind} entries available, asked for ${count}`
-      );
-    }
-    await this.setup.newCharacter({ [CARD_TYPE_TO_PROPERTY[kind]]: samples.slice(0, count) });
-  }
-
   async reopen(): Promise<void> {
     await this.sheet.reopen();
   }
@@ -336,10 +216,6 @@ export class CharacterDsl {
 
   async expectSectionAbove(kind: string, other: string): Promise<void> {
     await this.sheet.expectSectionAbove(kind, other);
-  }
-
-  async hasEntryWithUnbrokenName(kind: string, length: number): Promise<void> {
-    await this.hasEntry(kind, "W".repeat(length), { damage: "4", modifier: "1", range: "Short" });
   }
 
   async expectBadgesAtRightEdge(kind: string): Promise<void> {

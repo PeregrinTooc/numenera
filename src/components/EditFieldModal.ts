@@ -11,7 +11,6 @@ import {
   isNumericField,
 } from "@/utils/fieldValidation";
 import { ModalBehavior, renderModalButtons } from "@/services/modalBehavior";
-import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import type { VersionHistoryService } from "@/services/versionHistoryService";
 
 interface EditFieldModalConfig {
@@ -115,8 +114,6 @@ export class EditFieldModal extends ModalBehavior {
     if (e.key === "Enter") {
       e.preventDefault();
       this.handleConfirm();
-    } else if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="edit-modal"]');
     }
   }
 

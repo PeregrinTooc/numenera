@@ -19,22 +19,22 @@ Given("I am on the character sheet page", async function (this: CustomWorld) {
 Given(
   "my character has this basic information:",
   async function (this: CustomWorld, table: DataTable) {
-    await this.character.hasBasicInformation(propertyTable(table));
+    await this.startingCharacter.hasBasicInformation(propertyTable(table));
   }
 );
 
 Given("my character has these stats:", async function (this: CustomWorld, table: DataTable) {
-  await this.character.hasStats(statRows(table));
+  await this.startingCharacter.hasStats(statRows(table));
 });
 
 Given("my character has every kind of entry", async function (this: CustomWorld) {
-  await this.character.hasEveryKindOfEntry();
+  await this.startingCharacter.hasEveryKindOfEntry();
 });
 
 Given(
   "my character's name is {int} characters long without spaces",
   async function (this: CustomWorld, length: number) {
-    await this.character.hasNameWithoutSpaces(length);
+    await this.startingCharacter.hasNameWithoutSpaces(length);
   }
 );
 
