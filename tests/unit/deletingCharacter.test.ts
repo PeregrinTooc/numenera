@@ -6,6 +6,7 @@ import { SQUASH_DELAY_MS } from "@/services/versionHistoryService";
 import type { CharacterId } from "@/storage/characterId";
 import {
   clearCharacterState,
+  getVersionHistory,
   listStoredCharacters,
   loadCharacterState,
 } from "@/storage/storageFactory";
@@ -144,6 +145,19 @@ describe("deleting a character", () => {
     await letTimePass();
 
     await expectGone(kael);
+  });
+
+  it("reports a restore that finds the history closed by the deletion", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    find("version-nav-backward")!.click();
+    await vi.waitFor(() => expect(find("version-restore-button")).not.toBeNull());
+    (await getVersionHistory(kael)).close();
+
+    find("version-restore-button")!.click();
+
+    await vi.waitFor(() =>
+      expect(consoleError).toHaveBeenCalledWith("Failed to restore the version:", expect.any(Error))
+    );
   });
 
   it("exports it with the edit just made, as a download even if it has a file, then deletes it", async () => {

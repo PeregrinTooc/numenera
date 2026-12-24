@@ -4,6 +4,7 @@ import { showRestoredVersion, showVersion } from "./showVersion";
 import { VersionWarningBanner } from "@/components/VersionWarningBanner";
 import { getOpenCharacter, type AppContext, type OpenCharacter } from "./appContext";
 import type { VersionState } from "@/services/versionState";
+import { logger } from "@/utils/logger";
 
 /** Show the old-version warning banner while an old version is on screen. */
 export function syncVersionWarning(ctx: AppContext): void {
@@ -33,8 +34,13 @@ function showOldVersionBanner(
     clock: ctx.clock,
     onReturn: () => showVersion(ctx, versionState.restoreToLatest()),
     onRestore: async (): Promise<void> => {
-      await versionState.restoreCurrentVersion();
-      await showRestoredVersion(ctx, opened, versionState.getLatestCharacter());
+      try {
+        await versionState.restoreCurrentVersion();
+        await showRestoredVersion(ctx, opened, versionState.getLatestCharacter());
+      } catch (error) {
+        // Continuing is fine: the old version stays on screen, or its character was just deleted
+        logger.error("Failed to restore the version:", error);
+      }
     },
   };
   if (ctx.versionWarningBanner) {
