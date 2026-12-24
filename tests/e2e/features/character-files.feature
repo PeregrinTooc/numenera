@@ -50,7 +50,7 @@ Feature: Files for several characters
     # Exporting one character
 
     # Only a desktop browser lets the app write into a file it remembers.
-    @wip @desktop-only
+    @desktop-only
     Scenario: Quick Export never writes one character into another's file
         Given my browser supports File System Access API
         And I have exported "Kael" to "kael.numenera"
