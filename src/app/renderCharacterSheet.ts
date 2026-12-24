@@ -1,6 +1,5 @@
 import { ensureBodyContainer } from "./bodyContainer";
 import { render } from "lit-html";
-import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { CharacterSheet } from "@/components/CharacterSheet";
 import { CharacterList } from "./characterList";
@@ -35,7 +34,7 @@ export async function renderCharacterSheet(
   const app = document.getElementById("app");
   if (!app) return;
 
-  const { id, exportManager, history } = getOpenCharacter(ctx);
+  const { writer, exportManager, history } = getOpenCharacter(ctx);
   ctx.characterStore.show(character);
 
   // Keep VersionState's latestCharacter current so "Return to latest" and the
@@ -55,7 +54,7 @@ export async function renderCharacterSheet(
     // Another character took the screen
     hideContinuingNotice();
     // A failed write is reported to the user; the sheet still renders.
-    await saveCharacterState(id, character).catch(reportStorageWriteFailure);
+    await writer.save(character).catch(reportStorageWriteFailure);
   }
 
   const indicatorContainer = ensureBodyContainer("save-indicator-container");

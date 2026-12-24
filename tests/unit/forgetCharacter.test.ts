@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@/storage/characterId";
-import { deleteStoredCharacter } from "@/storage/deleteStoredCharacter";
+import { forgetCharacter } from "@/storage/forgetCharacter";
 import { loadPersistedFileHandle, persistFileHandle } from "@/storage/fileHandleStore";
 import { lastOpenedCharacters, rememberOpenedCharacter } from "@/storage/lastOpenedCharacter";
 import { getVersionHistory, loadCharacterState } from "@/storage/storageFactory";
@@ -8,7 +8,7 @@ import { createTestCharacter } from "../factories/character";
 import { holdHistory, recordedVersions, storeCharacter } from "./helpers/appFixture";
 import { nextTick } from "./helpers/testSetup";
 
-describe("deleting a stored character", () => {
+describe("forgetting a deleted character", () => {
   let kael: CharacterId;
   let mira: CharacterId;
 
@@ -21,10 +21,9 @@ describe("deleting a stored character", () => {
     vi.restoreAllMocks();
   });
 
-  it("removes the character and its versions, and nothing of the others", async () => {
-    await deleteStoredCharacter(mira);
+  it("removes its versions, and nothing of the others", async () => {
+    await forgetCharacter(mira);
 
-    expect(await loadCharacterState(mira)).toBeNull();
     expect(await recordedVersions(mira)).toEqual([]);
     expect((await loadCharacterState(kael))?.tier).toBe(2);
     expect(await recordedVersions(kael)).toEqual(["Kael 1", "Kael 2"]);
@@ -35,7 +34,7 @@ describe("deleting a stored character", () => {
     await persistFileHandle(kael, file);
     await persistFileHandle(mira, file);
 
-    await deleteStoredCharacter(mira);
+    await forgetCharacter(mira);
 
     await vi.waitFor(async () => expect(await loadPersistedFileHandle(mira)).toBeUndefined());
     expect(await loadPersistedFileHandle(kael)).toEqual(file);
@@ -43,10 +42,10 @@ describe("deleting a stored character", () => {
 
   it("forgets that it was opened last, in this tab and on this device", async () => {
     rememberOpenedCharacter(mira);
-    await deleteStoredCharacter(kael);
+    await forgetCharacter(kael);
     expect(lastOpenedCharacters()).toEqual([mira, mira]);
 
-    await deleteStoredCharacter(mira);
+    await forgetCharacter(mira);
     expect(lastOpenedCharacters()).toEqual([]);
   });
 
@@ -58,30 +57,23 @@ describe("deleting a stored character", () => {
     ).rejects.toThrow();
     await nextTick();
 
-    const deleted = deleteStoredCharacter(mira);
+    const forgotten = forgetCharacter(mira);
     await expect(versions.saveVersion(createTestCharacter(), "late", 0)).rejects.toThrow();
     await Promise.all([release(), refused]);
-    await deleted;
+    await forgotten;
 
     expect(await recordedVersions(mira)).toEqual([]);
   });
 
-  it("removes the character also when its versions cannot be reached", async () => {
+  it("forgets the rest also when its versions cannot be reached", async () => {
+    rememberOpenedCharacter(mira);
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(IDBObjectStore.prototype, "clear").mockImplementation(() => {
       throw new DOMException("broken", "UnknownError");
     });
 
-    await deleteStoredCharacter(mira);
+    await forgetCharacter(mira);
 
-    expect(await loadCharacterState(mira)).toBeNull();
-  });
-
-  it("rejects when the character cannot be removed", async () => {
-    vi.spyOn(IDBObjectStore.prototype, "delete").mockImplementation(() => {
-      throw new DOMException("broken", "UnknownError");
-    });
-
-    await expect(deleteStoredCharacter(mira)).rejects.toThrow("broken");
+    expect(lastOpenedCharacters()).toEqual([]);
   });
 });

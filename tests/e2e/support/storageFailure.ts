@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import type { StorageFailureDriver } from "./storageFailureDriver.js";
 
 export class StorageFailureDsl {
@@ -9,6 +10,18 @@ export class StorageFailureDsl {
 
   async writesFail(): Promise<void> {
     await this.storage.failWrites("UnknownError");
+  }
+
+  async deletionsFail(): Promise<void> {
+    await this.storage.failDeletions();
+  }
+
+  async expectToldNotDeleted(): Promise<void> {
+    await this.expectTold("The character was not deleted");
+  }
+
+  private async expectTold(message: string): Promise<void> {
+    await expect.poll(() => this.storage.alerts()).toEqual([expect.stringContaining(message)]);
   }
 
   async storageWorksAgain(): Promise<void> {

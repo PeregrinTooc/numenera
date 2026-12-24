@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { openCharacter } from "@/app/openCharacter";
 import { t } from "@/i18n/index";
 import { AUTO_SAVE_DEBOUNCE_MS } from "@/services/autoSaveService";
@@ -244,21 +244,83 @@ describe("deleting a character", () => {
     });
   });
 
-  it("says so when it could not be deleted, and keeps it in the list", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const alert = vi.spyOn(window, "alert").mockImplementation(() => undefined);
-    vi.spyOn(IDBObjectStore.prototype, "delete").mockImplementation(() => {
-      throw new DOMException("broken", "UnknownError");
+  describe("when it cannot be deleted", () => {
+    let alert: MockInstance<typeof window.alert>;
+
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      alert = vi.spyOn(window, "alert").mockImplementation(() => undefined);
+      vi.spyOn(IDBObjectStore.prototype, "delete").mockImplementation(() => {
+        throw new DOMException("broken", "UnknownError");
+      });
     });
 
-    await openList();
-    askToDelete(mira);
-    find("delete-confirm")!.click();
-    await vi.waitFor(() => expect(alert).toHaveBeenCalledOnce());
+    async function failToDelete(id: CharacterId): Promise<void> {
+      askToDelete(id);
+      find("delete-confirm")!.click();
+      await vi.waitFor(() => expect(find("delete-character-modal")).toBeNull());
+      vi.mocked(IDBObjectStore.prototype.delete).mockRestore();
+    }
 
-    expect(alert.mock.calls[0][0]).toContain("The character was not deleted");
-    expect(listedNames()).toEqual(["Kael", "Mira"]);
-    expect(MockBroadcastChannel.latest().posted("character-deleted")).toEqual([]);
+    it("says so, and keeps it in the list", async () => {
+      await openList();
+      await failToDelete(mira);
+
+      expect(alert.mock.calls).toEqual([
+        [expect.stringContaining("The character was not deleted")],
+      ]);
+      expect(listedNames()).toEqual(["Kael", "Mira"]);
+      expect(MockBroadcastChannel.latest().posted("character-deleted")).toEqual([]);
+    });
+
+    it("keeps the open one on screen, with its versions", async () => {
+      await openList();
+      await failToDelete(kael);
+
+      expect(onScreen()).toEqual({ name: "Kael", versions: "Version 2 of 2" });
+      expect(await recordedVersions(kael)).toEqual(["Kael 1", "Kael 2"]);
+    });
+
+    it.each([
+      ["not saved yet", 0],
+      ["being saved", AUTO_SAVE_DEBOUNCE_MS],
+      ["being recorded", SQUASH_DELAY_MS],
+    ])("saves and records an edit that is %s", async (_, elapsed) => {
+      await openList();
+      app.ctx.characterStore.edit(withTier(5));
+      app.clock.advance(elapsed);
+
+      await failToDelete(kael);
+      await letTimePass();
+
+      expect(app.ctx.characterStore.get().tier).toBe(5);
+      expect((await loadCharacterState(kael))?.tier).toBe(5);
+      expect(await recordedVersions(kael)).toEqual(["Kael 1", "Kael 2", "Kael 5"]);
+    });
+
+    it("saves an edit whose turn comes while it is being deleted", async () => {
+      await openList();
+      askToDelete(kael);
+      find("delete-confirm")!.click();
+      app.ctx.characterStore.edit(withTier(5));
+      app.clock.advance(AUTO_SAVE_DEBOUNCE_MS);
+
+      await vi.waitFor(() => expect(alert).toHaveBeenCalledOnce());
+      await letTimePass();
+
+      expect((await loadCharacterState(kael))?.tier).toBe(5);
+    });
+
+    it("can be deleted once that works again", async () => {
+      await openList();
+      await failToDelete(kael);
+
+      askToDelete(kael);
+      await deleteAsAsked(kael);
+
+      expect(onScreen().name).toBe("Mira");
+      await expectGone(kael);
+    });
   });
 
   it("tells the other tabs once it is gone and what follows it is stored", async () => {

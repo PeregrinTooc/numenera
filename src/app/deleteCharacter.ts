@@ -2,7 +2,8 @@ import { shownName, type ListedCharacter } from "@/components/CharactersModal";
 import { t } from "@/i18n/index";
 import type { CrossTabChannel } from "@/services/crossTabChannel";
 import type { CharacterId } from "@/storage/characterId";
-import { deleteStoredCharacter } from "@/storage/deleteStoredCharacter";
+import { characterWriter } from "@/storage/characterWriter";
+import { forgetCharacter } from "@/storage/forgetCharacter";
 import { logger } from "@/utils/logger";
 import { getOpenCharacter, type AppContext } from "./appContext";
 import { showNotice } from "./notice";
@@ -16,7 +17,7 @@ export async function deleteCharacter(
   ctx: AppContext,
   { id, name }: DeletedCharacter
 ): Promise<void> {
-  await removeCharacter(ctx, id);
+  await removeCharacter(ctx, id, () => characterWriter(id).delete());
   // Only now, so that a tab that has to open another character finds the one opened here
   window.dispatchEvent(
     new CustomEvent<DeletedCharacter>("character-deleted", { detail: { id, name } })
@@ -36,9 +37,13 @@ export async function exportThenDeleteCharacter(
 }
 
 /** Resolves to whether the character was open. */
-async function removeCharacter(ctx: AppContext, id: CharacterId): Promise<boolean> {
-  const wasOpen = await leaveDeletedCharacter(ctx, id);
-  await deleteStoredCharacter(id);
+async function removeCharacter(
+  ctx: AppContext,
+  id: CharacterId,
+  remove: () => Promise<void>
+): Promise<boolean> {
+  const wasOpen = await leaveDeletedCharacter(ctx, id, remove);
+  await forgetCharacter(id);
   void syncCharacterCount(ctx);
   return wasOpen;
 }
@@ -60,7 +65,14 @@ export function registerDeletionAcrossTabs(ctx: AppContext, otherTabs: CrossTabC
 
 /** Removes the character again, as this tab may have saved it after it was deleted. */
 async function followDeletion(ctx: AppContext, { id, name }: DeletedCharacter): Promise<void> {
-  const wasOpen = await removeCharacter(ctx, id);
+  const wasOpen = await removeCharacter(ctx, id, () =>
+    characterWriter(id)
+      .delete()
+      .catch((error) => {
+        // Continuing is fine: the other tab has deleted it, so mostly nothing is left
+        logger.error("Failed to remove the character again:", error);
+      })
+  );
   if (wasOpen) {
     showNotice(
       "character-deleted-notice",

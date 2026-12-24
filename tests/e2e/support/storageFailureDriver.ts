@@ -4,6 +4,10 @@ import type { Page } from "@playwright/test";
 export interface StorageFailureDriver {
   failWrites(errorName: string): Promise<void>;
   restoreWrites(): Promise<void>;
+  /** Characters can no longer be removed from the storage. */
+  failDeletions(): Promise<void>;
+  /** What the app has said in alerts since a deletion was made to fail. */
+  alerts(): string[];
 }
 
 /**
@@ -13,6 +17,8 @@ export interface StorageFailureDriver {
  * and the storage availability probe keep working.
  */
 export class PlaywrightStorageFailureDriver implements StorageFailureDriver {
+  private readonly messages: string[] = [];
+
   constructor(private page: Page) {}
 
   async failWrites(errorName: string): Promise<void> {
@@ -32,6 +38,32 @@ export class PlaywrightStorageFailureDriver implements StorageFailureDriver {
         Storage.prototype.setItem = originalSetItem;
       };
     }, errorName);
+  }
+
+  async failDeletions(): Promise<void> {
+    await this.failRequests("delete", "characters");
+  }
+
+  alerts(): string[] {
+    return this.messages;
+  }
+
+  private async failRequests(method: "put" | "delete", storeName: string): Promise<void> {
+    this.page.on("dialog", (dialog) => {
+      this.messages.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await this.page.evaluate(
+      ({ failing, store }) => {
+        const prototype = window.IDBObjectStore.prototype;
+        const original = prototype[failing] as (...args: unknown[]) => IDBRequest;
+        prototype[failing] = function (this: IDBObjectStore, ...args: unknown[]) {
+          if (this.name === store) throw new DOMException("simulated failure", "UnknownError");
+          return original.apply(this, args);
+        };
+      },
+      { failing: method, store: storeName }
+    );
   }
 
   async restoreWrites(): Promise<void> {

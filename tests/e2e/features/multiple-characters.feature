@@ -128,6 +128,19 @@ Feature: Keeping several characters
         And I confirm deleting the character
         Then the character sheet should show empty states
 
+    Scenario: A character that cannot be deleted stays as it was
+        Given "Kael" has a history of 3 versions
+        And the browser cannot delete characters
+        When I change my tier to 4
+        And I delete "Kael"
+        And I confirm deleting the character
+        Then I am told that the character was not deleted
+        And the character "Kael" should be displayed
+        When I switch to "Mira"
+        And I switch to "Kael"
+        Then my character sheet shows my tier as 4
+        And the navigator shows version 4 of 4
+
     # Two tabs
 
     Scenario: Two tabs can show different characters

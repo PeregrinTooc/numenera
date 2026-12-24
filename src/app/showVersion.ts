@@ -1,4 +1,3 @@
-import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import type { AppContext, OpenCharacter } from "./appContext";
 import type { Character } from "@/types/character";
@@ -24,7 +23,7 @@ export async function showRestoredVersion(
   restored: Character
 ): Promise<void> {
   if (ctx.openCharacter !== opened) {
-    await saveCharacterState(opened.id, restored).catch(reportStorageWriteFailure);
+    await opened.writer.save(restored).catch(reportStorageWriteFailure);
     return;
   }
   await ctx.actions.renderCharacterSheet(restored);

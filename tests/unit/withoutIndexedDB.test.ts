@@ -58,4 +58,18 @@ describe("a browser whose IndexedDB never answers", () => {
     expect(onScreen().name).not.toBe("Zed");
     expect(await loadCharacterState("zed")).toBeNull();
   });
+
+  it("keeps a character on screen that cannot be deleted, and rejects", async () => {
+    await saveCharacterState("zoe", createTestCharacter({ name: "Zoe" }));
+    await openCharacter(ctx, "zoe");
+    const remove = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new DOMException("refused", "SecurityError");
+    });
+
+    await expect(deleteCharacter(ctx, { id: "zoe", name: "Zoe" })).rejects.toThrow("refused");
+    remove.mockRestore();
+
+    expect(onScreen().name).toBe("Zoe");
+    expect((await loadCharacterState("zoe"))?.name).toBe("Zoe");
+  });
 });

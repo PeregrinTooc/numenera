@@ -9,6 +9,14 @@ Given("writing to the browser storage fails", async function (this: CustomWorld)
   await this.storageFailure.writesFail();
 });
 
+Given("the browser cannot delete characters", async function (this: CustomWorld) {
+  await this.storageFailure.deletionsFail();
+});
+
+Then("I am told that the character was not deleted", async function (this: CustomWorld) {
+  await this.storageFailure.expectToldNotDeleted();
+});
+
 When("the browser storage works again", async function (this: CustomWorld) {
   await this.storageFailure.storageWorksAgain();
 });

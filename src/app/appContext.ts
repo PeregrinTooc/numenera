@@ -2,7 +2,7 @@ import type { ExportManager } from "@/storage/exportManager";
 import { AutoSaveService } from "@/services/autoSaveService";
 import { SaveIndicator } from "@/components/SaveIndicator";
 import type { CharacterId } from "@/storage/characterId";
-import { saveCharacterState } from "@/storage/storageFactory";
+import type { CharacterWriter } from "@/storage/characterWriter";
 import type { LayoutStore } from "@/storage/layoutStore";
 import type { CharacterSheet } from "@/components/CharacterSheet";
 import type { VersionNavigator } from "@/components/VersionNavigator";
@@ -30,6 +30,7 @@ export interface AppActions {
  */
 export interface OpenCharacter {
   readonly id: CharacterId;
+  readonly writer: CharacterWriter;
   /** `openCharacter()` alone decides which store that is. */
   readonly layoutStore: LayoutStore;
   readonly exportManager: ExportManager;
@@ -81,12 +82,12 @@ export function createAppContext(): AppContext {
     compareView: null,
     clock,
     autoSaveService: new AutoSaveService(async () => {
-      const { id, history } = getOpenCharacter(ctx);
+      const { writer, history } = getOpenCharacter(ctx);
       // Storage holds the latest character, also while an old version is on screen
       const character = history?.state.isViewingOldVersion()
         ? history.state.getLatestCharacter()
         : ctx.characterStore.get();
-      await saveCharacterState(id, character);
+      await writer.save(character);
     }, clock),
     saveIndicator: new SaveIndicator(),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },

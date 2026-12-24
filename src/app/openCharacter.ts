@@ -1,9 +1,9 @@
 import { NEW_CHARACTER } from "@/data/mockCharacters";
 import { createCharacterId, type CharacterId } from "@/storage/characterId";
 import { ExportManager } from "@/storage/exportManager";
+import { characterWriter } from "@/storage/characterWriter";
 import { rememberOpenedCharacter } from "@/storage/lastOpenedCharacter";
 import { sharedLayoutStore } from "@/storage/layoutStorage";
-import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { logger } from "@/utils/logger";
 import type { Character } from "@/types/character";
@@ -55,14 +55,21 @@ export function openCharacter(
 }
 
 /**
- * If the deleted character `id` is open, show the first of the others instead, or a blank new
- * one. Its edits are dropped: saving them would bring it back. Resolves to whether it was open.
+ * Run `remove`, which deletes the stored character `id`. If that is open, the first of the others
+ * is then shown instead, or a blank new one, and the edits still waiting are dropped. Resolves to
+ * whether it was open. Rejects when `remove` does, and leaves everything as it is.
  */
-export function leaveDeletedCharacter(ctx: AppContext, id: CharacterId): Promise<boolean> {
+export function leaveDeletedCharacter(
+  ctx: AppContext,
+  id: CharacterId,
+  remove: () => Promise<void>
+): Promise<boolean> {
   return inTurn(ctx, async () => {
-    if (ctx.openCharacter?.id !== id) return false;
+    // Before the deletion, which must not succeed when there is nothing to show afterwards
+    const next = ctx.openCharacter?.id === id ? await firstCharacterExcept(id) : null;
+    await remove();
+    if (!next) return false;
 
-    const next = await firstCharacterExcept(id);
     await replaceOpenCharacter(ctx, dropEdits, () => Promise.resolve(next));
     return true;
   });
@@ -103,7 +110,7 @@ async function replaceOpenCharacter(
   await showInstead(ctx, prepared);
 
   if (next.isNew) {
-    await saveCharacterState(next.id, next.character).catch(reportStorageWriteFailure);
+    await prepared.parts.writer.save(next.character).catch(reportStorageWriteFailure);
   }
   void syncCharacterCount(ctx);
 }
@@ -154,7 +161,10 @@ async function prepareCharacter(
     logger.error("Failed to open the version history:", error);
     return null;
   });
-  return { character, parts: { ...exportParts(ctx, id), id, history } };
+  return {
+    character,
+    parts: { ...exportParts(ctx, id), id, writer: characterWriter(id), history },
+  };
 }
 
 async function showInstead(
