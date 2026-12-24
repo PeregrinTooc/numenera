@@ -13,6 +13,8 @@ import {
   MockBroadcastChannel,
 } from "../factories/mockBroadcastChannel";
 
+import { find } from "./helpers/appFixture";
+
 describe("conflict detection in the app", () => {
   let restoreBroadcastChannel: () => void;
   let conflicts: number;
@@ -88,5 +90,7 @@ describe("conflict detection in the app", () => {
     const channel = MockBroadcastChannel.latest();
     await vi.waitFor(() => expect(channel.posted("version-saved")).toHaveLength(1));
     expect(channel.posted("version-saved")[0].characterName).toBe("Recorded");
+    // The navigator is updated last; the test must not end while the app still works on it
+    await vi.waitFor(() => expect(find("version-counter")).not.toBeNull());
   });
 });

@@ -19,6 +19,7 @@ import type { AppContext } from "./appContext";
  * Flush a pending debounced save on unload so a last-moment edit is not lost.
  * Best effort: the save is initiated synchronously, but unload cannot await it.
  * pagehide covers mobile Safari / bfcache; a second flush is a no-op.
+ * A hidden tab saves too: phones freeze it, and another tab may export the character.
  */
 function registerUnloadFlush(ctx: AppContext): void {
   const flushAutoSaveOnUnload = (): void => {
@@ -26,6 +27,9 @@ function registerUnloadFlush(ctx: AppContext): void {
   };
   window.addEventListener("beforeunload", flushAutoSaveOnUnload);
   window.addEventListener("pagehide", flushAutoSaveOnUnload);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushAutoSaveOnUnload();
+  });
 }
 
 /** Re-render what is on screen when the language changes. */

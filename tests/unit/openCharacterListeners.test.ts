@@ -78,6 +78,16 @@ describe("what the app listens to follows the open character", () => {
     expect(await storedTier(kael)).toBe(2);
   });
 
+  it("hiding the tab saves at once, without waiting for the pause after an edit", async () => {
+    app.ctx.characterStore.edit(withTier(4));
+
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.restoreAllMocks();
+
+    await vi.waitFor(async () => expect(await storedTier(kael)).toBe(4));
+  });
+
   it("changing the language keeps the open character, unsaved edits included", async () => {
     await openCharacter(app.ctx, mira);
     app.ctx.characterStore.edit(withTier(5));
