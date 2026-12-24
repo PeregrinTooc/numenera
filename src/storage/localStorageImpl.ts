@@ -93,12 +93,7 @@ export class LocalStorageImpl implements ICharacterStorage {
   }
 
   async clear(id: CharacterId): Promise<void> {
-    try {
-      localStorage.removeItem(characterKey(STORAGE_KEY, id));
-    } catch (error) {
-      // Continuing is fine: the stored character stays intact, and the next load falls back to the same data or the default.
-      console.error("Failed to clear character state:", error);
-    }
+    localStorage.removeItem(characterKey(STORAGE_KEY, id));
   }
 
   async isAvailable(): Promise<boolean> {

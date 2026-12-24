@@ -137,12 +137,11 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
   }
 
   private async deleteInternal(key: string): Promise<void> {
-    await runRequest(
-      this.requireStore(),
-      STORE_NAME,
-      "readwrite",
-      (store) => store.delete(key),
-      () => new Error("Failed to clear character")
+    const transaction = this.requireStore().transaction([STORE_NAME], "readwrite");
+    const request = transaction.objectStore(STORE_NAME).delete(key);
+    await transactionDone(
+      transaction,
+      () => request.error ?? new Error("Failed to clear character")
     );
   }
 
@@ -176,7 +175,8 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
 
       // (Some browsers report IndexedDB as available but it doesn't work in private mode)
       const testDB = "test-availability";
-      return new Promise((resolve) => {
+      // Awaited here, as open() itself throws where the browser denies IndexedDB
+      return await new Promise((resolve) => {
         const request = indexedDB.open(testDB, 1);
 
         request.onsuccess = () => {

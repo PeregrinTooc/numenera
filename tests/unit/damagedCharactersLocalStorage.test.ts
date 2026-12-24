@@ -30,5 +30,10 @@ describe("damaged characters in localStorage", () => {
         throw new DOMException("full", "QuotaExceededError");
       });
     },
+    refuseRemoval: () => {
+      vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+        throw new DOMException("refused", "SecurityError");
+      });
+    },
   });
 });

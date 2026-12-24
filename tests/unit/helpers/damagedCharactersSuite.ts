@@ -21,10 +21,12 @@ export interface StorageBackend {
   seed(id: CharacterId, raw: unknown): Promise<void>;
   /** Makes every write fail for lack of space, until vi.restoreAllMocks(). */
   fillUp(): void;
+  /** Makes every removal fail, until vi.restoreAllMocks(). */
+  refuseRemoval(): void;
 }
 
 /** What happens to damaged characters, which must not depend on where they are stored. */
-export function describeDamagedCharacters({ seed, fillUp }: StorageBackend): void {
+export function describeDamagedCharacters({ seed, fillUp, refuseRemoval }: StorageBackend): void {
   const app = setupApp();
   const downloads = captureDownloads();
 
@@ -164,6 +166,18 @@ export function describeDamagedCharacters({ seed, fillUp }: StorageBackend): voi
         raw: "{kael",
       });
     });
+  });
+
+  it("does not store the example over one that was copied but cannot be removed", async () => {
+    await seed(FIRST_CHARACTER_ID, "{kael");
+    refuseRemoval();
+
+    await loadApp();
+    vi.restoreAllMocks();
+
+    expect(onScreen().name).toBe(FULL_CHARACTER.name);
+    expect(await listStoredCharacters()).toContainEqual({ id: FIRST_CHARACTER_ID, raw: "{kael" });
+    expect(await keptData()).toEqual(["{kael"]);
   });
 
   describe("asking about them", () => {
