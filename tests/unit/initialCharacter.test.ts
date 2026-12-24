@@ -1,16 +1,25 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openInitialCharacter } from "@/app/initialCharacter";
 import { openCharacter } from "@/app/openCharacter";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
+import { FIRST_CHARACTER_ID, type CharacterId } from "@/storage/characterId";
 import { OPENED_CHARACTER_STORAGE_KEY } from "@/storage/storageConstants";
 import { rememberOpenedCharacter } from "@/storage/lastOpenedCharacter";
 import {
   clearCharacterState,
   listStoredCharacters,
   loadCorruptedCharacterBackups,
+  saveCharacterState,
 } from "@/storage/storageFactory";
-import { onScreen, setupApp, storeCharacter } from "./helpers/appFixture";
+import { createTestCharacter } from "../factories/character";
+import {
+  find,
+  listedNames,
+  onScreen,
+  openList,
+  setupApp,
+  storeCharacter,
+} from "./helpers/appFixture";
 import { CHARACTER_STORE, seedStoredRecord } from "./helpers/seedStoredRecord";
 
 describe("the character the app opens on", () => {
@@ -92,5 +101,71 @@ describe("the character the app opens on", () => {
 
     expect(onScreen().name).toBe("Mira");
     expect((await listStoredCharacters()).map(({ id }) => id)).toEqual([mira]);
+  });
+
+  describe("when the one to open fails to open", () => {
+    let kael: CharacterId;
+
+    beforeEach(async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      kael = await storeCharacter("Kael");
+      rememberOpenedCharacter(kael);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    /** Runs `then` once the app has read the list of the characters, before it loads one. */
+    function onceListed(then: () => void): void {
+      const getAll = IDBObjectStore.prototype.getAll;
+      vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementationOnce(function (
+        this: IDBObjectStore
+      ) {
+        const request = getAll.call(this);
+        then();
+        return request;
+      });
+    }
+
+    it("is another one if that cannot be read, and all are in the list", async () => {
+      await storeCharacter("Mira");
+      const get = IDBObjectStore.prototype.get;
+      vi.spyOn(IDBObjectStore.prototype, "get").mockImplementation(function (
+        this: IDBObjectStore,
+        key
+      ) {
+        if (key === kael) throw new DOMException("broken", "UnknownError");
+        return get.call(this, key);
+      });
+
+      await openInitialCharacter(app.ctx);
+
+      expect(onScreen().name).toBe("Mira");
+      await openList();
+      expect(listedNames()).toEqual(["Kael", "Mira"]);
+      find("characters-close")!.click();
+    });
+
+    it("is another one if a tab deletes that one meanwhile", async () => {
+      await storeCharacter("Mira");
+      onceListed(() => void clearCharacterState(kael));
+
+      await openInitialCharacter(app.ctx);
+
+      expect(onScreen().name).toBe("Mira");
+    });
+
+    it("is the blank one that a tab leaves which deletes the last one meanwhile", async () => {
+      onceListed(() => {
+        void saveCharacterState("blank", createTestCharacter({ name: "" }));
+        void clearCharacterState(kael);
+      });
+
+      await openInitialCharacter(app.ctx);
+
+      expect(onScreen().name).toBe("");
+      expect(await listStoredCharacters()).toHaveLength(1);
+    });
   });
 });

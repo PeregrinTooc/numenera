@@ -6,7 +6,7 @@ import { exportAllCharacters } from "./exportAllCharacters";
 import { syncExportButtons } from "./exportButtons";
 import { importCharacters } from "./importCharacters";
 import { exportManagerOf } from "./openCharacter";
-import { loadStoredCharacter, saveEdits } from "./storedCharacters";
+import { characterToExport } from "./storedCharacters";
 
 export interface FileActions {
   /** Resolves to true when it has brought in a file, not when it was cancelled or has failed. */
@@ -16,13 +16,6 @@ export interface FileActions {
   handleSaveAs: () => Promise<void>;
   handleExportStored: (id: CharacterId) => Promise<void>;
   handleExportAll: () => Promise<void>;
-}
-
-/** Export character `id` as it is stored, which may be newer than what this tab holds. */
-async function exportStoredCharacter(ctx: AppContext, id: CharacterId): Promise<void> {
-  await saveEdits(ctx);
-  const character = await loadStoredCharacter(id);
-  await exportManagerOf(ctx, id).export(character);
 }
 
 /** Import / export handlers; without an id they act on the character on screen. */
@@ -68,7 +61,7 @@ export function createFileActions(ctx: AppContext): FileActions {
 
     handleExportStored: (id) =>
       runFileOp(
-        () => exportStoredCharacter(ctx, id),
+        async () => exportManagerOf(ctx, id).export(await characterToExport(ctx, id)),
         "Error exporting character:",
         "fileOperations.exportFailed",
         () => syncExportButtons(ctx)

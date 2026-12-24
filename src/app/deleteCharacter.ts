@@ -4,10 +4,10 @@ import type { CrossTabChannel } from "@/services/crossTabChannel";
 import type { CharacterId } from "@/storage/characterId";
 import { deleteStoredCharacter } from "@/storage/deleteStoredCharacter";
 import { logger } from "@/utils/logger";
-import { getOpenCharacter, type AppContext } from "./appContext";
+import type { AppContext } from "./appContext";
 import { showNotice } from "./notice";
 import { exportManagerOf, leaveDeletedCharacter } from "./openCharacter";
-import { loadStoredCharacter, saveEdits, syncCharacterCount } from "./storedCharacters";
+import { characterToExport, syncCharacterCount } from "./storedCharacters";
 
 type DeletedCharacter = Pick<ListedCharacter, "id" | "name">;
 
@@ -23,14 +23,13 @@ export async function deleteCharacter(
   );
 }
 
-/** Download the character as it is stored, edits of other tabs included, and then delete it. */
+/** Download the character, edits of other tabs included, and then delete it. */
 export async function exportThenDeleteCharacter(
   ctx: AppContext,
   character: DeletedCharacter
 ): Promise<void> {
   const { id } = character;
-  if (getOpenCharacter(ctx).id === id) await saveEdits(ctx);
-  await exportManagerOf(ctx, id).downloadFile(await loadStoredCharacter(id));
+  await exportManagerOf(ctx, id).downloadFile(await characterToExport(ctx, id));
 
   await deleteCharacter(ctx, character);
 }

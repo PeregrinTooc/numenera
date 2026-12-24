@@ -2,21 +2,62 @@ import { Character } from "@/types/character";
 import { t } from "@/i18n/index";
 import { CHARACTER_DEFAULTS } from "@/data/characterDefaults";
 import {
-  sanitizeArrayField,
-  sanitizeNumber,
-  sanitizeString,
-  sanitizeXpField,
+  repairAbilities,
+  repairArtifacts,
+  repairAttacks,
+  repairCyphers,
+  repairEquipment,
+  repairSpecialAbilities,
+} from "@/utils/sanitizeItems";
+import {
+  listOfTexts,
+  number,
+  optionalText,
+  repairFields,
+  text,
+  type RepairsOf,
 } from "@/utils/sanitizePrimitives";
 import {
-  sanitizeDamageTrack,
-  sanitizeRecoveryRolls,
-  sanitizeStats,
-  sanitizeTextFields,
+  repairDamageTrack,
+  repairRecoveryRolls,
+  repairStats,
+  repairTextFields,
 } from "@/utils/sanitizeSections";
 
 export interface SanitizeResult {
   character: Character;
   warnings: string[];
+}
+
+const REPAIRS: RepairsOf<Character> = {
+  name: text(CHARACTER_DEFAULTS.name),
+  type: text(CHARACTER_DEFAULTS.type),
+  descriptor: text(CHARACTER_DEFAULTS.descriptor),
+  focus: text(CHARACTER_DEFAULTS.focus),
+  tier: number(CHARACTER_DEFAULTS.tier, 1, 6),
+  currentXp: number(CHARACTER_DEFAULTS.currentXp, 0),
+  totalXp: number(CHARACTER_DEFAULTS.totalXp, 0),
+  shins: number(CHARACTER_DEFAULTS.shins, 0),
+  armor: number(CHARACTER_DEFAULTS.armor, 0),
+  effort: number(CHARACTER_DEFAULTS.effort, 1, 6),
+  maxCyphers: number(CHARACTER_DEFAULTS.maxCyphers, 0),
+  stats: repairStats,
+  recoveryRolls: repairRecoveryRolls,
+  damageTrack: repairDamageTrack,
+  textFields: repairTextFields,
+  cyphers: repairCyphers,
+  artifacts: repairArtifacts,
+  oddities: listOfTexts,
+  abilities: repairAbilities,
+  equipment: repairEquipment,
+  attacks: repairAttacks,
+  specialAbilities: repairSpecialAbilities,
+  portrait: optionalText,
+};
+
+/** Saves and files from before `xp` was split into two fields have only that one. */
+function withXpSplit({ xp, ...input }: Record<string, unknown>): Record<string, unknown> {
+  return { currentXp: xp, totalXp: xp, ...input };
 }
 
 export function sanitizeCharacter(data: unknown): SanitizeResult {
@@ -32,36 +73,6 @@ export function sanitizeCharacter(data: unknown): SanitizeResult {
     return { character: globalThis.structuredClone(CHARACTER_DEFAULTS), warnings };
   }
 
-  const input = data as Record<string, unknown>;
-
-  const character: Character = {
-    name: sanitizeString(input, "name", CHARACTER_DEFAULTS.name, warnings),
-    type: sanitizeString(input, "type", CHARACTER_DEFAULTS.type, warnings),
-    descriptor: sanitizeString(input, "descriptor", CHARACTER_DEFAULTS.descriptor, warnings),
-    focus: sanitizeString(input, "focus", CHARACTER_DEFAULTS.focus, warnings),
-    tier: sanitizeNumber(input, "tier", CHARACTER_DEFAULTS.tier, warnings, 1, 6),
-    currentXp: sanitizeXpField(input, "currentXp", warnings),
-    totalXp: sanitizeXpField(input, "totalXp", warnings),
-    shins: sanitizeNumber(input, "shins", CHARACTER_DEFAULTS.shins, warnings, 0),
-    armor: sanitizeNumber(input, "armor", CHARACTER_DEFAULTS.armor, warnings, 0),
-    effort: sanitizeNumber(input, "effort", CHARACTER_DEFAULTS.effort, warnings, 1, 6),
-    maxCyphers: sanitizeNumber(input, "maxCyphers", CHARACTER_DEFAULTS.maxCyphers, warnings, 0),
-    stats: sanitizeStats(input.stats, warnings),
-    recoveryRolls: sanitizeRecoveryRolls(input.recoveryRolls, warnings),
-    damageTrack: sanitizeDamageTrack(input.damageTrack, warnings),
-    textFields: sanitizeTextFields(input.textFields, warnings),
-    cyphers: sanitizeArrayField(input, "cyphers", warnings),
-    artifacts: sanitizeArrayField(input, "artifacts", warnings),
-    oddities: sanitizeArrayField(input, "oddities", warnings, "string"),
-    abilities: sanitizeArrayField(input, "abilities", warnings),
-    equipment: sanitizeArrayField(input, "equipment", warnings),
-    attacks: sanitizeArrayField(input, "attacks", warnings),
-    specialAbilities: sanitizeArrayField(input, "specialAbilities", warnings),
-  };
-
-  if (typeof input.portrait === "string") {
-    (character as unknown as Record<string, unknown>).portrait = input.portrait;
-  }
-
-  return { character, warnings };
+  const input = withXpSplit(data as Record<string, unknown>);
+  return { character: repairFields(REPAIRS, input, "", warnings), warnings };
 }

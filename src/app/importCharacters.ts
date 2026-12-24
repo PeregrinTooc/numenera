@@ -6,7 +6,7 @@ import type { Character } from "@/types/character";
 import { logger } from "@/utils/logger";
 import { getOpenCharacter, type AppContext } from "./appContext";
 import { giveImportFeedback } from "./importFeedback";
-import { openCharacter } from "./openCharacter";
+import { openCharacter, returnToStored } from "./openCharacter";
 import { listCharacters, saveEdits, syncCharacterCount } from "./storedCharacters";
 
 interface PlannedImport {
@@ -99,8 +99,9 @@ async function saveImports(ctx: AppContext, plan: PlannedImport[]): Promise<Char
 }
 
 /**
- * Continue character `id` with `imported`. It is opened anew even when it is the open one: that
- * records its waiting edits, so that they stay in the history, and leaves an old version.
+ * Continue character `id` with `imported`, or leave it as it is stored when that cannot be saved.
+ * It is opened anew even when it is the open one: that records its waiting edits, so that they
+ * stay in the history, and leaves an old version.
  */
 async function replaceCharacter(
   ctx: AppContext,
@@ -108,11 +109,19 @@ async function replaceCharacter(
   imported: Character
 ): Promise<void> {
   await openCharacter(ctx, id);
+  try {
+    await saveInPlaceOfOpen(ctx, imported);
+  } catch (error) {
+    await returnToStored(ctx);
+    throw error;
+  }
+}
 
+async function saveInPlaceOfOpen(ctx: AppContext, imported: Character): Promise<void> {
   const service = getOpenCharacter(ctx).history?.service;
   service?.setInitialState(ctx.characterStore.get());
   service?.bufferChange(imported, "versionHistory.changes.imported");
-  void ctx.actions.renderCharacterSheet(imported, true);
+  await ctx.actions.renderCharacterSheet(imported, true);
   ctx.autoSaveService.requestSave();
   await saveEdits(ctx);
 }

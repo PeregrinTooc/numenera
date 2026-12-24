@@ -18,11 +18,12 @@ export class PlaywrightCharacterImportDriver implements CharacterImportDriver {
   }
 
   async importFileExpectingAlert(filename: string, content: unknown): Promise<string> {
-    const dialogPromise = this.page.waitForEvent("dialog");
+    // Dismissed as soon as it opens: until then the page answers nothing, the import included
+    const message = this.page.waitForEvent("dialog").then(async (dialog) => {
+      await dialog.dismiss();
+      return dialog.message();
+    });
     await importFile(this.page, this.clock, filename, content);
-    const dialog = await dialogPromise;
-    const message = dialog.message();
-    await dialog.dismiss();
     return message;
   }
 }

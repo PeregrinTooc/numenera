@@ -6,7 +6,7 @@ import { AUTO_SAVE_DEBOUNCE_MS } from "@/services/autoSaveService";
 import { SQUASH_DELAY_MS } from "@/services/versionHistoryService";
 import type { CharacterId } from "@/storage/characterId";
 import { saveComparisonViewEnabled } from "@/storage/comparisonViewPreference";
-import { VERSION_HISTORY_DB_NAME } from "@/storage/storageConstants";
+import { CHARACTER_DB_NAME, VERSION_HISTORY_DB_NAME } from "@/storage/storageConstants";
 import { loadCharacterState } from "@/storage/storageFactory";
 import { abortWriteTransactions } from "./helpers/abortingTransaction";
 import {
@@ -83,6 +83,29 @@ describe("leaving a character for another", () => {
     expect((await loadCharacterState(kael))?.textFields.notes).toBe("Met Mira");
     expect((await loadCharacterState(mira))?.textFields.notes).toBe("");
     expect((find("character-notes") as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("does not give a portrait still being read to the other character", async () => {
+    let finishReading = (): void => undefined;
+    const readAsDataURL = FileReader.prototype.readAsDataURL;
+    vi.spyOn(FileReader.prototype, "readAsDataURL").mockImplementationOnce(function (
+      this: FileReader,
+      file
+    ) {
+      finishReading = () => readAsDataURL.call(this, file);
+    });
+    const before = (await loadCharacterState(mira))?.portrait;
+    const input = find("portrait-file-input") as HTMLInputElement;
+    const picture = new File(["picture"], "kael.png", { type: "image/png" });
+    Object.defineProperty(input, "files", { value: [picture], configurable: true });
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+
+    await openCharacter(app.ctx, mira);
+    finishReading();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(app.ctx.characterStore.get().portrait).toBe(before);
+    await expectMiraUntouched();
   });
 
   it("does not bring the character back when its last version is noticed late", async () => {
@@ -180,6 +203,27 @@ describe("leaving a character for another", () => {
       await openCharacter(app.ctx, mira);
       await expectMiraUntouched();
       await expectKaelKept(["Kael 1", "Kael 2", "Kael 5"]);
+    });
+
+    it("stays on it with a version restored, until that can be saved", async () => {
+      vi.restoreAllMocks();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      abortWriteTransactions(
+        new DOMException("full", "QuotaExceededError"),
+        (database) => database === CHARACTER_DB_NAME
+      );
+      find("version-nav-backward")!.click();
+      await vi.waitFor(() => expect(find("version-restore-button")).not.toBeNull());
+      find("version-restore-button")!.click();
+      await vi.waitFor(() => expect(onScreen().versions).toBe("Version 3 of 3"));
+      expect(find("save-indicator")?.textContent).toContain(t("autoSave.storageFull"));
+
+      await expect(openCharacter(app.ctx, mira)).rejects.toThrow("errors.openCharacterNotSaved");
+
+      vi.restoreAllMocks();
+      await openCharacter(app.ctx, mira);
+      await expectMiraUntouched();
+      await expectKaelKept(["Kael 1", "Kael 2", "Kael 1"]);
     });
 
     it("leaves it when there is nothing to save", async () => {
