@@ -42,6 +42,17 @@ Feature: Files for several characters
         Then the character "Kael" should be displayed
         And I have 1 character named "Mira"
 
+    Scenario: A replacement that cannot be saved leaves my character as it was
+        Given "Mira" is a tier 1 character
+        And the browser storage is full
+        When I import a character file for "Mira" with tier 5
+        And I choose to replace "Mira"
+        Then my character sheet shows my tier as 1
+        When the browser storage works again
+        And I switch to "Kael"
+        And I switch to "Mira"
+        Then my character sheet shows my tier as 1
+
     # Exporting one character
 
     # Only a desktop browser lets the app write into a file it remembers.
@@ -64,6 +75,12 @@ Feature: Files for several characters
         And I import that file on another device
         Then my characters there include "Kael" and "Mira"
         And "Mira" has the portrait there
+
+    Scenario: The file has the change that the browser has no room for
+        Given the browser storage is full
+        When I change my tier to 4
+        And I export all my characters
+        Then that file holds "Kael" with tier 4
 
     Scenario: Only the names I already have are asked about
         Given I have a file holding the characters "Mira" and "Test Hero"
