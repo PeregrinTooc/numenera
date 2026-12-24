@@ -20,6 +20,7 @@ export interface CharactersModalConfig {
   onNew: () => void;
   onImport: () => void;
   onAddExample: () => void;
+  onExportAll: () => void;
   onClose: () => void;
 }
 
@@ -162,7 +163,7 @@ export class CharactersModal extends ModalBehavior {
   }
 
   private renderFooter(): TemplateResult {
-    const { onNew, onImport, onAddExample } = this.config;
+    const { onNew, onImport, onAddExample, onExportAll } = this.config;
     return html`
       <div class="characters-modal-footer">
         <button class="characters-primary" data-testid="new-button" @click=${onNew}>
@@ -171,6 +172,9 @@ export class CharactersModal extends ModalBehavior {
         <button data-testid="import-button" @click=${onImport}>${t("characters.import")}</button>
         <button data-testid="load-button" @click=${onAddExample}>
           ${t("characters.addExample")}
+        </button>
+        <button data-testid="export-all-button" @click=${onExportAll}>
+          ${t("characters.exportAll")}
         </button>
       </div>
     `;

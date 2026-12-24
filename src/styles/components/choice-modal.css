@@ -1,6 +1,8 @@
 /* A modal that asks the user to pick one of a few choices, as a column of buttons. */
 .choice-modal {
   max-width: min(420px, 92vw);
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 .choice-modal-message {

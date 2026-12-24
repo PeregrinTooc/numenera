@@ -1,7 +1,7 @@
 import type { Clock } from "@/services/clock";
 import type { Character } from "@/types/character";
 import type { CharacterId } from "./characterId";
-import { serializeCharacterFile } from "./characterFile";
+import { serializeCharacterFile, type CharacterFileEntry } from "./characterFile";
 import {
   HANDLE_STORAGE_KEY,
   persistFileHandle,
@@ -122,13 +122,17 @@ export class ExportManager {
     downloadCharacterFile(filename, this.serialize(character), this.clock);
   }
 
-  private serialize(character: Character): string {
-    const entry = {
+  /** What an exported file holds for the character, the layout it uses included. */
+  fileEntryFor(character: Character): CharacterFileEntry {
+    return {
       character,
       layout: this.layoutStore.loadLayout(),
       sectionColumns: this.layoutStore.loadSectionColumns(),
     };
-    return serializeCharacterFile(entry, this.clock.now());
+  }
+
+  private serialize(character: Character): string {
+    return serializeCharacterFile(this.fileEntryFor(character), this.clock.now());
   }
 
   private generateFilename(character: Character): string {

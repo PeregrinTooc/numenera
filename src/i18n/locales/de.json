@@ -15,6 +15,7 @@
     "new": "Neuer Charakter",
     "import": "Datei importieren",
     "addExample": "Beispiel hinzufügen",
+    "exportAll": "Alle exportieren",
     "menu": "Mehr zu {{name}}"
   },
   "settings": {
@@ -468,6 +469,7 @@
   "fileOperations": {
     "importFailed": "Charakter konnte nicht importiert werden: {{reason}}",
     "exportFailed": "Charakter konnte nicht exportiert werden: {{reason}}",
+    "exportAllFailed": "Die Charaktere konnten nicht exportiert werden: {{reason}}",
     "saveFailed": "Datei konnte nicht gespeichert werden: {{reason}}",
     "importNote": "Hinweis: {{warning}}",
     "importAdjustments": "Hinweis: Beim Import wurden {{count}} Anpassungen vorgenommen. Details stehen in der Konsole.",

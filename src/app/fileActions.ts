@@ -2,6 +2,7 @@ import type { CharacterId } from "@/storage/characterId";
 import { t } from "@/i18n/index";
 import { describeError } from "@/utils/describeError";
 import { getOpenCharacter, type AppContext } from "./appContext";
+import { exportAllCharacters } from "./exportAllCharacters";
 import { syncExportButtons } from "./exportButtons";
 import { importCharacters } from "./importCharacters";
 import { exportManagerOf } from "./openCharacter";
@@ -14,6 +15,7 @@ export interface FileActions {
   handleQuickExport: () => Promise<void>;
   handleSaveAs: () => Promise<void>;
   handleExportStored: (id: CharacterId) => Promise<void>;
+  handleExportAll: () => Promise<void>;
 }
 
 /** Export character `id` as it is stored, which may be newer than what this tab holds. */
@@ -55,6 +57,13 @@ export function createFileActions(ctx: AppContext): FileActions {
         "Error in save as:",
         "fileOperations.saveFailed",
         () => syncExportButtons(ctx)
+      ),
+
+    handleExportAll: () =>
+      runFileOp(
+        () => exportAllCharacters(ctx),
+        "Error exporting all characters:",
+        "fileOperations.exportAllFailed"
       ),
 
     handleExportStored: (id) =>

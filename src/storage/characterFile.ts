@@ -38,6 +38,11 @@ export function serializeCharacterFile(entry: CharacterFileEntry, now: number): 
   return serialize(entry, now);
 }
 
+/** The text of a file for several characters, each with what a file for one holds. */
+export function serializeAllCharactersFile(characters: CharacterFileEntry[], now: number): string {
+  return serialize({ characters }, now);
+}
+
 function serialize(content: object, now: number): string {
   const header = {
     version: "1.0",

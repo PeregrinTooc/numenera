@@ -15,6 +15,7 @@
     "new": "New character",
     "import": "Import file",
     "addExample": "Add example",
+    "exportAll": "Export all",
     "menu": "More for {{name}}"
   },
   "settings": {
@@ -468,6 +469,7 @@
   "fileOperations": {
     "importFailed": "Failed to import character: {{reason}}",
     "exportFailed": "Failed to export character: {{reason}}",
+    "exportAllFailed": "Failed to export the characters: {{reason}}",
     "saveFailed": "Failed to save file: {{reason}}",
     "importNote": "Note: {{warning}}",
     "importAdjustments": "Note: {{count}} adjustments were made during import. Check console for details.",

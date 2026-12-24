@@ -58,7 +58,6 @@ Feature: Files for several characters
 
     # All characters in one file
 
-    @wip
     Scenario: All my characters come back from one file on another device
         Given "Mira" has a portrait
         When I export all my characters

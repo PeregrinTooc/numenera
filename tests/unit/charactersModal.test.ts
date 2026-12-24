@@ -23,6 +23,7 @@ describe("the Characters dialog", () => {
       onNew: vi.fn(),
       onImport: vi.fn(),
       onAddExample: vi.fn(),
+      onExportAll: vi.fn(),
       onClose: vi.fn(),
       ...overrides,
     };
@@ -151,7 +152,7 @@ describe("the Characters dialog", () => {
 
   it("keeps Tab inside", () => {
     open();
-    find("load-button")!.focus();
+    find("export-all-button")!.focus();
 
     press("Tab");
 

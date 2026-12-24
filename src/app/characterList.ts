@@ -32,6 +32,7 @@ export class CharacterList {
         onExport: (id) => void this.files.handleExportStored(id),
         onNew: () => void this.switchTo(createCharacterId(), NEW_CHARACTER),
         onImport: () => void this.importFile(),
+        onExportAll: () => void this.unlessBusy(() => this.files.handleExportAll()),
         onAddExample: () => void this.switchTo(createCharacterId(), FULL_CHARACTER),
         onClose: () => this.close(),
       });
