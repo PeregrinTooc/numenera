@@ -23,6 +23,9 @@ export interface TabConflictDriver {
   untilRecordedVersionHeard(record: () => Promise<void>): Promise<void>;
   /** Runs `action` the way a person works in another tab: this one is hidden meanwhile. */
   whileHidden(action: () => Promise<void>): Promise<void>;
+  /** Goes to another page; the browser keeps the app as it is, in its back/forward cache. */
+  leaveApp(): Promise<void>;
+  goBackToApp(): Promise<void>;
 }
 
 export class PlaywrightTabConflictDriver implements TabConflictDriver {
@@ -74,6 +77,21 @@ export class PlaywrightTabConflictDriver implements TabConflictDriver {
     await this.turnVisibility("hidden");
     await action();
     await this.turnVisibility("visible");
+  }
+
+  // Playwright turns the back/forward cache off, so the page only gets the events of it.
+  async leaveApp(): Promise<void> {
+    await this.dispatchPageTransition("pagehide");
+  }
+
+  async goBackToApp(): Promise<void> {
+    await this.dispatchPageTransition("pageshow");
+  }
+
+  private async dispatchPageTransition(type: "pagehide" | "pageshow"): Promise<void> {
+    await this.page.evaluate((name) => {
+      window.dispatchEvent(new window.PageTransitionEvent(name, { persisted: true }));
+    }, type);
   }
 
   // Playwright keeps every page visible, whichever tab is in front.

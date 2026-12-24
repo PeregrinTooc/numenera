@@ -30,12 +30,14 @@ export function registerConflictDetection(ctx: AppContext, otherTabs: CrossTabCh
     }
   });
 
-  window.addEventListener("character-opened", () => {
+  const lookForMissedVersion = (): void => {
     noticeMissedVersion(ctx, conflictDetectionService).catch((error) => {
       // Continuing is fine: the next version another tab records is noticed again
       logger.error("Failed to look for a version recorded meanwhile:", error);
     });
-  });
+  };
+  window.addEventListener("character-opened", lookForMissedVersion);
+  otherTabs.onReturn(lookForMissedVersion);
 
   window.addEventListener("version-squashed", (event: Event) => {
     const { characterId, character } = (event as CustomEvent<VersionSquashedDetail>).detail;
@@ -44,8 +46,8 @@ export function registerConflictDetection(ctx: AppContext, otherTabs: CrossTabCh
 }
 
 /**
- * Look for a version another tab has recorded while the open character was being loaded:
- * it is not among the versions loaded, and its message came before the character was open.
+ * Look for a version another tab has recorded while this one did not hear of it, as the
+ * character was still being loaded or the page was in the back/forward cache.
  */
 async function noticeMissedVersion(
   ctx: AppContext,

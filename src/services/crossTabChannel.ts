@@ -16,42 +16,62 @@ export interface ConflictMessage {
 
 type MessageListener = (message: ConflictMessage) => void;
 
+const CHANNEL_NAME = "numenera-character-sync";
+
 /**
  * The way to the other tabs of the app: owns the BroadcastChannel and this tab's identity.
  * One per page, as a second one would take this tab's messages for those of another tab.
  */
 export class CrossTabChannel {
   readonly tabId: string;
-  private channel: BroadcastChannel;
+  private channel: BroadcastChannel | null = null;
   private listeners: MessageListener[] = [];
+  private returnListeners: (() => void)[] = [];
 
   constructor() {
     this.tabId = `tab-${createRandomId()}`;
-    this.channel = new BroadcastChannel("numenera-character-sync");
+    this.open();
 
+    // A message to a page in the back/forward cache throws it out of there, so it must not listen
+    window.addEventListener("pagehide", () => this.close());
+    window.addEventListener("pageshow", ({ persisted }) => {
+      if (!persisted) return;
+      this.open();
+      this.returnListeners.forEach((listener) => listener());
+    });
+  }
+
+  private open(): void {
+    this.channel = new BroadcastChannel(CHANNEL_NAME);
     this.channel.onmessage = (event: MessageEvent) => {
       const message = event.data as ConflictMessage;
       if (message.tabId !== this.tabId) {
         this.listeners.forEach((listener) => listener(message));
       }
     };
-
     this.broadcast({ type: "tab-opened" });
-
-    window.addEventListener("beforeunload", () => this.close());
   }
 
-  /** `listener` gets every message another tab sends. */
+  /** `listener` gets every message another tab sends, unless the page is in the back/forward cache. */
   onMessage(listener: MessageListener): void {
     this.listeners.push(listener);
   }
 
+  /** `listener` runs when the page is back from the back/forward cache, and may have missed messages. */
+  onReturn(listener: () => void): void {
+    this.returnListeners.push(listener);
+  }
+
   broadcast(message: Omit<ConflictMessage, "tabId">): void {
-    this.channel.postMessage({ ...message, tabId: this.tabId });
+    // A page that is being left still finishes what the others have to hear of
+    const channel = this.channel ?? new BroadcastChannel(CHANNEL_NAME);
+    channel.postMessage({ ...message, tabId: this.tabId });
+    if (channel !== this.channel) channel.close();
   }
 
   close(): void {
     this.broadcast({ type: "tab-closed" });
-    this.channel.close();
+    this.channel?.close();
+    this.channel = null;
   }
 }

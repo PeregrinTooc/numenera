@@ -27,6 +27,21 @@ When(
   }
 );
 
+When(
+  "a version with the name {string} is recorded in the other tab meanwhile",
+  async function (this: CustomWorld, name: string) {
+    await this.tabConflict.recordsNameChangeWhileAway(name);
+  }
+);
+
+When("I leave the app for another page", async function (this: CustomWorld) {
+  await this.tabConflict.leavesApp();
+});
+
+When("I go back to the app", async function (this: CustomWorld) {
+  await this.tabConflict.goesBackToApp();
+});
+
 Then("I am offered the newer version", async function (this: CustomWorld) {
   await this.tabConflict.expectNewerVersionOffered();
 });

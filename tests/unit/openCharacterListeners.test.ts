@@ -15,6 +15,7 @@ import {
   storedTier,
   withTier,
 } from "./helpers/appFixture";
+import { enterBackForwardCache, returnFromBackForwardCache } from "./helpers/pageLifecycle";
 import { nextTick } from "./helpers/testSetup";
 
 describe("what the app listens to follows the open character", () => {
@@ -68,11 +69,12 @@ describe("what the app listens to follows the open character", () => {
     expect(app.ctx.characterStore.get().tier).toBe(4);
   });
 
-  it("closing the page saves the character opened", async () => {
+  it("leaving the page saves the character opened", async () => {
     await openCharacter(app.ctx, mira);
     app.ctx.characterStore.edit(withTier(4));
 
-    window.dispatchEvent(new Event("pagehide"));
+    enterBackForwardCache();
+    returnFromBackForwardCache();
 
     await vi.waitFor(async () => expect(await storedTier(mira)).toBe(4));
     expect(await storedTier(kael)).toBe(2);

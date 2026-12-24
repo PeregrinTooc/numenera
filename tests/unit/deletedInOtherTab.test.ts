@@ -65,7 +65,7 @@ describe("a character is deleted in another tab", () => {
 
   async function expectGone(id: CharacterId): Promise<void> {
     app.clock.advance(SQUASH_DELAY_MS);
-    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("beforeunload"));
     for (let tick = 0; tick < 5; tick++) await nextTick();
     expect(await loadCharacterState(id)).toBeNull();
     expect(await recordedVersions(id)).toEqual([]);

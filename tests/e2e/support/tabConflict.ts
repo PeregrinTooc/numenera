@@ -38,6 +38,19 @@ export class TabConflictDsl {
     });
   }
 
+  async recordsNameChangeWhileAway(name: string): Promise<void> {
+    await this.otherTab().character.changeBasicInfo("name", name);
+    await this.otherTab().history.editsHaveSettled();
+  }
+
+  async leavesApp(): Promise<void> {
+    await this.driver.leaveApp();
+  }
+
+  async goesBackToApp(): Promise<void> {
+    await this.driver.goBackToApp();
+  }
+
   async deletesInOtherTab(name: string): Promise<void> {
     await this.driver.whileHidden(() => this.otherTab().characters.hasDeleted(name));
   }

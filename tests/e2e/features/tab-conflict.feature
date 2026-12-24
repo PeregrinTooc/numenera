@@ -12,6 +12,12 @@ Feature: Conflicting Changes in Two Tabs
         Then I am offered the newer version
         And I am not warned about conflicting changes
 
+    Scenario: A newer version is offered when I go back to a page that missed it
+        When I leave the app for another page
+        And a version with the name "Elsewhere" is recorded in the other tab meanwhile
+        And I go back to the app
+        Then I am offered the newer version
+
     Scenario: Changing a card warns me when the other tab records a change
         When I discard "Detonation (Cell)"
         And a name change to "Elsewhere" is recorded in the other tab

@@ -4,8 +4,9 @@ import type { CrossTabChannel } from "@/services/crossTabChannel";
 import type { CharacterId } from "@/storage/characterId";
 import { characterWriter } from "@/storage/characterWriter";
 import { forgetCharacter } from "@/storage/forgetCharacter";
+import { getVersionHistory, loadCharacterState } from "@/storage/storageFactory";
 import { logger } from "@/utils/logger";
-import { getOpenCharacter, type AppContext } from "./appContext";
+import { getOpenCharacter, type AppContext, type OpenCharacter } from "./appContext";
 import { showNotice } from "./notice";
 import { exportManagerOf, leaveDeletedCharacter } from "./openCharacter";
 import { loadStoredCharacter, saveEdits, syncCharacterCount } from "./storedCharacters";
@@ -61,6 +62,43 @@ export function registerDeletionAcrossTabs(ctx: AppContext, otherTabs: CrossTabC
       logger.error("Failed to follow the deletion in another tab:", error);
     });
   });
+
+  otherTabs.onReturn(() => {
+    followMissedDeletions(ctx).catch((error) => {
+      // Continuing is fine: the character stays on screen, as it does until a tab tells of it
+      logger.error("Failed to look for deletions in other tabs:", error);
+    });
+  });
+}
+
+/** Catch up on what other tabs have deleted while this page was in the back/forward cache. */
+async function followMissedDeletions(ctx: AppContext): Promise<void> {
+  await ctx.lastOpening;
+  const opened = getOpenCharacter(ctx);
+  const { name } = ctx.characterStore.get();
+  if (await isDeletedElsewhere(ctx, opened)) {
+    await followDeletion(ctx, { id: opened.id, name });
+  } else {
+    void syncCharacterCount(ctx);
+    await ctx.characterList?.refresh();
+  }
+}
+
+/**
+ * A character that is not stored may also be one that could never be saved. Its versions tell, as
+ * a deletion clears them; without a history, edits still waiting to be saved do.
+ */
+async function isDeletedElsewhere(
+  ctx: AppContext,
+  { id, history }: OpenCharacter
+): Promise<boolean> {
+  // Asked for together, before a timer that fires on the return can save or record anything
+  const [character, versions] = await Promise.all([
+    loadCharacterState(id),
+    history && getVersionHistory(id).then((versionHistory) => versionHistory.getAllVersions()),
+  ]);
+  if (character) return false;
+  return versions ? versions.length === 0 : !ctx.autoSaveService.hasUnsavedChanges();
 }
 
 /** Removes the character again, as this tab may have saved it after it was deleted. */

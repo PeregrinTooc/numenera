@@ -161,6 +161,14 @@ Feature: Keeping several characters
         Then I am told that "Kael" was deleted
         And the character "Mira" should be displayed
 
+    Scenario: Going back to a page whose character was deleted meanwhile
+        Given "Mira" is open in another tab
+        When I leave the app for another page
+        And "Kael" is deleted in the other tab
+        And I go back to the app
+        Then I am told that "Kael" was deleted
+        And the character "Mira" should be displayed
+
     Scenario: Exporting and deleting in another tab includes what I just changed here
         Given "Mira" is open in another tab
         When I change my tier to 4
