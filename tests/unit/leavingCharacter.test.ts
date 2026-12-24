@@ -1,12 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { showContinuingNotice } from "@/app/continuingNotice";
 import { openCharacter } from "@/app/openCharacter";
+import { t } from "@/i18n/index";
 import { AUTO_SAVE_DEBOUNCE_MS } from "@/services/autoSaveService";
 import { SQUASH_DELAY_MS } from "@/services/versionHistoryService";
 import type { CharacterId } from "@/storage/characterId";
 import { saveComparisonViewEnabled } from "@/storage/comparisonViewPreference";
 import { VERSION_HISTORY_DB_NAME } from "@/storage/storageConstants";
 import { loadCharacterState } from "@/storage/storageFactory";
+import { abortWriteTransactions } from "./helpers/abortingTransaction";
 import {
   connectStoreHold,
   find,
@@ -148,5 +150,42 @@ describe("leaving a character for another", () => {
 
     expect(find("comparison-view")).toBeNull();
     expect(find("continuing-notice")).toBeNull();
+  });
+
+  describe("when it cannot be saved", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      abortWriteTransactions(new DOMException("full", "QuotaExceededError"));
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.each([
+      ["just made", 0],
+      ["that auto-save has failed to save", AUTO_SAVE_DEBOUNCE_MS],
+    ])("stays on it with an edit %s, and says so", async (_, elapsed) => {
+      app.ctx.characterStore.edit(withTier(5));
+      app.clock.advance(elapsed);
+      await nextTick();
+
+      await expect(openCharacter(app.ctx, mira)).rejects.toThrow("not be saved");
+
+      expect(onScreen().name).toBe("Kael");
+      expect(app.ctx.characterStore.get().tier).toBe(5);
+      expect(find("save-indicator")?.textContent).toContain(t("autoSave.storageFull"));
+
+      vi.restoreAllMocks();
+      await openCharacter(app.ctx, mira);
+      await expectMiraUntouched();
+      await expectKaelKept(["Kael 1", "Kael 2", "Kael 5"]);
+    });
+
+    it("leaves it when there is nothing to save", async () => {
+      await openCharacter(app.ctx, mira);
+
+      expect(onScreen().name).toBe("Mira");
+    });
   });
 });

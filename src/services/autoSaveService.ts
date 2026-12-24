@@ -27,7 +27,10 @@ export class AutoSaveService {
     "save-completed": new Set(),
     "save-error": new Set(),
   };
-  private savePromise: Promise<void> | null = null;
+  /** The latest save that is still running; tells whether it succeeded. */
+  private savePromise: Promise<boolean> | null = null;
+  private requestedCount = 0;
+  private savedCount = 0;
 
   constructor(
     saveCallback: SaveCallback,
@@ -40,6 +43,7 @@ export class AutoSaveService {
   }
 
   requestSave(): void {
+    this.requestedCount++;
     if (this.timerId !== null) {
       this.clock.clearTimeout(this.timerId);
     }
@@ -49,38 +53,47 @@ export class AutoSaveService {
     }, this.debounceMs);
   }
 
-  private async performSave(): Promise<void> {
+  private performSave(): Promise<boolean> {
     this.timerId = null;
+    const requestedBefore = this.requestedCount;
 
-    this.savePromise = this.saveCallback()
+    const save = this.saveCallback()
       .then(() => {
-        const timestamp = this.clock.now();
-        this.emit("save-completed", { timestamp });
-        this.savePromise = null;
+        this.savedCount = Math.max(this.savedCount, requestedBefore);
+        this.emit("save-completed", { timestamp: this.clock.now() });
+        return true;
       })
       .catch((error) => {
         this.emit("save-error", { error });
-        this.savePromise = null;
+        return false;
+      })
+      .finally(() => {
+        if (this.savePromise === save) this.savePromise = null;
       });
 
-    return this.savePromise;
+    this.savePromise = save;
+    return save;
   }
 
-  flush(): Promise<void> {
-    // A pending timer means there are unsaved changes: save them now.
+  /**
+   * Save now what is not saved yet, also after an earlier attempt has failed.
+   * Resolves to false when that fails; the failure is emitted as `save-error`.
+   */
+  flush(): Promise<boolean> {
     // Not awaited on purpose (unload handlers cannot await): the write is issued in this same task
     // (after the storage-singleton microtask), not after the debounce.
     if (this.timerId !== null) {
       this.clock.clearTimeout(this.timerId);
       return this.performSave();
     }
+    if (this.savePromise) return this.savePromise;
 
-    return this.savePromise ?? Promise.resolve();
+    return this.hasUnsavedChanges() ? this.performSave() : Promise.resolve(true);
   }
 
-  /** True while a requested save has not started yet. */
-  isSavePending(): boolean {
-    return this.timerId !== null;
+  /** True until a save has stored every change it was requested for. */
+  hasUnsavedChanges(): boolean {
+    return this.savedCount < this.requestedCount;
   }
 
   on<E extends EventType>(event: E, listener: EventListener<E>): void {

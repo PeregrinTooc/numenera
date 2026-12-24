@@ -22,7 +22,8 @@ interface PreparedCharacter {
  * recorded first. `newCharacter` is given for a character that is not stored yet.
  *
  * Calls run one after the other, so the last one decides what is on screen. Rejects, and
- * leaves the open character where it is, when `id` cannot be loaded.
+ * leaves the open character where it is, when its edits cannot be saved or `id` cannot be
+ * loaded.
  */
 export function openCharacter(
   ctx: AppContext,
@@ -53,15 +54,17 @@ async function replaceOpenCharacter(
   }
 }
 
-/** Save and record what the user did to the open character. */
+/** Save and record what the user did to the open character. Rejects when it cannot be saved. */
 async function settleEdits(ctx: AppContext): Promise<void> {
-  await ctx.autoSaveService.flush();
+  if (!(await ctx.autoSaveService.flush())) {
+    throw new Error("The open character could not be saved");
+  }
   await ctx.openCharacter?.history?.service.recordBuffer();
 }
 
 function hasUnsettledEdits(ctx: AppContext): boolean {
   const unrecorded = ctx.openCharacter?.history?.service.getBufferLength() ?? 0;
-  return ctx.autoSaveService.isSavePending() || unrecorded > 0;
+  return ctx.autoSaveService.hasUnsavedChanges() || unrecorded > 0;
 }
 
 /** Text being typed becomes an edit when its field loses the focus. */
