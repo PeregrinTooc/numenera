@@ -38,6 +38,7 @@ All features listed below have full BDD test coverage and are verified working.
   - **Delete**, **Export, then delete** (always a download) or **Cancel**; the
     history goes too, and there is no undo
   - Another tab that shows the character opens the next one and says why
+  - A deletion that fails is reported and changes nothing
 - **Files with Several Characters** ([character-files.feature](../tests/e2e/features/character-files.feature))
   - **Export all** saves every character in one file, which Import reads
   - For a name that exists, Import asks to replace that character or add a copy;
@@ -374,7 +375,8 @@ All features listed below have full BDD test coverage and are verified working.
 - **Auto-Save Flush on Page Unload** ([auto-save-indicator.feature](../tests/e2e/features/auto-save-indicator.feature))
   - An edit made inside the 300 ms debounce window survives a reload or tab close
   - `AutoSaveService.flush()` saves only when a save is pending (or awaits an in-flight one)
-  - `src/app/bootstrap.ts` flushes on both `beforeunload` and `pagehide`
+  - `src/app/bootstrap.ts` flushes on `beforeunload` and `pagehide`, when the tab is hidden and
+    when the window loses the focus
   - Root cause of the remaining loss: the IndexedDB write issued during unload committed too late;
     `IndexedDBStorageImpl.saveInternal` now calls an explicit `transaction.commit()` after `put`
     (without it 8 of 10 diagnostic reloads lost the edit on Pixel 5; with it 0 of 10 on Pixel 5,

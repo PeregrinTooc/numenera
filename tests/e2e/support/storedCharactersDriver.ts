@@ -6,7 +6,7 @@ import { BASE_URL } from "./serverUrl.js";
 
 export const FIRST_CHARACTER_ID = "current";
 
-// The layout docs/CURRENT_FEATURE.md lays down, spelled out here instead of imported from the
+// The layout docs/rules/architecture.md lays down, spelled out here instead of imported from the
 // app: data the app stored before must stay readable, so a renamed key has to fail a scenario.
 const CHARACTER_DATABASE = "numenera-character-db";
 const CHARACTER_STORE = "characters";

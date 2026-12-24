@@ -569,21 +569,33 @@ full storage is when a file is needed most.
 
 `deleteCharacter()` (`src/app/deleteCharacter.ts`) goes in this order:
 
-1. If the character is open, `leaveDeletedCharacter()` shows the first of the others, or
-   a blank new one. Its waiting save and edits are dropped, so that nothing brings it
-   back, and so that it works when saving fails.
-2. `deleteStoredCharacter()` clears the versions, then removes the character. In between,
-   a restore that is still running can no longer save the character.
-3. The other tabs are told. Each repeats steps 1 and 2, as it may have saved the character
+1. If the character is open, the one to show instead is read: the first of the others, or
+   a blank new one.
+2. The character is deleted through its `CharacterWriter`. If that fails, nothing has
+   changed: its versions, its waiting edits and the screen are as before.
+3. The other character is shown, and the edits still waiting are dropped. This works when
+   saving fails, too.
+4. `forgetCharacter()` clears the versions, the remembered export file and the memory of it
+   as the last one opened.
+5. The other tabs are told. Each repeats these steps, as it may have saved the character
    after it was deleted. The blank character is stored by then, so none adds another.
+
+Everything that saves a character in a tab goes through the one writer it has there
+(`src/storage/characterWriter.ts`). A save that comes late, such as of a version still being
+restored, waits for the deletion and is dropped once that has succeeded.
 
 ### Several Tabs
 
 There is one `CrossTabChannel` per page. Every message names its character; one without
 comes from a tab with the old app and is about `FIRST_CHARACTER_ID`. A tab ignores versions
 of a character it does not show. A version recorded while the character is being loaded is
-found in the history once it is open (`conflictDetection.ts`). A tab that is hidden saves at
-once, as phones freeze hidden tabs and another tab may export the character.
+found in the history once it is open (`conflictDetection.ts`).
+
+A tab saves at once when it is hidden or its window loses the focus: phones freeze hidden
+tabs, and another tab or window may export the character.
+
+While a page is in the back/forward cache its channel is closed, as a message would throw it
+out of there. When it returns, it looks for a deletion and for versions it has missed.
 
 ### Rules That Follow
 
