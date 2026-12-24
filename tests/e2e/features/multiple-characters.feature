@@ -91,9 +91,10 @@ Feature: Keeping several characters
 
     @wip
     Scenario: A new character joins the others
+        Given "Kael" has a history of 3 versions
         When I start a new character
         Then the character sheet should show empty states
-        And the navigator shows version 1 of 1
+        And the navigator is hidden
         When I switch to "Kael"
         Then the character "Kael" should be displayed
 
