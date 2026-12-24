@@ -10,6 +10,7 @@ import { logger } from "@/utils/logger";
 import { SystemClock } from "@/services/clock";
 
 let storageInstance: ICharacterStorage | null = null;
+let indexedDBAvailable: Promise<boolean> | null = null;
 const versionHistories = new Map<CharacterId, Promise<VersionHistoryManager>>();
 
 const DB_NAME = CHARACTER_DB_NAME;
@@ -55,9 +56,15 @@ async function openVerifiedIndexedDB(): Promise<IndexedDBStorageImpl> {
   return storage;
 }
 
+/** Asked once per page: a browser whose IndexedDB never answers is waited for only once. */
+function isIndexedDBAvailable(): Promise<boolean> {
+  indexedDBAvailable ??= new IndexedDBStorageImpl(new SystemClock()).isAvailable();
+  return indexedDBAvailable;
+}
+
 /** A ready IndexedDB storage (with localStorage data migrated in), or null when unavailable or failing. */
 async function tryInitIndexedDB(): Promise<ICharacterStorage | null> {
-  if (!(await new IndexedDBStorageImpl(new SystemClock()).isAvailable())) {
+  if (!(await isIndexedDBAvailable())) {
     return null;
   }
   try {
@@ -149,6 +156,10 @@ function versionHistoryDbName(id: CharacterId): string {
 }
 
 async function openVersionHistory(id: CharacterId): Promise<VersionHistoryManager> {
+  // Opening it would otherwise never settle where IndexedDB does not answer
+  if (!(await isIndexedDBAvailable())) {
+    throw new Error("IndexedDB is not available for the version history");
+  }
   const manager = new VersionHistoryManager(versionHistoryDbName(id));
   await manager.init();
   return manager;

@@ -157,7 +157,7 @@ export function setupExportManager(): ExportManagerFixture {
     delete window.showSaveFilePicker;
 
     fixture.clock = new ManualClock();
-    fixture.exportManager = new ExportManager(fixture.clock, sharedLayoutStore);
+    fixture.exportManager = new ExportManager(FIRST_CHARACTER_ID, fixture.clock, sharedLayoutStore);
   });
 
   afterEach(() => {

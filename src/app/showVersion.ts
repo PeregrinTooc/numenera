@@ -1,4 +1,6 @@
-import type { AppContext } from "./appContext";
+import { saveCharacterState } from "@/storage/storageFactory";
+import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
+import type { AppContext, OpenCharacter } from "./appContext";
 import type { Character } from "@/types/character";
 
 /**
@@ -11,8 +13,20 @@ export async function showVersion(ctx: AppContext, character: Character | null):
   await ctx.actions.updateVersionNavigator(false);
 }
 
-/** Continue with the version just restored: unlike a version only looked at, it is saved. */
-export async function showRestoredVersion(ctx: AppContext, restored: Character): Promise<void> {
+/**
+ * Continue with the version just restored in `opened`: unlike a version only looked at, it
+ * is saved. Restoring takes a moment; if another character was opened meanwhile, that one
+ * stays on screen.
+ */
+export async function showRestoredVersion(
+  ctx: AppContext,
+  opened: OpenCharacter,
+  restored: Character
+): Promise<void> {
+  if (ctx.openCharacter !== opened) {
+    await saveCharacterState(opened.id, restored).catch(reportStorageWriteFailure);
+    return;
+  }
   await ctx.actions.renderCharacterSheet(restored);
   await ctx.actions.updateVersionNavigator(false);
 }

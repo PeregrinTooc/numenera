@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createFileActions } from "@/app/fileActions";
 import { createAppContext, type AppContext } from "@/app/appContext";
+import { ExportManager } from "@/storage/exportManager";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 import { ManualClock } from "@/services/manualClock";
 import { SCHEMA_VERSION } from "@/storage/storageConstants";
 import { mockCharacter } from "./helpers/exportManagerFixture";
@@ -20,6 +23,12 @@ describe("file actions: importing a character", () => {
   beforeEach(() => {
     clock = new ManualClock();
     ctx = { ...createAppContext(), clock };
+    ctx.openCharacter = {
+      id: FIRST_CHARACTER_ID,
+      layoutStore: sharedLayoutStore,
+      exportManager: new ExportManager(FIRST_CHARACTER_ID, clock, sharedLayoutStore),
+      history: null,
+    };
     ctx.actions.renderCharacterSheet = vi.fn().mockResolvedValue(undefined);
     alertSpy = vi.spyOn(window, "alert").mockImplementation(() => undefined);
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -36,7 +45,7 @@ describe("file actions: importing a character", () => {
       character: mockCharacter,
     });
 
-    await createFileActions(ctx, document.body).handleLoadFromFile();
+    await createFileActions(ctx).handleLoadFromFile();
 
     expect(ctx.actions.renderCharacterSheet).toHaveBeenCalled();
     clock.advance(99);

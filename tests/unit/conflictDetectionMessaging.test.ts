@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ManualClock } from "@/services/manualClock";
-import { ConflictDetectionService } from "@/services/conflictDetectionService";
-import { createTestCharacter } from "../factories/character";
+import { ConflictDetectionService, RecordedState } from "@/services/conflictDetectionService";
 import {
   installMockBroadcastChannel,
   MockBroadcastChannel,
@@ -10,11 +9,13 @@ import {
 describe("ConflictDetectionService messaging", () => {
   let clock: ManualClock;
   let unrecordedChanges: boolean;
+  let recordedState: RecordedState;
   let restoreBroadcastChannel: () => void;
 
   beforeEach(() => {
     clock = new ManualClock();
     unrecordedChanges = false;
+    recordedState = new RecordedState("own-etag", () => unrecordedChanges);
     restoreBroadcastChannel = installMockBroadcastChannel();
   });
 
@@ -25,13 +26,12 @@ describe("ConflictDetectionService messaging", () => {
 
   describe("conflict detection", () => {
     it("should emit version-conflict when receiving version-saved with unrecorded changes", async () => {
-      const service = new ConflictDetectionService(clock, () => unrecordedChanges);
+      const service = new ConflictDetectionService(clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
       const conflictHandler = vi.fn();
 
       window.addEventListener("version-conflict", conflictHandler);
 
-      await service.setCurrentEtag(createTestCharacter({ name: "Original" }));
       unrecordedChanges = true;
 
       const message = {
@@ -51,13 +51,11 @@ describe("ConflictDetectionService messaging", () => {
     });
 
     it("should emit newer-version-available when receiving version-saved without unrecorded changes", async () => {
-      const service = new ConflictDetectionService(clock, () => unrecordedChanges);
+      const service = new ConflictDetectionService(clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
       const newerVersionHandler = vi.fn();
 
       window.addEventListener("newer-version-available", newerVersionHandler);
-
-      await service.setCurrentEtag(createTestCharacter({ name: "Original" }));
 
       const message = {
         type: "version-saved",
@@ -76,7 +74,7 @@ describe("ConflictDetectionService messaging", () => {
     });
 
     it("should ignore messages from same tab", async () => {
-      const service = new ConflictDetectionService(clock, () => unrecordedChanges);
+      const service = new ConflictDetectionService(clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
       const tabId = mockChannel.tabId;
       const conflictHandler = vi.fn();
@@ -85,7 +83,6 @@ describe("ConflictDetectionService messaging", () => {
       window.addEventListener("version-conflict", conflictHandler);
       window.addEventListener("newer-version-available", newerVersionHandler);
 
-      await service.setCurrentEtag(createTestCharacter({ name: "Original" }));
       unrecordedChanges = true;
 
       const message = {
@@ -107,13 +104,11 @@ describe("ConflictDetectionService messaging", () => {
     });
 
     it("should emit conflict when a change follows a newer remote version", async () => {
-      const service = new ConflictDetectionService(clock, () => unrecordedChanges);
+      const service = new ConflictDetectionService(clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
       const conflictHandler = vi.fn();
 
       window.addEventListener("version-conflict", conflictHandler);
-
-      await service.setCurrentEtag(createTestCharacter({ name: "Original" }));
 
       const message = {
         type: "version-saved",
@@ -139,7 +134,7 @@ describe("ConflictDetectionService messaging", () => {
 
   describe("close", () => {
     it("should broadcast tab-closed message on close", () => {
-      const service = new ConflictDetectionService(clock, () => unrecordedChanges);
+      const service = new ConflictDetectionService(clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
 
       mockChannel.postMessage.mockClear();
@@ -155,7 +150,7 @@ describe("ConflictDetectionService messaging", () => {
     });
 
     it("should close the BroadcastChannel", () => {
-      const service = new ConflictDetectionService(clock, () => unrecordedChanges);
+      const service = new ConflictDetectionService(clock, () => recordedState);
       const mockChannel = MockBroadcastChannel.latest();
 
       service.close();

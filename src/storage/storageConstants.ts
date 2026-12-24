@@ -43,6 +43,9 @@ export const SECTION_COLUMNS_STORAGE_KEY = "numenera-section-columns";
  */
 export const COMPARISON_VIEW_STORAGE_KEY = "numenera-comparison-view-enabled";
 
+/** Key in sessionStorage and localStorage for the id of the character opened last. */
+export const OPENED_CHARACTER_STORAGE_KEY = "numenera-opened-character";
+
 /**
  * IndexedDB database names.
  *

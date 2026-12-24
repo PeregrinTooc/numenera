@@ -221,16 +221,20 @@ Plain classes + lit-html is better than Lit Element because:
 
 ### Application Bootstrap (`src/app/`)
 
-`main.ts` only creates one `AppContext` (all mutable app state: current sheet,
-character store, `VersionState`, services, navigator, banner, compare view) and
-wires the modules together. The modules take the context as a parameter and never
-import `main.ts`; rendering and version navigation call each other through
-`ctx.actions`, so there is no import cycle.
+`main.ts` creates the app with `createApp()` and boots it. `createApp()` makes one
+`AppContext` (all mutable app state: current sheet, character store, the open
+character, services, navigator, banner, compare view) and wires the modules
+together. The modules take the context as a parameter; rendering and version
+navigation call each other through `ctx.actions`, so there is no import cycle.
 
 | Module                     | Responsibility                                                         |
 | -------------------------- | ---------------------------------------------------------------------- |
-| `appContext.ts`            | `AppContext` / `AppActions` types and `createAppContext()`             |
+| `createApp.ts`             | Wires the modules together                                             |
+| `appContext.ts`            | `AppContext` / `OpenCharacter` types and `createAppContext()`          |
 | `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`                                    |
+| `initialCharacter.ts`      | Decides which character the app opens on                               |
+| `openCharacter.ts`         | Leaves the open character and opens another                            |
+| `characterHistory.ts`      | Opens the version history of a character                               |
 | `characterStore.ts`        | Owns the character on screen (see [section 6](#6-one-character-store)) |
 | `renderCharacterSheet.ts`  | Shows a character on the sheet, which it creates on first use          |
 | `recordEdit.ts`            | Reports every edit to history and auto-save                            |
@@ -242,6 +246,7 @@ import `main.ts`; rendering and version navigation call each other through
 | `undoRedo.ts`              | Undo/redo and their keyboard shortcuts                                 |
 | `compareViewController.ts` | Opens and closes the Comparison View                                   |
 | `fileActions.ts`           | Import, export, quick export and save-as handlers                      |
+| `exportButtons.ts`         | Export buttons that fit the open character                             |
 | `appEvents.ts`             | What follows an edit or a replay in the character store                |
 | `saveFeedback.ts`          | Save indicator updates and storage-write-failure display               |
 | `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations          |
@@ -471,18 +476,41 @@ render, save, record history and tell conflict detection, and some forgot.
 
 ### How a Change Flows
 
-| Call                | Used for                                                                  | What follows                                                                                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `edit(change)`      | A change the user makes to the character                                  | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
-| `replay(character)` | Undo and redo within the edit history                                     | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
-| `show(character)`   | Another character takes the screen: load, new, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
+| Call                | Used for                                                                               | What follows                                                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edit(change)`      | A change the user makes to the character                                               | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
+| `replay(character)` | Undo and redo within the edit history                                                  | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
+| `show(character)`   | Another character takes the screen: opening one, load, new, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
 
 `renderCharacterSheet()` also saves the character it shows, unless called with
 `skipImmediateSave`, as edits, replays and version navigation do. Import records
 its own history entry (`fileActions.ts`).
 
+### The Open Character
+
+`ctx.openCharacter` holds everything else that belongs to one character: its id,
+its history (`VersionState`, `VersionHistoryService` and what is known of versions
+from other tabs), its export file and its layout store. `openCharacter(ctx, id)`
+(`src/app/openCharacter.ts`) replaces it as a whole, so that no part can stay behind.
+
+1. The character left is settled: text still being typed is applied, a waiting save
+   is written, and waiting edits are recorded in its own history.
+2. The next one is loaded. If the user edited the old one meanwhile, step 1 repeats.
+3. Both `ctx.openCharacter` and the sheet change without a wait in between.
+
+Calls run one after the other. A character without a readable history, as in a
+browser without IndexedDB, opens with `history: null` and can be edited and saved.
+
+The app opens on this tab's own character (sessionStorage), else the last one opened
+on this device (localStorage), else the first by name (`initialCharacter.ts`).
+
 ### Rules That Follow
 
+- **Listeners are registered once at boot** and read `ctx.openCharacter` when they
+  run. That goes for window, document and store listeners.
+- **Code that waits must look again.** After an `await`, another character may be
+  open: read `ctx.openCharacter` anew, or compare it with the one from before, and do
+  not show, or save under another id, what belongs to the one left.
 - **A character is never mutated.** A change returns a new object; the previous
   one stays intact for history.
 - **The sheet's components change the character only through `edit`.** They are
@@ -526,9 +554,9 @@ wrong order after the drop.
 
 ### Decision
 
-**Which layout a character uses is decided in one place, `createAppContext()`
-(`src/app/appContext.ts`). Everything else is handed a `LayoutStore` and does not
-know the answer.**
+**Which layout a character uses is decided in one place, where it is opened
+(`prepareCharacter()` in `src/app/openCharacter.ts`). Everything else is handed a
+`LayoutStore` and does not know the answer.**
 
 ### What Is Undecided
 
@@ -544,7 +572,7 @@ there is no setting for it.
 
 ### Rules That Follow
 
-- **Only `appContext.ts` imports `sharedLayoutStore`.** The sheet, the settings,
+- **Only `openCharacter.ts` imports `sharedLayoutStore`.** The sheet, the settings,
   the comparison view, export and import receive a store.
 - **The sheet is handed the store each time a character is opened**
   (`useLayoutStore()`) and reads the layout again. Edits and version navigation

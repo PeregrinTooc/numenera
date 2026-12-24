@@ -5,10 +5,9 @@ import {
   getVersionHistory,
   loadCorruptedCharacterBackups,
 } from "@/storage/storageFactory";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
-import { firstCharacterData } from "./firstCharacterData";
-import type { AppContext } from "./appContext";
+import { getOpenCharacter, type AppContext } from "./appContext";
 import type { Character } from "@/types/character";
+import type { CharacterId } from "@/storage/characterId";
 import type { CharacterVersion } from "@/types/versionHistory";
 import type { VersionHistoryService } from "@/services/versionHistoryService";
 import { SystemClock, type Clock } from "@/services/clock";
@@ -51,35 +50,40 @@ export function markBootComplete(): void {
   window.__bootComplete = true;
 }
 
-/** Expose storage, version-history and auto-save APIs for E2E tests (dev and production). */
+/**
+ * Expose storage, version-history and auto-save APIs for E2E tests (dev and production).
+ * They act on the open character, so there has to be one.
+ */
 export function installTestHooks(ctx: AppContext): void {
+  const openId = (): CharacterId => getOpenCharacter(ctx).id;
+
   window.__testStorage = {
-    saveCharacterState: (character) => saveCharacterState(FIRST_CHARACTER_ID, character),
-    loadCharacterState: () => loadCharacterState(FIRST_CHARACTER_ID),
+    saveCharacterState: (character) => saveCharacterState(openId(), character),
+    loadCharacterState: () => loadCharacterState(openId()),
     loadCorruptedCharacterBackup: async () =>
-      firstCharacterData(await loadCorruptedCharacterBackups()),
+      (await loadCorruptedCharacterBackups()).find(({ id }) => id === openId())?.raw ?? null,
     clearCharacterState: async () => {
       localStorage.clear();
       // Through the real adapter, so whichever backend is active (IndexedDB or
       // the localStorage fallback) is the one cleared.
-      await clearCharacterState(FIRST_CHARACTER_ID);
+      await clearCharacterState(openId());
     },
   };
 
   window.__testVersionHistory = {
     createVersions: async (versions) => {
-      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
+      const versionHistory = await getVersionHistory(openId());
       for (const { character, description } of versions) {
         await versionHistory.saveVersion(character, description, ctx.clock.now());
       }
       await ctx.actions.updateVersionNavigator(true);
     },
     getAllVersions: async () => {
-      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
+      const versionHistory = await getVersionHistory(openId());
       return await versionHistory.getAllVersions();
     },
     clearVersions: async () => {
-      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
+      const versionHistory = await getVersionHistory(openId());
       await versionHistory.clear();
 
       await ctx.actions.updateVersionNavigator(true);

@@ -1,24 +1,22 @@
-import { ExportManager } from "@/storage/exportManager";
+import type { ExportManager } from "@/storage/exportManager";
 import { AutoSaveService } from "@/services/autoSaveService";
 import { SaveIndicator } from "@/components/SaveIndicator";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
+import type { CharacterId } from "@/storage/characterId";
 import { saveCharacterState } from "@/storage/storageFactory";
-import { sharedLayoutStore } from "@/storage/layoutStorage";
 import type { LayoutStore } from "@/storage/layoutStore";
 import type { CharacterSheet } from "@/components/CharacterSheet";
 import type { VersionNavigator } from "@/components/VersionNavigator";
 import type { VersionWarningBanner } from "@/components/VersionWarningBanner";
 import type { CompareView } from "@/components/CompareView";
-import type { VersionState } from "@/services/versionState";
-import type { VersionHistoryService } from "@/services/versionHistoryService";
 import type { Clock } from "@/services/clock";
+import type { CharacterHistory } from "./characterHistory";
 import { CharacterStore } from "./characterStore";
 import { createAppClock } from "./testHooks";
 import type { Character } from "@/types/character";
 
 /**
  * Cross-module calls that would otherwise form import cycles
- * (rendering <-> version navigation). `main.ts` wires the real functions in.
+ * (rendering <-> version navigation). `createApp` wires the real functions in.
  */
 export interface AppActions {
   renderCharacterSheet: (character: Character, skipImmediateSave?: boolean) => Promise<void>;
@@ -26,23 +24,35 @@ export interface AppActions {
 }
 
 /**
- * All mutable application state, created once in `main.ts` and passed to the
- * `src/app/` modules. Extracted modules never import `main.ts`.
+ * Everything that belongs to one character. `openCharacter()` replaces it as a whole, so
+ * code that waits for something must read it again before it touches the screen.
+ */
+export interface OpenCharacter {
+  readonly id: CharacterId;
+  /** `openCharacter()` alone decides which store that is. */
+  readonly layoutStore: LayoutStore;
+  readonly exportManager: ExportManager;
+  /** Null when the browser cannot keep one: the character is usable without. */
+  readonly history: CharacterHistory | null;
+}
+
+/**
+ * All mutable application state, created once by `createApp` and passed to the
+ * `src/app/` modules.
  */
 export interface AppContext {
   /** Sheet instance, kept across re-renders to preserve its state. */
   currentSheet: CharacterSheet | null;
   /** The character on screen; auto-save persists it unless it is an old version. */
   readonly characterStore: CharacterStore;
-  versionState: VersionState | null;
-  versionHistoryService: VersionHistoryService | null;
+  /** Null until boot has opened a character. */
+  openCharacter: OpenCharacter | null;
+  /** Settles with the latest call of `openCharacter()`; the next one waits for it. */
+  lastOpening: Promise<void>;
   versionNavigator: VersionNavigator | null;
   versionWarningBanner: VersionWarningBanner | null;
   /** Comparison View overlay, opt-in via settings. */
   compareView: CompareView | null;
-  /** The open character's layout; `createAppContext` alone decides which store that is. */
-  readonly layoutStore: LayoutStore;
-  readonly exportManager: ExportManager;
   /** The one source of time for the app's services. */
   readonly clock: Clock;
   readonly autoSaveService: AutoSaveService;
@@ -56,25 +66,23 @@ function notWired(): Promise<void> {
 
 export function createAppContext(): AppContext {
   const clock = createAppClock();
-  const layoutStore = sharedLayoutStore;
 
   const ctx: AppContext = {
     currentSheet: null,
     characterStore: new CharacterStore(),
-    versionState: null,
-    versionHistoryService: null,
+    openCharacter: null,
+    lastOpening: Promise.resolve(),
     versionNavigator: null,
     versionWarningBanner: null,
     compareView: null,
-    layoutStore,
-    exportManager: new ExportManager(clock, layoutStore),
     clock,
     autoSaveService: new AutoSaveService(async () => {
+      const { id, history } = getOpenCharacter(ctx);
       // Storage holds the latest character, also while an old version is on screen
-      const character = ctx.versionState?.isViewingOldVersion()
-        ? ctx.versionState.getLatestCharacter()
+      const character = history?.state.isViewingOldVersion()
+        ? history.state.getLatestCharacter()
         : ctx.characterStore.get();
-      await saveCharacterState(FIRST_CHARACTER_ID, character);
+      await saveCharacterState(id, character);
     }, clock),
     saveIndicator: new SaveIndicator(),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },
@@ -82,7 +90,7 @@ export function createAppContext(): AppContext {
   return ctx;
 }
 
-/** The version-history service tests/e2e install on window, else the one this app created. */
-export function activeHistoryService(ctx: AppContext): VersionHistoryService | null | undefined {
-  return window.__versionHistoryService || ctx.versionHistoryService;
+export function getOpenCharacter(ctx: AppContext): OpenCharacter {
+  if (!ctx.openCharacter) throw new Error("No character is open yet");
+  return ctx.openCharacter;
 }

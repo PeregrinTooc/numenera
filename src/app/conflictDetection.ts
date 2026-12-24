@@ -1,22 +1,16 @@
 import { ConflictDetectionService } from "@/services/conflictDetectionService";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
 import type { VersionSquashedDetail } from "@/services/versionHistoryService";
-import { activeHistoryService, type AppContext } from "./appContext";
-import type { Character } from "@/types/character";
+import type { AppContext } from "./appContext";
 
 /** Multi-tab conflict detection: service, modal, and the events that feed it. */
-export async function initConflictDetection(
-  ctx: AppContext,
-  initialCharacter: Character
-): Promise<void> {
+export function registerConflictDetection(ctx: AppContext): void {
   const conflictDetectionService = new ConflictDetectionService(
     ctx.clock,
-    () => (activeHistoryService(ctx)?.getBufferLength() ?? 0) > 0
+    () => ctx.openCharacter?.history?.recorded ?? null
   );
   ctx.characterStore.onEdit(() => conflictDetectionService.checkForStaleState());
   ctx.characterStore.onReplay(() => conflictDetectionService.checkForStaleState());
-
-  await conflictDetectionService.setCurrentEtag(initialCharacter);
 
   const appEl = document.getElementById("app");
   if (appEl) {

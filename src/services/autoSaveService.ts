@@ -78,6 +78,11 @@ export class AutoSaveService {
     return this.savePromise ?? Promise.resolve();
   }
 
+  /** True while a requested save has not started yet. */
+  isSavePending(): boolean {
+    return this.timerId !== null;
+  }
+
   on<E extends EventType>(event: E, listener: EventListener<E>): void {
     this.listeners[event].add(listener);
   }

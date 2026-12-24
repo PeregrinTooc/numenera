@@ -13,16 +13,25 @@ export interface ConflictDetail {
   resolve: (resolution: ConflictResolution) => void;
 }
 
+/** What this tab knows of the recorded versions of one character. */
+export class RecordedState {
+  /** Recorded by another tab; the user's next change here would build on a stale state. */
+  remoteVersion: { etag: string; timestamp: number } | null = null;
+
+  constructor(
+    /** The version this tab's character builds on. */
+    public etag: string,
+    readonly hasUnrecordedChanges: () => boolean
+  ) {}
+}
+
 export class ConflictDetectionService {
   private transport: CrossTabChannel;
-  private currentEtag: string | null = null;
-  // Remote update received while nothing here was unrecorded; lets us detect
-  // stale state when the user starts editing
-  private remoteVersionReceived: { etag: string; timestamp: number } | null = null;
 
   constructor(
     private readonly clock: Clock,
-    private readonly hasUnrecordedChanges: () => boolean
+    /** The open character's, or null while there is none to compare with. */
+    private readonly recordedState: () => RecordedState | null
   ) {
     this.transport = new CrossTabChannel((message) => this.handleMessage(message));
   }
@@ -41,14 +50,15 @@ export class ConflictDetectionService {
   }
 
   private handleVersionSaved(message: ConflictMessage): void {
-    if (!message.etag || !message.timestamp) {
+    const recorded = this.recordedState();
+    if (!recorded || !message.etag || !message.timestamp) {
       return;
     }
 
-    if (this.hasUnrecordedChanges() && this.currentEtag !== message.etag) {
-      this.emitConflict(message.etag, message.timestamp);
+    if (recorded.hasUnrecordedChanges() && recorded.etag !== message.etag) {
+      this.emitConflict(recorded, message.etag, message.timestamp);
     } else {
-      this.remoteVersionReceived = { etag: message.etag, timestamp: message.timestamp };
+      recorded.remoteVersion = { etag: message.etag, timestamp: message.timestamp };
 
       window.dispatchEvent(
         new CustomEvent("newer-version-available", {
@@ -62,20 +72,24 @@ export class ConflictDetectionService {
     }
   }
 
-  private emitConflict(remoteEtag: string, remoteTimestamp: number): void {
+  private emitConflict(recorded: RecordedState, remoteEtag: string, remoteTimestamp: number): void {
     const conflictDetail: ConflictDetail = {
-      localEtag: this.currentEtag || "",
+      localEtag: recorded.etag,
       remoteEtag,
       remoteTimestamp,
       resolve: (resolution: ConflictResolution) => {
-        this.resolveConflict(resolution, remoteEtag);
+        this.resolveConflict(recorded, resolution, remoteEtag);
       },
     };
 
     window.dispatchEvent(new CustomEvent("version-conflict", { detail: conflictDetail }));
   }
 
-  private resolveConflict(resolution: ConflictResolution, remoteEtag: string): void {
+  private resolveConflict(
+    recorded: RecordedState,
+    resolution: ConflictResolution,
+    remoteEtag: string
+  ): void {
     window.dispatchEvent(
       new CustomEvent("conflict-resolved", {
         detail: { resolution, remoteEtag },
@@ -84,13 +98,16 @@ export class ConflictDetectionService {
 
     this.transport.broadcast({
       type: "conflict-resolved",
-      etag: resolution === "save-local" ? this.currentEtag || undefined : remoteEtag,
+      etag: resolution === "save-local" ? recorded.etag : remoteEtag,
     });
   }
 
+  /** Tell the other tabs that `character`, the open one, has been recorded as a version. */
   public async notifyVersionSaved(character: Character): Promise<void> {
-    const etag = await generateETag(character as unknown as Record<string, unknown>);
-    this.currentEtag = etag;
+    // Read before waiting: another character may be open by the time the etag is there
+    const recorded = this.recordedState();
+    const etag = await generateETag(character);
+    if (recorded) recorded.etag = etag;
 
     this.transport.broadcast({
       type: "version-saved",
@@ -100,17 +117,15 @@ export class ConflictDetectionService {
     });
   }
 
-  public async setCurrentEtag(character: Character): Promise<void> {
-    this.currentEtag = await generateETag(character as unknown as Record<string, unknown>);
-  }
-
   /** Emit a conflict when the user's changes build on a state another tab has since replaced. */
   public checkForStaleState(): void {
-    if (!this.remoteVersionReceived || !this.hasUnrecordedChanges()) return;
+    const recorded = this.recordedState();
+    if (!recorded?.remoteVersion || !recorded.hasUnrecordedChanges()) return;
 
-    if (this.remoteVersionReceived.etag !== this.currentEtag) {
-      this.emitConflict(this.remoteVersionReceived.etag, this.remoteVersionReceived.timestamp);
-      this.remoteVersionReceived = null;
+    const { etag, timestamp } = recorded.remoteVersion;
+    if (etag !== recorded.etag) {
+      this.emitConflict(recorded, etag, timestamp);
+      recorded.remoteVersion = null;
     }
   }
 

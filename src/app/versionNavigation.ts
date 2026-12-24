@@ -4,26 +4,24 @@ import { loadComparisonViewEnabled } from "@/storage/comparisonViewPreference";
 import { isPhoneViewport } from "@/utils/viewport";
 import { openCompareView } from "./compareViewController";
 import { showVersion } from "./showVersion";
-import type { AppContext } from "./appContext";
+import { getOpenCharacter, type AppContext } from "./appContext";
 
 export async function updateVersionNavigator(ctx: AppContext, shouldReload = false): Promise<void> {
-  const versionState = ctx.versionState;
-  if (!versionState) {
-    return;
-  }
-
   // Only reload when explicitly requested (e.g., after creating a new version)
   // NOT after navigation, as that would reset to latest
   if (shouldReload) {
-    await versionState.reload();
+    await getOpenCharacter(ctx).history?.state.reload();
   }
 
-  const versionCount = versionState.getVersionCount();
-  const currentIndex = versionState.getCurrentVersionIndex();
+  // Read after the reload: another character may be open by then
+  const versionState = getOpenCharacter(ctx).history?.state;
+  if (!versionState) {
+    ctx.versionNavigator?.unmount();
+    ctx.versionNavigator = null;
+    return;
+  }
 
   const handleNavigateBackward = async (): Promise<void> => {
-    if (!ctx.versionState) return;
-
     // Comparison View is opt-in (settings) and unavailable on phone-width
     // viewports (two full sheets side by side don't fit there) - falls
     // back to the single-pane flow below in either of those cases. It
@@ -34,17 +32,16 @@ export async function updateVersionNavigator(ctx: AppContext, shouldReload = fal
       return;
     }
 
-    await showVersion(ctx, await ctx.versionState.navigateBackward());
+    await showVersion(ctx, await versionState.navigateBackward());
   };
 
   const handleNavigateForward = async (): Promise<void> => {
-    if (!ctx.versionState) return;
-    await showVersion(ctx, await ctx.versionState.navigateForward());
+    await showVersion(ctx, await versionState.navigateForward());
   };
 
   const options = {
-    versionCount,
-    currentIndex,
+    versionCount: versionState.getVersionCount(),
+    currentIndex: versionState.getCurrentVersionIndex(),
     onNavigateBackward: handleNavigateBackward,
     onNavigateForward: handleNavigateForward,
   };
@@ -61,16 +58,17 @@ export async function updateVersionNavigator(ctx: AppContext, shouldReload = fal
 
 export function registerVersionSquashedListener(ctx: AppContext): void {
   window.addEventListener("version-squashed", async () => {
-    const versionState = ctx.versionState;
-    if (versionState) {
-      const wasViewingOld = versionState.isViewingOldVersion();
-      await versionState.reload();
+    const recorded = ctx.openCharacter;
+    const versionState = recorded?.history?.state;
+    if (!versionState) return;
 
-      if (wasViewingOld) {
-        await ctx.actions.renderCharacterSheet(versionState.getLatestCharacter(), true);
-      }
+    const wasViewingOld = versionState.isViewingOldVersion();
+    await versionState.reload();
+    if (ctx.openCharacter !== recorded) return;
 
-      await ctx.actions.updateVersionNavigator(true);
+    if (wasViewingOld) {
+      await ctx.actions.renderCharacterSheet(versionState.getLatestCharacter(), true);
     }
+    await ctx.actions.updateVersionNavigator(true);
   });
 }

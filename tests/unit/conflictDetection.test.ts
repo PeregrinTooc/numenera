@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createAppContext, type AppContext } from "@/app/appContext";
+import { getOpenCharacter, type AppContext } from "@/app/appContext";
 import { registerAppEventListeners } from "@/app/appEvents";
-import { initConflictDetection } from "@/app/conflictDetection";
-import { VersionHistoryService } from "@/services/versionHistoryService";
-import { VERSION_HISTORY_DB_NAME } from "@/storage/storageConstants";
-import { VersionHistoryManager } from "@/storage/versionHistory";
+import { registerConflictDetection } from "@/app/conflictDetection";
+import { createApp } from "@/app/createApp";
+import { openCharacter } from "@/app/openCharacter";
+import type { VersionHistoryService } from "@/services/versionHistoryService";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { createTestCharacter } from "../factories/character";
 import {
   installMockBroadcastChannel,
@@ -30,19 +31,16 @@ describe("conflict detection in the app", () => {
   });
 
   async function openTab(): Promise<AppContext> {
-    const ctx = createAppContext();
-    const character = createTestCharacter({ name: "Original" });
-    const history = new VersionHistoryManager(VERSION_HISTORY_DB_NAME);
-    await history.init();
-    ctx.versionHistoryService = new VersionHistoryService(history, ctx.clock);
+    document.body.innerHTML = '<div id="app"></div>';
+    const ctx = createApp();
     registerAppEventListeners(ctx);
-    ctx.actions = {
-      renderCharacterSheet: async (_character) => undefined,
-      updateVersionNavigator: async () => undefined,
-    };
-    ctx.characterStore.show(character);
-    await initConflictDetection(ctx, character);
+    await openCharacter(ctx, FIRST_CHARACTER_ID, createTestCharacter({ name: "Original" }));
+    registerConflictDetection(ctx);
     return ctx;
+  }
+
+  function historyOf(ctx: AppContext): VersionHistoryService {
+    return getOpenCharacter(ctx).history!.service;
   }
 
   function otherTabSaves(ctx: AppContext): void {
@@ -70,11 +68,11 @@ describe("conflict detection in the app", () => {
   it("warns when a redo builds on a state another tab has replaced", async () => {
     const ctx = await openTab();
     rename(ctx, "Edited here");
-    ctx.characterStore.replay(ctx.versionHistoryService!.undo()!);
+    ctx.characterStore.replay(historyOf(ctx).undo()!);
     otherTabSaves(ctx);
     expect(conflicts).toBe(0);
 
-    ctx.characterStore.replay(ctx.versionHistoryService!.redo()!);
+    ctx.characterStore.replay(historyOf(ctx).redo()!);
 
     expect(conflicts).toBe(1);
   });
@@ -84,7 +82,7 @@ describe("conflict detection in the app", () => {
     rename(ctx, "Recorded");
     ctx.characterStore.show(createTestCharacter({ name: "Old version" }));
 
-    await ctx.versionHistoryService!.forceSquash();
+    await historyOf(ctx).forceSquash();
 
     const channel = MockBroadcastChannel.latest();
     await vi.waitFor(() => expect(channel.posted("version-saved")).toHaveLength(1));
