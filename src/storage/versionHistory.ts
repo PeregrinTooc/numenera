@@ -2,9 +2,7 @@ import type { Character } from "@/types/character";
 import type { CharacterVersion } from "@/types/versionHistory";
 import { generateETag } from "@/utils/etag";
 import { openDatabase, requireDatabase, runRequest } from "./idb.js";
-import { VERSION_HISTORY_DB_NAME } from "./storageConstants.js";
 
-const DEFAULT_DB_NAME = VERSION_HISTORY_DB_NAME;
 const STORE_NAME = "versions";
 const DB_VERSION = 1;
 const MAX_VERSIONS = 99;
@@ -15,11 +13,8 @@ const MAX_VERSIONS = 99;
  */
 export class VersionHistoryManager {
   private db: IDBDatabase | null = null;
-  private readonly dbName: string;
 
-  constructor(dbName: string = DEFAULT_DB_NAME) {
-    this.dbName = dbName;
-  }
+  constructor(private readonly dbName: string) {}
 
   async init(): Promise<void> {
     this.db = await openDatabase(

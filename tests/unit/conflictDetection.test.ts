@@ -3,6 +3,7 @@ import { createAppContext, type AppContext } from "@/app/appContext";
 import { registerAppEventListeners } from "@/app/appEvents";
 import { initConflictDetection } from "@/app/conflictDetection";
 import { VersionHistoryService } from "@/services/versionHistoryService";
+import { VERSION_HISTORY_DB_NAME } from "@/storage/storageConstants";
 import { VersionHistoryManager } from "@/storage/versionHistory";
 import { createTestCharacter } from "../factories/character";
 import {
@@ -31,7 +32,7 @@ describe("conflict detection in the app", () => {
   async function openTab(): Promise<AppContext> {
     const ctx = createAppContext();
     const character = createTestCharacter({ name: "Original" });
-    const history = new VersionHistoryManager();
+    const history = new VersionHistoryManager(VERSION_HISTORY_DB_NAME);
     await history.init();
     ctx.versionHistoryService = new VersionHistoryService(history, ctx.clock);
     registerAppEventListeners(ctx);

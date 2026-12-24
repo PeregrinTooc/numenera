@@ -14,7 +14,8 @@ styling patterns the rest of the codebase follows.
 component / service
         │
         ▼
-storageFactory.ts          saveCharacterState / loadCharacterState / clearCharacterState
+storageFactory.ts          saveCharacterState / loadCharacterState / listStoredCharacters /
+                           clearCharacterState, each character addressed by its CharacterId
         │
         ▼
 ICharacterStorage          the adapter interface
@@ -28,12 +29,37 @@ ICharacterStorage          the adapter interface
 ```typescript
 interface ICharacterStorage {
   init(): Promise<void>;
-  save(character: Character): Promise<void>;
-  load(): Promise<Character | null>;
-  clear(): Promise<void>;
+  save(id: CharacterId, character: Character): Promise<void>;
+  load(id: CharacterId): Promise<unknown>; // raw, untrusted
+  list(): Promise<StoredCharacterRecord[]>; // { id, raw } per stored character
+  clear(id: CharacterId): Promise<void>;
+  saveCorruptedBackup(id: CharacterId, raw: unknown): Promise<void>;
+  listCorruptedBackups(): Promise<StoredCharacterRecord[]>;
+  clearCorruptedBackup(id: CharacterId): Promise<void>;
   isAvailable(): Promise<boolean>;
 }
 ```
+
+### Character Ids and Keys:
+
+A `CharacterId` (`src/storage/characterId.ts`) names a character on this device; it is
+not part of the character. `FIRST_CHARACTER_ID` (`"current"`) is the character from
+before there were several, and its data keeps the names it always had. Every other id
+is a UUID and adds a suffix:
+
+| What                              | First character                        | Every further character                       |
+| --------------------------------- | -------------------------------------- | --------------------------------------------- |
+| Record in `numenera-character-db` | `current`                              | `<uuid>`                                      |
+| Unreadable copy in the same store | `unreadable-backup`                    | `unreadable-backup:<uuid>`                    |
+| localStorage fallback             | `numenera-character-state`             | `numenera-character-state:<uuid>`             |
+| Unreadable copy in localStorage   | `numenera-character-unreadable-backup` | `numenera-character-unreadable-backup:<uuid>` |
+| Version history database          | `numenera-version-history-db`          | `numenera-version-history-db-<uuid>`          |
+| Export file handle                | `lastExportFileHandle`                 | `lastExportFileHandle:<uuid>`                 |
+
+- The list of characters is derived from the stored keys. Keep no separate index: it
+  could disagree with them.
+- Do not raise a database version: a tab still running an older app blocks the
+  upgrade, and that app cannot open the upgraded database.
 
 ### Implementation:
 
@@ -41,8 +67,8 @@ interface ICharacterStorage {
 // ✅ GOOD - Through the factory
 import { saveCharacterState } from "@/storage/storageFactory";
 
-async function persist(character: Character): Promise<void> {
-  await saveCharacterState(character);
+async function persist(id: CharacterId, character: Character): Promise<void> {
+  await saveCharacterState(id, character);
 }
 
 // ❌ BAD - Direct localStorage access
@@ -51,7 +77,7 @@ localStorage.setItem("character", JSON.stringify(character));
 
 ### Why This Matters:
 
-- One source of truth for where the character lives
+- One source of truth for where the characters live
 - IndexedDB today, cloud adapters later, without touching components
 - Easy to swap implementations and to fake in tests
 
@@ -335,8 +361,9 @@ Things that trip people up:
 
 - **`oddities` is `string[]`**, not an array of objects. Any code that treats
   collections uniformly must special-case it.
-- **There is no `id` and no `lastModified`.** A single character is stored under
-  a fixed key; version history provides the change record.
+- **There is no `id` and no `lastModified`.** The storage layer keeps each character
+  under a `CharacterId` that stays outside its data (see Rule #11 above); version
+  history provides the change record.
 - **Stats are nested under `stats`**, not top-level.
 - **`portrait` is excluded from version history** (`src/storage/versionHistory.ts`)
   and from ETag generation.

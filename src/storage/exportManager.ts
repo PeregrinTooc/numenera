@@ -1,6 +1,7 @@
 import { downloadTextFile } from "@/utils/downloadFile";
 import type { Clock } from "@/services/clock";
 import type { Character } from "@/types/character";
+import { FIRST_CHARACTER_ID } from "./characterId";
 import { SCHEMA_VERSION } from "./storageConstants";
 import { characterFileTypes, type CharacterFileData } from "./fileStorage";
 import {
@@ -90,7 +91,7 @@ export class ExportManager {
   clearRememberedLocation(): void {
     this.fileHandle = null;
     localStorage.removeItem(HANDLE_STORAGE_KEY);
-    deleteFileHandle().catch((error) => {
+    deleteFileHandle(FIRST_CHARACTER_ID).catch((error) => {
       console.warn("Failed to delete persisted file handle:", error);
     });
     window.dispatchEvent(new CustomEvent("export-handle-updated"));
@@ -102,7 +103,7 @@ export class ExportManager {
 
     await this.writeToHandle(handle, character);
     this.fileHandle = handle;
-    await persistFileHandle(handle);
+    await persistFileHandle(FIRST_CHARACTER_ID, handle);
 
     window.dispatchEvent(new CustomEvent("export-handle-updated"));
   }
@@ -161,7 +162,7 @@ export class ExportManager {
   }
 
   private async loadPersistedHandle(): Promise<void> {
-    const handle = await loadPersistedFileHandle();
+    const handle = await loadPersistedFileHandle(FIRST_CHARACTER_ID);
     if (handle) {
       this.fileHandle = handle;
     }

@@ -41,8 +41,9 @@ describe("VersionHistoryManager", () => {
 
   describe("Initialization", () => {
     it("should initialize successfully", async () => {
-      const newManager = new VersionHistoryManager();
+      const newManager = new VersionHistoryManager(testDbName);
       await expect(newManager.init()).resolves.not.toThrow();
+      newManager.close();
     });
 
     it("should be available after initialization", async () => {
@@ -216,7 +217,7 @@ describe("VersionHistoryManager", () => {
 
   describe("Error Handling", () => {
     it("should throw error if not initialized", async () => {
-      const uninitializedManager = new VersionHistoryManager();
+      const uninitializedManager = new VersionHistoryManager(testDbName);
 
       await expect(
         uninitializedManager.saveVersion(mockCharacter, "Test", DEFAULT_START_MS)

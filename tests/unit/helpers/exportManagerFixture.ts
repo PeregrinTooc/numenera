@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, expect, vi } from "vitest";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { ExportManager } from "@/storage/exportManager";
 import { ManualClock } from "@/services/manualClock";
 import {
@@ -144,12 +145,13 @@ export interface ExportManagerFixture {
  */
 export function setupExportManager(): ExportManagerFixture {
   const fixture = {
-    hasPersistedHandle: async () => (await loadPersistedFileHandle()) !== undefined,
-    seedPersistedHandle: persistFileHandle,
+    hasPersistedHandle: async () =>
+      (await loadPersistedFileHandle(FIRST_CHARACTER_ID)) !== undefined,
+    seedPersistedHandle: (handle) => persistFileHandle(FIRST_CHARACTER_ID, handle),
   } as ExportManagerFixture;
 
   beforeEach(async () => {
-    await deleteFileHandle();
+    await deleteFileHandle(FIRST_CHARACTER_ID);
     vi.clearAllMocks();
 
     delete window.showSaveFilePicker;

@@ -1,6 +1,8 @@
 // Wraps browser localStorage with async interface for consistency
 
-import { ICharacterStorage } from "./ICharacterStorage.js";
+import type { ICharacterStorage, StoredCharacterRecord } from "./ICharacterStorage.js";
+import type { CharacterId } from "./characterId.js";
+import { characterKey, localStorageCharacterIds } from "./characterKeys.js";
 import { STORAGE_KEY, UNREADABLE_BACKUP_STORAGE_KEY } from "./storageConstants.js";
 import { logger } from "@/utils/logger";
 import { isRecord } from "@/utils/typeGuards";
@@ -14,23 +16,23 @@ function isVersionedWrapper(data: unknown): data is { character: unknown } {
 export class LocalStorageImpl implements ICharacterStorage {
   async init(): Promise<void> {}
 
-  async save(character: Character): Promise<void> {
+  async save(id: CharacterId, character: Character): Promise<void> {
     try {
-      this.saveInternal(character);
+      this.saveInternal(id, character);
     } catch (error) {
       console.error("Failed to save character state:", error);
       throw error;
     }
   }
 
-  private saveInternal(character: unknown): void {
+  private saveInternal(id: CharacterId, character: unknown): void {
     const serialized = JSON.stringify(character);
-    localStorage.setItem(STORAGE_KEY, serialized);
+    localStorage.setItem(characterKey(STORAGE_KEY, id), serialized);
   }
 
-  async load(): Promise<unknown> {
+  async load(id: CharacterId): Promise<unknown> {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(characterKey(STORAGE_KEY, id));
       if (!stored) {
         return null;
       }
@@ -47,7 +49,7 @@ export class LocalStorageImpl implements ICharacterStorage {
       if (isVersionedWrapper(data)) {
         logger.info("Migrating from old versioned format to new raw format");
         const character = data.character;
-        this.saveInternal(character);
+        this.saveInternal(id, character);
         return character;
       }
 
@@ -59,24 +61,40 @@ export class LocalStorageImpl implements ICharacterStorage {
     }
   }
 
-  async saveCorruptedBackup(raw: unknown): Promise<void> {
+  async list(): Promise<StoredCharacterRecord[]> {
+    try {
+      const records = await Promise.all(
+        localStorageCharacterIds(STORAGE_KEY).map(async (id) => ({ id, raw: await this.load(id) }))
+      );
+      return records.filter(({ raw }) => raw);
+    } catch (error) {
+      // Continuing is fine, as in load(): the app starts without a stored character.
+      console.error("Failed to list stored characters:", error);
+      return [];
+    }
+  }
+
+  async saveCorruptedBackup(id: CharacterId, raw: unknown): Promise<void> {
     localStorage.setItem(
-      UNREADABLE_BACKUP_STORAGE_KEY,
+      characterKey(UNREADABLE_BACKUP_STORAGE_KEY, id),
       typeof raw === "string" ? raw : JSON.stringify(raw)
     );
   }
 
-  async loadCorruptedBackup(): Promise<unknown> {
-    return localStorage.getItem(UNREADABLE_BACKUP_STORAGE_KEY);
+  async listCorruptedBackups(): Promise<StoredCharacterRecord[]> {
+    return localStorageCharacterIds(UNREADABLE_BACKUP_STORAGE_KEY).map((id) => ({
+      id,
+      raw: localStorage.getItem(characterKey(UNREADABLE_BACKUP_STORAGE_KEY, id)),
+    }));
   }
 
-  async clearCorruptedBackup(): Promise<void> {
-    localStorage.removeItem(UNREADABLE_BACKUP_STORAGE_KEY);
+  async clearCorruptedBackup(id: CharacterId): Promise<void> {
+    localStorage.removeItem(characterKey(UNREADABLE_BACKUP_STORAGE_KEY, id));
   }
 
-  async clear(): Promise<void> {
+  async clear(id: CharacterId): Promise<void> {
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(characterKey(STORAGE_KEY, id));
     } catch (error) {
       // Continuing is fine: the stored character stays intact, and the next load falls back to the same data or the default.
       console.error("Failed to clear character state:", error);

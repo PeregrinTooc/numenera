@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { Character } from "@/types/character";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { STORAGE_KEY } from "@/storage/storageConstants";
 import {
   mockCharacter,
@@ -24,8 +25,8 @@ describe("IndexedDBStorageImpl", () => {
         ],
       };
 
-      await ctx.storage.save(complexCharacter);
-      const loaded = (await ctx.storage.load()) as Character;
+      await ctx.storage.save(FIRST_CHARACTER_ID, complexCharacter);
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded).toEqual(complexCharacter);
     });
 
@@ -35,8 +36,8 @@ describe("IndexedDBStorageImpl", () => {
         optionalField: null,
       };
 
-      await ctx.storage.save(characterWithNulls);
-      const loaded = (await ctx.storage.load()) as Character;
+      await ctx.storage.save(FIRST_CHARACTER_ID, characterWithNulls);
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded).toEqual(characterWithNulls);
     });
 
@@ -44,12 +45,12 @@ describe("IndexedDBStorageImpl", () => {
       const promises = [];
       for (let i = 0; i < 10; i++) {
         const char = { ...mockCharacter, name: `Character ${i}` };
-        promises.push(ctx.storage.save(char));
+        promises.push(ctx.storage.save(FIRST_CHARACTER_ID, char));
       }
 
       await Promise.all(promises);
 
-      const loaded = (await ctx.storage.load()) as Character;
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded.name).toMatch(/Character \d/);
     });
   });
@@ -73,7 +74,7 @@ describe("IndexedDBStorageImpl", () => {
 
     it("should throw when save is called and object store does not exist", async () => {
       await withDatabaseLackingObjectStore(ctx, async (storage) => {
-        await expect(storage.save(mockCharacter)).rejects.toThrow(
+        await expect(storage.save(FIRST_CHARACTER_ID, mockCharacter)).rejects.toThrow(
           "Object store 'characters' not found in database"
         );
       });
@@ -81,7 +82,7 @@ describe("IndexedDBStorageImpl", () => {
 
     it("should throw when load is called and object store does not exist", async () => {
       await withDatabaseLackingObjectStore(ctx, async (storage) => {
-        await expect(storage.load()).rejects.toThrow(
+        await expect(storage.load(FIRST_CHARACTER_ID)).rejects.toThrow(
           "Object store 'characters' not found in database"
         );
       });
@@ -89,7 +90,7 @@ describe("IndexedDBStorageImpl", () => {
 
     it("should throw when clear is called and object store does not exist", async () => {
       await withDatabaseLackingObjectStore(ctx, async (storage) => {
-        await expect(storage.clear()).rejects.toThrow(
+        await expect(storage.clear(FIRST_CHARACTER_ID)).rejects.toThrow(
           "Object store 'characters' not found in database"
         );
       });

@@ -343,7 +343,7 @@ it("saves a renamed cypher", async () => {
   await renameFirstCypher(box, "Detonation");
 
   await vi.waitFor(async () => {
-    expect((await loadCharacterState())?.cyphers[0].name).toBe("Detonation");
+    expect((await loadCharacterState(FIRST_CHARACTER_ID))?.cyphers[0].name).toBe("Detonation");
   });
 });
 
