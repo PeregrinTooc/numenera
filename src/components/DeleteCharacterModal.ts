@@ -4,7 +4,7 @@ import { html, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
 import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import { ModalBehavior } from "@/services/modalBehavior";
-import { shownName } from "@/utils/characterSummary";
+import { shownName } from "./CharactersModal";
 
 export interface DeleteCharacterModalConfig {
   name: string;

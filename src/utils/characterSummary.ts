@@ -15,7 +15,3 @@ export function summarizeCharacter({
   const connector = whatItIs.length > 0 ? t("character.sentence.connector") : "·";
   return `${intro} ${connector} ${focus.trim()}`;
 }
-
-export function shownName(name: string): string {
-  return name.trim() || t("characters.unnamed");
-}

@@ -41,8 +41,7 @@ export interface ICharacterStorage {
 
   /**
    * Keep a copy of stored data the app could not read, exactly as it was stored
-   * (a string for text that is not valid JSON). Only the latest copy per
-   * character is kept.
+   * (a string for text that is not valid JSON). Replaces what is kept under `id`.
    */
   saveCorruptedBackup(id: CharacterId, raw: unknown): Promise<void>;
 

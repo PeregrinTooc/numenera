@@ -119,11 +119,7 @@ Then("the navigator is hidden", async function (this: CustomWorld) {
 });
 
 Then("I can import a character", async function (this: CustomWorld) {
-  await this.history.expectImportAvailable(true);
-});
-
-Then("I cannot import a character", async function (this: CustomWorld) {
-  await this.history.expectImportAvailable(false);
+  await this.history.expectImportAvailable();
 });
 
 Then(

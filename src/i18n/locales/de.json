@@ -18,6 +18,7 @@
     "new": "Neuer Charakter",
     "import": "Datei importieren",
     "addExample": "Beispiel hinzufügen",
+    "exportAll": "Alle exportieren",
     "menu": "Mehr zu {{name}}",
     "delete": {
       "title": "„{{name}}“ löschen?",
@@ -424,10 +425,18 @@
   },
   "unreadableCharacter": {
     "title": "Gespeicherter Charakter nicht lesbar",
-    "message": "Dein gespeicherter Charakter konnte nicht gelesen werden, deshalb wurde ein Standardcharakter geladen. Eine Kopie der unlesbaren Daten wurde aufbewahrt.",
+    "message": "Ein gespeicherter Charakter konnte nicht gelesen werden und fehlt deshalb in deiner Liste. Eine Kopie seiner Daten wurde aufbewahrt.",
+    "progress": "{{current}} von {{total}}",
     "download": "Herunterladen",
     "discard": "Verwerfen",
     "later": "Später erinnern"
+  },
+  "importChoice": {
+    "title": "Du hast schon einen Charakter namens {{name}}",
+    "message": "In der Datei: {{summary}}",
+    "replace": "{{name}} ersetzen",
+    "addCopy": "Als Kopie hinzufügen",
+    "cancel": "Import abbrechen"
   },
   "layoutChoice": {
     "title": "Importiertes Layout übernehmen?",
@@ -460,6 +469,7 @@
   "errors": {
     "noRememberedLocation": "Kein gespeicherter Speicherort für den Schnellexport",
     "permissionDenied": "Datei konnte nicht gespeichert werden. Zugriff verweigert.",
+    "openCharacterNotSaved": "Der geöffnete Charakter konnte nicht gespeichert werden. Eventuell ist der Speicher des Browsers voll.",
     "diskFull": "Datei konnte nicht gespeichert werden. Speicher voll.",
     "invalidJson": "Ungültiges JSON in der Datei",
     "invalidData": "Die Datei enthält keine gültigen Daten",
@@ -470,9 +480,13 @@
   "fileOperations": {
     "importFailed": "Charakter konnte nicht importiert werden: {{reason}}",
     "exportFailed": "Charakter konnte nicht exportiert werden: {{reason}}",
+    "exportAllFailed": "Die Charaktere konnten nicht exportiert werden: {{reason}}",
     "saveFailed": "Datei konnte nicht gespeichert werden: {{reason}}",
     "importNote": "Hinweis: {{warning}}",
     "importAdjustments": "Hinweis: Beim Import wurden {{count}} Anpassungen vorgenommen. Details stehen in der Konsole.",
+    "importEntriesLeftOut_one": "{{count}} Charakter in der Datei konnte nicht gelesen werden und wurde ausgelassen.",
+    "importEntriesLeftOut_other": "{{count}} Charaktere in der Datei konnten nicht gelesen werden und wurden ausgelassen.",
+    "importNotSaved": "Nicht alles wurde importiert, eventuell ist der Speicher des Browsers voll. Nicht gespeichert: {{names}}",
     "schemaMismatch": "Die Datei hat eine andere Schemaversion ({{fileVersion}}), die aktuelle Version ist {{currentVersion}}. Daten wurden eventuell angepasst.",
     "invalidLayout": "Die importierte Datei enthält eine ungültige Layout-Konfiguration. Das aktuelle Layout wird beibehalten.",
     "invalidSectionColumns": "Einige Spalteneinstellungen der importierten Datei konnten nicht übernommen werden und wurden ignoriert.",

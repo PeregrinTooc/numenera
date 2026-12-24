@@ -1,9 +1,8 @@
-import type { ListedCharacter } from "@/components/CharactersModal";
+import { shownName, type ListedCharacter } from "@/components/CharactersModal";
 import { t } from "@/i18n/index";
 import type { CrossTabChannel } from "@/services/crossTabChannel";
 import type { CharacterId } from "@/storage/characterId";
 import { deleteStoredCharacter } from "@/storage/deleteStoredCharacter";
-import { shownName } from "@/utils/characterSummary";
 import { logger } from "@/utils/logger";
 import { getOpenCharacter, type AppContext } from "./appContext";
 import { showNotice } from "./notice";

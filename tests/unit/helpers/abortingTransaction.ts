@@ -23,15 +23,18 @@ export function abortingTransaction(error: DOMException): unknown {
 
 /**
  * Makes every readwrite IndexedDB transaction abort with the given error while
- * reads keep working. Undo with vi.restoreAllMocks().
+ * reads keep working. Undo with vi.restoreAllMocks(). `isAffected` limits it to some databases.
  */
-export function abortWriteTransactions(error: DOMException): void {
+export function abortWriteTransactions(
+  error: DOMException,
+  isAffected: (database: string) => boolean = () => true
+): void {
   const realTransaction = IDBDatabase.prototype.transaction;
   vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementation(function (
     this: IDBDatabase,
     ...args: Parameters<IDBDatabase["transaction"]>
   ) {
-    if (args[1] === "readwrite") {
+    if (args[1] === "readwrite" && isAffected(this.name)) {
       return abortingTransaction(error) as ReturnType<IDBDatabase["transaction"]>;
     }
     return realTransaction.apply(this, args);

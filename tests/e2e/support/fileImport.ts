@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import type { ClockDriver } from "./clockDriver.js";
-import { IMPORT_FEEDBACK_DELAY_MS } from "@/app/fileActions";
+import { IMPORT_FEEDBACK_DELAY_MS } from "@/app/importFeedback";
 import { PlaywrightCharacterListDriver } from "./characterListDriver.js";
 import { SCHEMA_VERSION } from "@/storage/storageConstants";
 
@@ -58,6 +58,8 @@ export async function importFile(
       return (await shown.textContent())?.trim();
     })
     .toBe(name);
+  // By the time the list closes, what the app has to say about the file is on its clock
+  await expect(page.getByTestId("characters-modal")).toBeHidden();
   await clock.advance(IMPORT_FEEDBACK_DELAY_MS);
 }
 

@@ -345,8 +345,10 @@ All features listed below have full BDD test coverage and are verified working.
 
 - **Unreadable Character Is Kept** ([unreadable-character.feature](../tests/e2e/features/unreadable-character.feature))
   - Stored data that cannot be read (e.g. text that is not valid JSON) is no longer deleted
-  - The raw value is copied to a backup record (IndexedDB and localStorage fallback) before the default character is loaded; the latest copy wins
-  - A modal on every load offers Download (saves the raw data as a file, then removes the copy), Discard (removes the copy) or Ask me later (keeps it; Escape and backdrop click do the same)
+  - The raw value is copied to a backup record of its own (IndexedDB and localStorage fallback) and only then removed from the characters; if copying fails, it stays where it is and the save indicator says so
+  - A copy never replaces another one: a character damaged again gets a second copy
+  - The other characters open as usual; the example character takes the place of a damaged one only when no other is left
+  - A modal on every load asks about each copy, one after the other: Download (saves the raw data as a file, then removes the copy), Discard (removes the copy) or Ask me later (keeps it; Escape and backdrop click do the same)
 
 - **Auto-Save Flush on Page Unload** ([auto-save-indicator.feature](../tests/e2e/features/auto-save-indicator.feature))
   - An edit made inside the 300 ms debounce window survives a reload or tab close

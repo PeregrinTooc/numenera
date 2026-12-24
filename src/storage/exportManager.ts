@@ -1,9 +1,7 @@
-import { downloadTextFile } from "@/utils/downloadFile";
 import type { Clock } from "@/services/clock";
 import type { Character } from "@/types/character";
 import type { CharacterId } from "./characterId";
-import { SCHEMA_VERSION } from "./storageConstants";
-import { characterFileTypes, type CharacterFileData } from "./fileStorage";
+import { serializeCharacterFile, type CharacterFileEntry } from "./characterFile";
 import {
   HANDLE_STORAGE_KEY,
   persistFileHandle,
@@ -11,6 +9,12 @@ import {
   loadPersistedFileHandle,
 } from "./fileHandleStore";
 import type { LayoutStore } from "./layoutStore";
+import {
+  canChooseSaveLocation,
+  chooseSaveLocation,
+  downloadCharacterFile,
+  writeToFile,
+} from "./saveFile";
 import { UserFacingError } from "@/utils/UserFacingError";
 
 /** Exports one character and remembers the file it was last saved to. */
@@ -35,7 +39,7 @@ export class ExportManager {
   }
 
   supportsFileSystemAccess(): boolean {
-    return "showSaveFilePicker" in window;
+    return canChooseSaveLocation();
   }
 
   /** False until `whenReady()` has resolved. */
@@ -99,7 +103,7 @@ export class ExportManager {
   }
 
   private async chooseAndRememberLocation(character: Character): Promise<void> {
-    const handle = await this.promptForLocation(character);
+    const handle = await chooseSaveLocation(this.generateFilename(character));
     if (!handle) return;
 
     await this.writeToHandle(handle, character);
@@ -109,44 +113,27 @@ export class ExportManager {
     window.dispatchEvent(new CustomEvent("export-handle-updated"));
   }
 
-  private async promptForLocation(character: Character): Promise<FileSystemFileHandle | null> {
-    const filename = this.generateFilename(character);
-
-    try {
-      return await window.showSaveFilePicker!({
-        suggestedName: filename,
-        types: characterFileTypes(),
-      });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        return null;
-      }
-      throw error;
-    }
-  }
-
   private async writeToHandle(handle: FileSystemFileHandle, character: Character): Promise<void> {
-    const writable = await handle.createWritable();
-    await writable.write(this.serialize(character));
-    await writable.close();
+    await writeToFile(handle, this.serialize(character));
   }
 
   /** Download the file, neither asking where to save it nor using the remembered one. */
   async downloadFile(character: Character): Promise<void> {
     const filename = this.generateFilename(character);
-    downloadTextFile(filename, this.serialize(character), "application/json", this.clock);
+    downloadCharacterFile(filename, this.serialize(character), this.clock);
   }
 
-  private serialize(character: Character): string {
-    const fileData: CharacterFileData = {
-      version: "1.0",
-      schemaVersion: SCHEMA_VERSION,
-      exportDate: new Date(this.clock.now()).toISOString(),
-      character: character,
+  /** What an exported file holds for the character, the layout it uses included. */
+  fileEntryFor(character: Character): CharacterFileEntry {
+    return {
+      character,
       layout: this.layoutStore.loadLayout(),
       sectionColumns: this.layoutStore.loadSectionColumns(),
     };
-    return JSON.stringify(fileData, null, 2);
+  }
+
+  private serialize(character: Character): string {
+    return serializeCharacterFile(this.fileEntryFor(character), this.clock.now());
   }
 
   private generateFilename(character: Character): string {

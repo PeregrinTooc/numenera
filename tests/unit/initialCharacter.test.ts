@@ -83,13 +83,14 @@ describe("the character the app opens on", () => {
     expect(await listStoredCharacters()).toEqual([{ id: "damaged", raw: FULL_CHARACTER }]);
   });
 
-  it("is a readable one, and leaves an unreadable one as it is", async () => {
+  it("is a readable one, also when the one opened last has become unreadable", async () => {
     await seedStoredRecord(CHARACTER_STORE, "damaged", "{raw");
-    await storeCharacter("Mira");
+    rememberOpenedCharacter("damaged");
+    const mira = await storeCharacter("Mira");
 
     await openInitialCharacter(app.ctx);
 
     expect(onScreen().name).toBe("Mira");
-    expect(await listStoredCharacters()).toContainEqual({ id: "damaged", raw: "{raw" });
+    expect((await listStoredCharacters()).map(({ id }) => id)).toEqual([mira]);
   });
 });

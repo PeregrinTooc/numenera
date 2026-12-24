@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { changeLanguage } from "@/i18n/index";
 import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { ExportManager } from "@/storage/exportManager";
-import { sharedLayoutStore } from "@/storage/layoutStorage";
+import { getDefaultLayout, sharedLayoutStore } from "@/storage/layoutStorage";
 import {
   mockCharacter,
   createMockHandle,
@@ -100,6 +100,26 @@ describe("ExportManager", () => {
 
       const writtenData = vi.mocked(writableMock.write).mock.calls[0][0] as string;
       expect(expectValidFileStructure(writtenData).exportDate).toBe("2026-01-15T10:01:30.000Z");
+    });
+
+    it("writes a file that older versions of the app can read", async () => {
+      const { mockHandle } = setupExportTest();
+      const writableMock = await mockHandle.createWritable();
+      sharedLayoutStore.saveSectionColumns({ cyphers: 1 });
+
+      await ctx.exportManager.export(mockCharacter);
+
+      const writtenData = vi.mocked(writableMock.write).mock.calls[0][0] as string;
+      const expected = {
+        version: "1.0",
+        schemaVersion: "1.0.0",
+        exportDate: "2026-01-15T10:00:00.000Z",
+        character: mockCharacter,
+        layout: getDefaultLayout(),
+        sectionColumns: { cyphers: 1 },
+      };
+      expect(writtenData).toBe(JSON.stringify(expected, null, 2));
+      localStorage.clear();
     });
 
     it("writes the stored column choices into the file", async () => {

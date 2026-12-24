@@ -170,7 +170,7 @@ describe("leaving a character for another", () => {
       app.clock.advance(elapsed);
       await nextTick();
 
-      await expect(openCharacter(app.ctx, mira)).rejects.toThrow("not be saved");
+      await expect(openCharacter(app.ctx, mira)).rejects.toThrow("errors.openCharacterNotSaved");
 
       expect(onScreen().name).toBe("Kael");
       expect(app.ctx.characterStore.get().tier).toBe(5);

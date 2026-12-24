@@ -18,6 +18,7 @@
     "new": "New character",
     "import": "Import file",
     "addExample": "Add example",
+    "exportAll": "Export all",
     "menu": "More for {{name}}",
     "delete": {
       "title": "Delete “{{name}}”?",
@@ -424,10 +425,18 @@
   },
   "unreadableCharacter": {
     "title": "Saved character could not be read",
-    "message": "Your saved character could not be read, so a default character was loaded. A copy of the unreadable data was kept.",
+    "message": "A saved character could not be read, so it is not in your list. A copy of its data was kept.",
+    "progress": "{{current}} of {{total}}",
     "download": "Download",
     "discard": "Discard",
     "later": "Ask me later"
+  },
+  "importChoice": {
+    "title": "You already have a character named {{name}}",
+    "message": "The file holds: {{summary}}",
+    "replace": "Replace {{name}}",
+    "addCopy": "Add as a copy",
+    "cancel": "Cancel import"
   },
   "layoutChoice": {
     "title": "Use the imported layout?",
@@ -460,6 +469,7 @@
   "errors": {
     "noRememberedLocation": "No remembered location for Quick Export",
     "permissionDenied": "Unable to save file. Permission denied.",
+    "openCharacterNotSaved": "The open character could not be saved. The browser's storage may be full.",
     "diskFull": "Unable to save file. Disk full.",
     "invalidJson": "Invalid JSON in file",
     "invalidData": "File does not contain valid data",
@@ -470,9 +480,13 @@
   "fileOperations": {
     "importFailed": "Failed to import character: {{reason}}",
     "exportFailed": "Failed to export character: {{reason}}",
+    "exportAllFailed": "Failed to export the characters: {{reason}}",
     "saveFailed": "Failed to save file: {{reason}}",
     "importNote": "Note: {{warning}}",
     "importAdjustments": "Note: {{count}} adjustments were made during import. Check console for details.",
+    "importEntriesLeftOut_one": "{{count}} character in the file could not be read and was left out.",
+    "importEntriesLeftOut_other": "{{count}} characters in the file could not be read and were left out.",
+    "importNotSaved": "Not everything was imported, as the browser's storage may be full. Could not be saved: {{names}}",
     "schemaMismatch": "File has different schema version ({{fileVersion}}), current version is {{currentVersion}}. Data may have been adjusted.",
     "invalidLayout": "Imported file contains invalid layout configuration. Using current layout.",
     "invalidSectionColumns": "Some column choices in the imported file could not be used and were ignored.",

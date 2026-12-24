@@ -41,16 +41,16 @@ export class CharacterList {
     const characters = await listCharacters();
     this.ctx.currentSheet?.setHeaderCharacterCount(characters.length);
 
-    const { id: openId, history } = getOpenCharacter(this.ctx);
+    const { id: openId } = getOpenCharacter(this.ctx);
     return {
       characters,
       openId,
-      canImport: !history?.state.isViewingOldVersion(),
       onOpen: (id) => (id === openId ? this.close() : void this.switchTo(id)),
       onExport: (id) => void this.files.handleExportStored(id),
       onDelete: (character) => this.askToDelete(character),
       onNew: () => void this.switchTo(createCharacterId(), NEW_CHARACTER),
-      onImport: () => this.importFile(),
+      onImport: () => void this.importFile(),
+      onExportAll: () => void this.unlessBusy(() => this.files.handleExportAll()),
       onAddExample: () => void this.switchTo(createCharacterId(), FULL_CHARACTER),
       onClose: () => this.close(),
     };
@@ -91,9 +91,10 @@ export class CharacterList {
       });
   }
 
-  private importFile(): void {
-    void this.files.handleLoadFromFile();
-    this.close();
+  private importFile(): Promise<void> {
+    return this.unlessBusy(async () => {
+      if (await this.files.handleImport()) this.close();
+    });
   }
 
   /** The second tap of a double tap must not do the same again, such as add another character. */

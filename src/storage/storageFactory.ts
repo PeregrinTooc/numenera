@@ -3,6 +3,7 @@ import { FIRST_CHARACTER_ID, type CharacterId } from "./characterId.js";
 import type { Character } from "@/types/character";
 import { IndexedDBStorageImpl } from "./indexedDBStorageImpl.js";
 import { LocalStorageImpl } from "./localStorageImpl.js";
+import { keepUnreadableCopy } from "./unreadableCopies.js";
 import { VersionHistoryManager } from "./versionHistory.js";
 import { CHARACTER_DB_NAME, VERSION_HISTORY_DB_NAME } from "./storageConstants.js";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
@@ -128,13 +129,16 @@ export async function listStoredCharacters(): Promise<StoredCharacterRecord[]> {
   return storage.list();
 }
 
-/** Keep a copy of a character's unreadable data; a later copy replaces an earlier one. */
+/** Keep a copy of a character's unreadable data, without replacing one that is kept already. */
 export async function saveCorruptedCharacterBackup(id: CharacterId, raw: unknown): Promise<void> {
   const storage = await getStorage();
-  await storage.saveCorruptedBackup(id, raw);
+  await keepUnreadableCopy(storage, id, raw);
 }
 
-/** @returns The kept unreadable data of every character, exactly as stored */
+/**
+ * @returns The kept unreadable data, exactly as stored. A second copy of the same character
+ *   has the character's id with a number.
+ */
 export async function loadCorruptedCharacterBackups(): Promise<StoredCharacterRecord[]> {
   const storage = await getStorage();
   return storage.listCorruptedBackups();

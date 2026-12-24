@@ -250,6 +250,9 @@ navigation call each other through `ctx.actions`, so there is no import cycle.
 | `undoRedo.ts`              | Undo/redo and their keyboard shortcuts                                 |
 | `compareViewController.ts` | Opens and closes the Comparison View                                   |
 | `fileActions.ts`           | Import, export, quick export and save-as handlers                      |
+| `importCharacters.ts`      | Brings in the characters of a file: asks, saves, opens the first       |
+| `importFeedback.ts`        | Tells what an import adjusted or could not save, offers its layout     |
+| `exportAllCharacters.ts`   | Saves all characters in one file                                       |
 | `exportButtons.ts`         | Export buttons that fit the open character                             |
 | `appEvents.ts`             | What follows an edit or a replay in the character store                |
 | `saveFeedback.ts`          | Save indicator updates and storage-write-failure display               |
@@ -403,6 +406,7 @@ These extend `ModalBehavior` and use `FocusTrappingBehavior`:
 | `EditFieldModal`           | Edits and validates one field                           | `renderModalButtons()` | `ModalService.openEditModal()`                |
 | `CardEditModal`            | Wraps the edit form of a card                           | `renderModalButtons()` | `openCardEditModal()` (`CardEditModal.ts`)    |
 | `LayoutChoiceModal`        | Asks whether an imported layout replaces the current    | Its own                | `ModalService.openLayoutChoiceModal()`        |
+| `ImportChoiceModal`        | Asks whether an import replaces a character or is added | Its own                | `ModalService.askHowToImport()`               |
 | `CharactersModal`          | Lists the characters: switch, add, a menu per character | Its own                | `ModalService.openCharactersModal()`          |
 | `DeleteCharacterModal`     | Asks before a character is deleted                      | Its own                | `ModalService.openDeleteCharacterModal()`     |
 | `UnreadableCharacterModal` | Offers the kept copy of a character that cannot be read | Its own                | `ModalService.openUnreadableCharacterModal()` |
@@ -425,8 +429,8 @@ Two dialogs do not extend `ModalBehavior`:
    - Enter: confirms (`EditFieldModal` only)
 3. **Focus**: the opening function moves focus into the modal. Closing does not
    return it to the element that opened the modal, except for the Characters list,
-   which returns it to its button in the header, and the question before deleting,
-   which returns it to the list.
+   which returns it to its button in the header, and the questions before deleting and
+   about an import, which return it to the list.
 4. **Lifecycle**: the opening function creates a `ModalContainer`, renders the modal
    into it, and removes it once a choice has been made. The Characters list stays
    until the app closes it, which is when the chosen character is fully open, and the
@@ -495,8 +499,15 @@ render, save, record history and tell conflict detection, and some forgot.
 | `show(character)`   | Another character takes the screen: opening or adding one, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
 
 `renderCharacterSheet()` also saves the character it shows, unless called with
-`skipImmediateSave`, as edits, replays and version navigation do. Import records
-its own history entry (`fileActions.ts`).
+`skipImmediateSave`, as edits, replays and version navigation do.
+
+### Importing
+
+All questions about names that exist are asked first, and only then is anything written
+(`importCharacters.ts`). A new character is stored and starts its history when it is first
+opened. A replaced one is opened, also when it is open already: that records its waiting
+edits and leaves an old version. The import then follows as one more change, so it can be
+undone and the history goes on. The first character of the file stays open.
 
 ### The Open Character
 

@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { importCharacterFromFile } from "@/storage/fileStorage";
+import { importCharactersFromFile } from "@/storage/fileStorage";
 import { Character } from "@/types/character";
 import { SCHEMA_VERSION } from "@/storage/storageConstants";
 import { changeLanguage, t } from "@/i18n/index";
 import { mockCharacter } from "./helpers/exportManagerFixture";
-import { getDefaultLayout, sharedLayoutStore } from "@/storage/layoutStorage";
 
 async function importFileWith(extra: Record<string, unknown>) {
   const fileContent = {
@@ -18,7 +17,7 @@ async function importFileWith(extra: Record<string, unknown>) {
   window.showOpenFilePicker = vi
     .fn()
     .mockResolvedValue([{ getFile: vi.fn().mockResolvedValue(mockFile) }]);
-  const result = await importCharacterFromFile(sharedLayoutStore);
+  const result = await importCharactersFromFile();
   if (!result) throw new Error("import returned null");
   return result;
 }
@@ -28,7 +27,7 @@ describe("fileStorage", () => {
     vi.clearAllMocks();
   });
 
-  describe("importCharacterFromFile", () => {
+  describe("importCharactersFromFile", () => {
     afterEach(async () => {
       await changeLanguage("en");
     });
@@ -91,10 +90,10 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      const result = await importCharacterFromFile(sharedLayoutStore);
+      const result = await importCharactersFromFile();
 
       expect(result).not.toBeNull();
-      expect(result!.character).toEqual(character);
+      expect(result!.characters).toEqual([character]);
       expect(result!.warnings).toEqual([]);
       expect(window.showOpenFilePicker).toHaveBeenCalledWith({
         types: [
@@ -124,7 +123,7 @@ describe("fileStorage", () => {
     it("should return null when user cancels file picker", async () => {
       window.showOpenFilePicker = vi.fn().mockRejectedValue(new DOMException("", "AbortError"));
 
-      const result = await importCharacterFromFile(sharedLayoutStore);
+      const result = await importCharactersFromFile();
 
       expect(result).toBeNull();
     });
@@ -140,7 +139,7 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      await expect(importCharacterFromFile(sharedLayoutStore)).rejects.toMatchObject({
+      await expect(importCharactersFromFile()).rejects.toMatchObject({
         messageKey: "errors.invalidJson",
       });
     });
@@ -196,10 +195,10 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      const result = await importCharacterFromFile(sharedLayoutStore);
+      const result = await importCharactersFromFile();
 
       expect(result).not.toBeNull();
-      expect(result!.character.name).toBe("Test");
+      expect(result!.characters[0].name).toBe("Test");
       expect(result!.warnings.length).toBeGreaterThan(0);
       expect(result!.warnings[0]).toContain("different schema version");
     });
@@ -221,7 +220,7 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      await expect(importCharacterFromFile(sharedLayoutStore)).rejects.toMatchObject({
+      await expect(importCharactersFromFile()).rejects.toMatchObject({
         messageKey: "errors.noCharacterData",
       });
     });
@@ -246,20 +245,20 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      const result = await importCharacterFromFile(sharedLayoutStore);
+      const result = await importCharactersFromFile();
 
       expect(result).not.toBeNull();
-      expect(result!.character.name).toBe("Test");
-      expect(result!.character.tier).toBe(1);
-      expect(result!.character.stats).toBeDefined();
-      expect(result!.character.cyphers).toEqual([]);
+      expect(result!.characters[0].name).toBe("Test");
+      expect(result!.characters[0].tier).toBe(1);
+      expect(result!.characters[0].stats).toBeDefined();
+      expect(result!.characters[0].cyphers).toEqual([]);
       expect(result!.warnings.length).toBeGreaterThan(0);
     });
 
     it("should handle other picker errors", async () => {
       window.showOpenFilePicker = vi.fn().mockRejectedValue(new Error("File system error"));
 
-      await expect(importCharacterFromFile(sharedLayoutStore)).rejects.toThrow("File system error");
+      await expect(importCharactersFromFile()).rejects.toThrow("File system error");
     });
   });
 
@@ -290,48 +289,6 @@ describe("fileStorage", () => {
 
       expect(result.sectionColumns).toBeUndefined();
       expect(result.warnings).toEqual([]);
-    });
-  });
-
-  describe("whether the imported layout differs from the current one", () => {
-    const reordered = (): ReturnType<typeof getDefaultLayout> => getDefaultLayout().reverse();
-
-    it("differs when the file arranges the sections differently", async () => {
-      const result = await importFileWith({ layout: reordered() });
-
-      expect(result.hasLayoutDifference).toBe(true);
-    });
-
-    it("does not differ when the file has the current arrangement", async () => {
-      const result = await importFileWith({ layout: getDefaultLayout() });
-
-      expect(result.hasLayoutDifference).toBe(false);
-    });
-
-    it("differs when only a column choice the file names differs", async () => {
-      const result = await importFileWith({
-        layout: getDefaultLayout(),
-        sectionColumns: { items: 1 },
-      });
-
-      expect(result.hasLayoutDifference).toBe(true);
-    });
-
-    it("does not differ when the file's column choices match the current ones", async () => {
-      sharedLayoutStore.saveSectionColumns({ items: 1 });
-
-      const result = await importFileWith({
-        layout: getDefaultLayout(),
-        sectionColumns: { items: 1, cyphers: 2 },
-      });
-
-      expect(result.hasLayoutDifference).toBe(false);
-    });
-
-    it("does not differ when the file has neither a layout nor column choices", async () => {
-      const result = await importFileWith({});
-
-      expect(result.hasLayoutDifference).toBe(false);
     });
   });
 });

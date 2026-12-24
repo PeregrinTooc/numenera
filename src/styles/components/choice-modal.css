@@ -1,6 +1,8 @@
 /* A modal that asks the user to pick one of a few choices, as a column of buttons. */
 .choice-modal {
   max-width: min(420px, 92vw);
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 .choice-modal-message {
@@ -8,6 +10,13 @@
   color: #2c1810;
   line-height: 1.5;
   margin: 0;
+}
+
+.choice-modal-progress {
+  font-family: var(--font-serif);
+  color: #2c1810;
+  text-align: center;
+  margin: 0 0 8px;
 }
 
 .choice-modal-buttons {
@@ -25,4 +34,15 @@
   background: #f5f1e8;
   color: #2c1810;
   border: 2px solid #8b6914;
+}
+
+.import-choice-replace {
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.import-choice-summary {
+  font-size: 0.85rem;
+  font-weight: 400;
 }

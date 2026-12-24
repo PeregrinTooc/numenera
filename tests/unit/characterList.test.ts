@@ -13,7 +13,11 @@ import { abortWriteTransactions } from "./helpers/abortingTransaction";
 import {
   find,
   holdHistory,
+  inRow,
+  listed,
+  listedNames,
   onScreen,
+  openList,
   setupApp,
   storeCharacter,
   withTier,
@@ -39,22 +43,8 @@ describe("the list of characters", () => {
     find("characters-close")?.click();
   });
 
-  async function openList(): Promise<void> {
-    find("characters-button")!.click();
-    await vi.waitFor(() => expect(find("characters-modal")).not.toBeNull());
-  }
-
   function closed(): Promise<void> {
     return vi.waitFor(() => expect(find("characters-modal")).toBeNull());
-  }
-
-  function listed(testId = "character-row-name"): (string | undefined)[] {
-    const shown = document.querySelectorAll(`[data-testid="${testId}"]`);
-    return [...shown].map((element) => element.textContent?.trim());
-  }
-
-  function inRow(id: CharacterId, testId: string): HTMLElement {
-    return document.querySelector(`[data-character-id="${id}"] [data-testid="${testId}"]`)!;
   }
 
   function exportFromMenu(id: CharacterId): void {
@@ -67,7 +57,7 @@ describe("the list of characters", () => {
 
     await openList();
 
-    expect(listed()).toEqual(["Kael", "Mira"]);
+    expect(listedNames()).toEqual(["Kael", "Mira"]);
     expect(listed("character-row-summary")[0]).toContain("Tier 5");
     expect(inRow(kael, "character-open").getAttribute("aria-current")).toBe("true");
   });
@@ -77,7 +67,7 @@ describe("the list of characters", () => {
 
     await openList();
 
-    expect(listed()).toEqual(["Kael", "Mira"]);
+    expect(listedNames()).toEqual(["Kael", "Mira"]);
   });
 
   it("switches, closes and gives the focus back", async () => {
@@ -132,7 +122,7 @@ describe("the list of characters", () => {
 
     expect(onScreen().name).toBe(FULL_CHARACTER.name);
     await openList();
-    expect(listed()).toEqual(["Kael", FULL_CHARACTER.name, "Mira"]);
+    expect(listedNames()).toEqual(["Kael", FULL_CHARACTER.name, "Mira"]);
   });
 
   it("adds a character on an insecure origin, which has no crypto.randomUUID", async () => {
@@ -157,18 +147,6 @@ describe("the list of characters", () => {
     expect(onScreen().name).toBe("Kael");
     expect(app.ctx.characterStore.get().tier).toBe(5);
     expect(find("save-indicator")?.textContent).toContain(t("autoSave.storageFull"));
-  });
-
-  it("offers Import only while the latest version is on screen", async () => {
-    await openList();
-    expect(find("import-button")).toHaveProperty("disabled", false);
-    find("characters-close")!.click();
-
-    find("version-nav-backward")!.click();
-    await vi.waitFor(() => expect(find("version-warning-banner")).not.toBeNull());
-    await openList();
-
-    expect(find("import-button")).toHaveProperty("disabled", true);
   });
 
   it("exports a character as it is stored, whatever this tab holds", async () => {
