@@ -25,6 +25,27 @@ All features listed below have full BDD test coverage and are verified working.
   - Proper data-testid attributes for testing
   - Migrated from E2E to unit tests (see "Testing Notes" below)
 
+#### Multiple Characters
+
+- **Characters List** ([multiple-characters.feature](../tests/e2e/features/multiple-characters.feature))
+  - Every character with portrait, name and summary, sorted by name; the header
+    keeps **Characters** and **Export**
+  - New, Add example and Import add a character instead of replacing one
+  - Each character has its own version history, undo and Quick Export file
+  - The app opens on the tab's own character, else the last one used on this device
+  - Upgrading moves no data: the character from before is the first in the list
+- **Deleting a Character** ([multiple-characters.feature](../tests/e2e/features/multiple-characters.feature))
+  - **Delete**, **Export, then delete** (always a download) or **Cancel**; the
+    history goes too, and there is no undo
+  - Another tab that shows the character opens the next one and says why
+- **Files with Several Characters** ([character-files.feature](../tests/e2e/features/character-files.feature))
+  - **Export all** saves every character in one file, which Import reads
+  - For a name that exists, Import asks to replace that character or add a copy;
+    a replaced one keeps its history, so the import can be undone
+  - Cancelling at any question imports nothing
+- **One Layout for All**: the arrangement of the sheet is shared by all characters
+  ([why this is a boundary](./ARCHITECTURE.md#7-the-layout-boundary))
+
 #### Basic Information Editing
 
 - **Basic Info Editing** ([basic-info-editing.feature](../tests/e2e/features/basic-info-editing.feature))
@@ -267,9 +288,9 @@ All features listed below have full BDD test coverage and are verified working.
   - Browser download dialog
 
 - **Character File Import** ([character-file-import.feature](../tests/e2e/features/character-file-import.feature))
-  - Import character from JSON file
+  - Import adds the character from the file, or replaces one of the same name
+    (see [Files with Several Characters](#multiple-characters))
   - Data validation on import
-  - Replace current character data
 
 - **Layout Choice on Import** ([import-layout-choice.feature](../tests/e2e/features/import-layout-choice.feature))
   - The character is imported right away; when the file's section arrangement
