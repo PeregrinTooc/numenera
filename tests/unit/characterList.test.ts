@@ -159,18 +159,6 @@ describe("the list of characters", () => {
     expect(find("save-indicator")?.textContent).toContain(t("autoSave.storageFull"));
   });
 
-  it("offers Import only while the latest version is on screen", async () => {
-    await openList();
-    expect(find("import-button")).toHaveProperty("disabled", false);
-    find("characters-close")!.click();
-
-    find("version-nav-backward")!.click();
-    await vi.waitFor(() => expect(find("version-warning-banner")).not.toBeNull());
-    await openList();
-
-    expect(find("import-button")).toHaveProperty("disabled", true);
-  });
-
   it("exports a character as it is stored, whatever this tab holds", async () => {
     const { downloads, contentOf } = setupDownloadTest();
     await openList();

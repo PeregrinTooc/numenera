@@ -9,6 +9,7 @@ import {
   knownSectionColumns,
 } from "@/types/sectionColumns";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
+import { isRecord } from "@/utils/typeGuards";
 import { UserFacingError } from "@/utils/UserFacingError";
 import { t } from "@/i18n/index";
 import type { LayoutStore } from "./layoutStore";
@@ -22,10 +23,13 @@ export interface CharacterFileEntry {
 }
 
 export interface ImportResult {
-  character: Character;
+  /** At least one, in the order of the file. */
+  characters: Character[];
+  /** How many more the file names that hold nothing a character can be read from. */
+  unreadableCount: number;
   warnings: string[];
+  /** The arrangement of the sheet that came with the first character. */
   layout?: Layout;
-  hasLayoutDifference: boolean;
   sectionColumns?: SectionColumns;
 }
 
@@ -43,7 +47,6 @@ function serialize(content: object, now: number): string {
   return JSON.stringify({ ...header, ...content }, null, 2);
 }
 
-/** Parse the file text into the top-level file object that carries the character. */
 function parseFileJson(text: string): Record<string, unknown> {
   let data: unknown;
   try {
@@ -52,15 +55,17 @@ function parseFileJson(text: string): Record<string, unknown> {
     throw new UserFacingError("errors.invalidJson", { cause: error });
   }
 
-  if (data === null || typeof data !== "object") {
-    throw new UserFacingError("errors.invalidData");
-  }
+  if (!isRecord(data)) throw new UserFacingError("errors.invalidData");
+  return data;
+}
 
-  const fileData = data as Record<string, unknown>;
-  if (!fileData.character) {
-    throw new UserFacingError("errors.noCharacterData");
-  }
-  return fileData;
+/** The content per character: a file for one is laid out like an entry itself. */
+function entriesOf(fileData: Record<string, unknown>): unknown[] {
+  return Array.isArray(fileData.characters) ? fileData.characters : [fileData];
+}
+
+function holdsCharacter(entry: unknown): entry is Record<string, unknown> {
+  return isRecord(entry) && isRecord(entry.character);
 }
 
 /** Warn about a schema mismatch but don't reject the file. */
@@ -75,21 +80,20 @@ function checkSchemaVersion(fileData: Record<string, unknown>, warnings: string[
   }
 }
 
-/** The file's layout, if present and valid. */
-function importLayout(fileData: Record<string, unknown>, warnings: string[]): Layout | undefined {
-  if (!fileData.layout || !Array.isArray(fileData.layout)) return undefined;
-  if (!isValidLayout(fileData.layout)) {
+/** The entry's layout, if present and valid. */
+function importLayout(entry: Record<string, unknown>, warnings: string[]): Layout | undefined {
+  if (!entry.layout || !Array.isArray(entry.layout)) return undefined;
+  if (!isValidLayout(entry.layout)) {
     warnings.push(t("fileOperations.invalidLayout"));
     return undefined;
   }
-  return fileData.layout;
+  return entry.layout;
 }
 
-/** Whether using the file's layout and column choices would change the sheet. */
-function layoutDiffers(
+/** Whether using the imported layout and column choices would change the sheet. */
+export function layoutDiffers(
   current: LayoutStore,
-  layout?: Layout,
-  sectionColumns?: SectionColumns
+  { layout, sectionColumns }: ImportResult
 ): boolean {
   const arrangementDiffers =
     layout !== undefined && JSON.stringify(layout) !== JSON.stringify(current.loadLayout());
@@ -99,38 +103,38 @@ function layoutDiffers(
   return arrangementDiffers || columnsDiffer;
 }
 
-/** The file's valid column choices, if present, with a warning when any were dropped. */
+/** The entry's valid column choices, if present, with a warning when any were dropped. */
 function importSectionColumns(
-  fileData: Record<string, unknown>,
+  entry: Record<string, unknown>,
   warnings: string[]
 ): SectionColumns | undefined {
-  if (fileData.sectionColumns === undefined) return undefined;
-  if (!isValidSectionColumns(fileData.sectionColumns)) {
+  if (entry.sectionColumns === undefined) return undefined;
+  if (!isValidSectionColumns(entry.sectionColumns)) {
     warnings.push(t("fileOperations.invalidSectionColumns"));
   }
-  return knownSectionColumns(fileData.sectionColumns);
+  return knownSectionColumns(entry.sectionColumns);
 }
 
-/**
- * @throws Error only for completely invalid JSON or missing character data
- */
-export function parseCharacterFile(text: string, layoutStore: LayoutStore): ImportResult {
+/** @throws UserFacingError when the file holds no character at all */
+export function parseCharacterFile(text: string): ImportResult {
   const fileData = parseFileJson(text);
+  const entries = entriesOf(fileData);
+  const readable = entries.filter(holdsCharacter);
+  if (readable.length === 0) throw new UserFacingError("errors.noCharacterData");
 
-  const schemaWarnings: string[] = [];
-  checkSchemaVersion(fileData, schemaWarnings);
-
-  const sanitizeResult = sanitizeCharacter(fileData.character);
-
-  const warnings = [...schemaWarnings, ...sanitizeResult.warnings];
-  const layout = importLayout(fileData, warnings);
-  const sectionColumns = importSectionColumns(fileData, warnings);
+  const warnings: string[] = [];
+  checkSchemaVersion(fileData, warnings);
+  const characters = readable.map((entry) => {
+    const sanitized = sanitizeCharacter(entry.character);
+    warnings.push(...sanitized.warnings);
+    return sanitized.character;
+  });
 
   return {
-    character: sanitizeResult.character,
+    characters,
+    unreadableCount: entries.length - readable.length,
     warnings,
-    layout,
-    hasLayoutDifference: layoutDiffers(layoutStore, layout, sectionColumns),
-    sectionColumns,
+    layout: importLayout(readable[0], warnings),
+    sectionColumns: importSectionColumns(readable[0], warnings),
   };
 }

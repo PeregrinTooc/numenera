@@ -18,7 +18,6 @@ describe("the Characters dialog", () => {
     const config: CharactersModalConfig = {
       characters: [KAEL, MIRA, UNNAMED],
       openId: "kael",
-      canImport: true,
       onOpen: vi.fn(),
       onExport: vi.fn(),
       onNew: vi.fn(),

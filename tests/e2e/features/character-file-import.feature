@@ -19,7 +19,7 @@ Feature: Character File Import
         Then the character "Test Hero" should still be displayed
         And all of the character's entries and notes are shown
 
-    Scenario: Import replaces current character
+    Scenario: An imported character is shown without anything of the one before
         Given I have loaded the sample character
         When I import a valid character file "another-hero.numenera"
         Then the character "Another Hero" should be displayed

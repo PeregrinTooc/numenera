@@ -15,7 +15,6 @@ export interface ListedCharacter extends Character {
 export interface CharactersModalConfig {
   characters: ListedCharacter[];
   openId: CharacterId;
-  canImport: boolean;
   onOpen: (id: CharacterId) => void;
   onExport: (id: CharacterId) => void;
   onNew: () => void;
@@ -163,15 +162,13 @@ export class CharactersModal extends ModalBehavior {
   }
 
   private renderFooter(): TemplateResult {
-    const { canImport, onNew, onImport, onAddExample } = this.config;
+    const { onNew, onImport, onAddExample } = this.config;
     return html`
       <div class="characters-modal-footer">
         <button class="characters-primary" data-testid="new-button" @click=${onNew}>
           ${t("characters.new")}
         </button>
-        <button data-testid="import-button" ?disabled=${!canImport} @click=${onImport}>
-          ${t("characters.import")}
-        </button>
+        <button data-testid="import-button" @click=${onImport}>${t("characters.import")}</button>
         <button data-testid="load-button" @click=${onAddExample}>
           ${t("characters.addExample")}
         </button>
@@ -216,6 +213,6 @@ function renderIntroduction(character: ListedCharacter, isOpen: boolean): Templa
   `;
 }
 
-function shownName(name: string): string {
+export function shownName(name: string): string {
   return name.trim() || t("characters.unnamed");
 }

@@ -1,6 +1,5 @@
 // Uses File System Access API for Chromium browsers, falls back to input element for others
 
-import type { LayoutStore } from "./layoutStore";
 import { t } from "@/i18n/index";
 import { UserFacingError } from "@/utils/UserFacingError";
 import { parseCharacterFile, type ImportResult } from "./characterFile";
@@ -16,10 +15,10 @@ export function characterFileTypes(): FilePickerAcceptType[] {
 }
 
 /**
- * @returns Import result with character and warnings, or null if user cancels
- * @throws Error only for invalid JSON or missing character data
+ * @returns What the file the user picks holds, or null if they cancel
+ * @throws UserFacingError when it holds no character at all
  */
-async function importWithFileSystemAPI(layoutStore: LayoutStore): Promise<ImportResult | null> {
+async function importWithFileSystemAPI(): Promise<ImportResult | null> {
   try {
     if (!window.showOpenFilePicker) {
       throw new UserFacingError("errors.fileSystemUnavailable");
@@ -32,7 +31,7 @@ async function importWithFileSystemAPI(layoutStore: LayoutStore): Promise<Import
     const file = await fileHandle.getFile();
     const text = await file.text();
 
-    return parseCharacterFile(text, layoutStore);
+    return parseCharacterFile(text);
   } catch (error: unknown) {
     if (error instanceof DOMException && error.name === "AbortError") {
       return null;
@@ -43,10 +42,10 @@ async function importWithFileSystemAPI(layoutStore: LayoutStore): Promise<Import
 }
 
 /**
- * @returns Import result with character and warnings, or null if user cancels
- * @throws Error only for invalid JSON or missing character data
+ * @returns What the file the user picks holds, or null if they cancel
+ * @throws UserFacingError when it holds no character at all
  */
-async function importWithInputElement(layoutStore: LayoutStore): Promise<ImportResult | null> {
+async function importWithInputElement(): Promise<ImportResult | null> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -65,7 +64,7 @@ async function importWithInputElement(layoutStore: LayoutStore): Promise<ImportR
 
       try {
         const text = await file.text();
-        const result = parseCharacterFile(text, layoutStore);
+        const result = parseCharacterFile(text);
         resolve(result);
       } catch (error) {
         reject(error);
@@ -83,15 +82,13 @@ async function importWithInputElement(layoutStore: LayoutStore): Promise<ImportR
 }
 
 /**
- * @returns Import result with character and warnings, or null if user cancels
- * @throws Error only for invalid JSON or missing character data
+ * @returns What the file the user picks holds, or null if they cancel
+ * @throws UserFacingError when it holds no character at all
  */
-export async function importCharacterFromFile(
-  layoutStore: LayoutStore
-): Promise<ImportResult | null> {
+export async function importCharactersFromFile(): Promise<ImportResult | null> {
   if ("showOpenFilePicker" in window) {
-    return await importWithFileSystemAPI(layoutStore);
+    return await importWithFileSystemAPI();
   } else {
-    return await importWithInputElement(layoutStore);
+    return await importWithInputElement();
   }
 }

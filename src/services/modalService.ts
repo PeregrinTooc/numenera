@@ -1,11 +1,18 @@
 import { render } from "lit-html";
-import { CharactersModal, type CharactersModalConfig } from "@/components/CharactersModal";
+import {
+  CharactersModal,
+  type CharactersModalConfig,
+  type ListedCharacter,
+} from "@/components/CharactersModal";
 import { EditFieldModal } from "@/components/EditFieldModal";
+import { ImportChoiceModal } from "@/components/ImportChoiceModal";
 import { UnreadableCharacterModal } from "@/components/UnreadableCharacterModal";
 import { LayoutChoiceModal } from "@/components/LayoutChoiceModal";
 import { PortraitDisplayModal } from "@/components/PortraitDisplayModal";
 import { FieldType } from "@/utils/fieldValidation";
 import { ModalContainer } from "@/services/modalContainer";
+import type { CharacterId } from "@/storage/characterId";
+import type { Character } from "@/types/character";
 import type { VersionHistoryService } from "./versionHistoryService.js";
 import { getVersionHistoryService } from "./versionHistoryServiceAccess.js";
 
@@ -15,6 +22,11 @@ export interface ModalConfig {
   onConfirm: (newValue: string | number) => void;
   onCancel?: () => void;
   versionHistoryService?: VersionHistoryService;
+}
+
+/** What to do with an imported character whose name exists: `replaces` is null to add it. */
+export interface ImportAnswer {
+  replaces: CharacterId | null;
 }
 
 /** Wraps a choice's handler so the modal closes once it has run. */
@@ -100,6 +112,36 @@ export class ModalService {
 
     render(modal.render(), container.getElement());
     container.focusElement('[data-testid="keep-current-layout"]');
+  }
+
+  /**
+   * Asks what to do with `imported`, whose name the characters `existing` have already.
+   * Resolves to null when the user cancels the import; the focus then returns to where it was.
+   */
+  static askHowToImport(
+    imported: Character,
+    existing: ListedCharacter[]
+  ): Promise<ImportAnswer | null> {
+    const container = new ModalContainer();
+    const focusedBefore = document.activeElement as HTMLElement | null;
+
+    return new Promise((resolve) => {
+      const answer = (given: ImportAnswer | null): void => {
+        container.remove();
+        focusedBefore?.focus();
+        resolve(given);
+      };
+      const modal = new ImportChoiceModal({
+        imported,
+        existing,
+        onReplace: (id) => answer({ replaces: id }),
+        onAddCopy: () => answer({ replaces: null }),
+        onCancel: () => answer(null),
+      });
+
+      render(modal.render(), container.getElement());
+      container.focusElement('[data-testid="import-add-copy"]');
+    });
   }
 
   /** Opens the Characters list, which stays until the returned function closes it. */

@@ -9,19 +9,16 @@ Feature: Files for several characters
 
     # Importing one character
 
-    @wip
     Scenario: A character I do not have yet is added
         When I import a character file for "Test Hero"
         Then the character "Test Hero" should be displayed
         When I open my characters
         Then my characters are listed as "Kael", "Mira" and "Test Hero"
 
-    @wip
     Scenario: A name I already have asks what to do
         When I import a character file for "Mira" with tier 5
         Then I am asked whether to replace "Mira" or add a copy
 
-    @wip
     Scenario: Replacing continues the character's history
         Given "Mira" has a history of 2 versions
         When I import a character file for "Mira" with tier 5
@@ -32,7 +29,6 @@ Feature: Files for several characters
         When I open my characters
         Then my characters are listed as "Kael" and "Mira"
 
-    @wip
     Scenario: Adding a copy leaves my character alone
         Given "Mira" is a tier 1 character
         When I import a character file for "Mira" with tier 5
@@ -40,7 +36,6 @@ Feature: Files for several characters
         Then my character sheet shows my tier as 5
         And I have 2 characters named "Mira", of tier 1 and tier 5
 
-    @wip
     Scenario: Escape imports nothing
         When I import a character file for "Mira" with tier 5
         And I press the Escape key
@@ -71,7 +66,6 @@ Feature: Files for several characters
         Then my characters there include "Kael" and "Mira"
         And "Mira" has the portrait there
 
-    @wip
     Scenario: Only the names I already have are asked about
         Given I have a file holding the characters "Mira" and "Test Hero"
         When I import that file
@@ -80,7 +74,6 @@ Feature: Files for several characters
         And I open my characters
         Then my characters are listed as "Kael", "Mira" and "Test Hero"
 
-    @wip
     Scenario: Escape imports nothing from a file with several characters
         Given "Mira" is a tier 1 "Clever" "Nano" who "Talks to Machines"
         And I have a file holding the characters "Mira" and "Test Hero"

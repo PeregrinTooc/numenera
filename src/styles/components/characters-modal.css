@@ -230,13 +230,8 @@
   text-transform: uppercase;
 }
 
-.characters-modal-footer button:hover:not(:disabled) {
+.characters-modal-footer button:hover {
   background: #e5d4be;
-}
-
-.characters-modal-footer button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .characters-modal-footer .characters-primary {
@@ -245,7 +240,7 @@
   color: white;
 }
 
-.characters-modal-footer .characters-primary:hover:not(:disabled) {
+.characters-modal-footer .characters-primary:hover {
   background: #5c2d0c;
 }
 

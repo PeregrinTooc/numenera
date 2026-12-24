@@ -419,6 +419,13 @@
     "discard": "Discard",
     "later": "Ask me later"
   },
+  "importChoice": {
+    "title": "You already have a character named {{name}}",
+    "message": "The file holds: {{summary}}",
+    "replace": "Replace {{name}}",
+    "addCopy": "Add as a copy",
+    "cancel": "Cancel import"
+  },
   "layoutChoice": {
     "title": "Use the imported layout?",
     "message": "The imported file arranges the sections differently from your sheet. The character has been imported either way.",
@@ -450,6 +457,7 @@
   "errors": {
     "noRememberedLocation": "No remembered location for Quick Export",
     "permissionDenied": "Unable to save file. Permission denied.",
+    "openCharacterNotSaved": "The open character could not be saved. The browser's storage may be full.",
     "diskFull": "Unable to save file. Disk full.",
     "invalidJson": "Invalid JSON in file",
     "invalidData": "File does not contain valid data",
@@ -463,6 +471,9 @@
     "saveFailed": "Failed to save file: {{reason}}",
     "importNote": "Note: {{warning}}",
     "importAdjustments": "Note: {{count}} adjustments were made during import. Check console for details.",
+    "importEntriesLeftOut_one": "{{count}} character in the file could not be read and was left out.",
+    "importEntriesLeftOut_other": "{{count}} characters in the file could not be read and were left out.",
+    "importNotSaved": "Not everything was imported, as the browser's storage may be full. Could not be saved: {{names}}",
     "schemaMismatch": "File has different schema version ({{fileVersion}}), current version is {{currentVersion}}. Data may have been adjusted.",
     "invalidLayout": "Imported file contains invalid layout configuration. Using current layout.",
     "invalidSectionColumns": "Some column choices in the imported file could not be used and were ignored.",
