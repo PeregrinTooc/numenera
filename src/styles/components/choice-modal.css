@@ -10,6 +10,13 @@
   margin: 0;
 }
 
+.choice-modal-progress {
+  font-family: var(--font-serif);
+  color: #2c1810;
+  text-align: center;
+  margin: 0 0 8px;
+}
+
 .choice-modal-buttons {
   display: flex;
   flex-direction: column;

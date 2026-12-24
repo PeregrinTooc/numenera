@@ -414,7 +414,8 @@
   },
   "unreadableCharacter": {
     "title": "Saved character could not be read",
-    "message": "Your saved character could not be read, so a default character was loaded. A copy of the unreadable data was kept.",
+    "message": "A saved character could not be read, so it is not in your list. A copy of its data was kept.",
+    "progress": "{{current}} of {{total}}",
     "download": "Download",
     "discard": "Discard",
     "later": "Ask me later"

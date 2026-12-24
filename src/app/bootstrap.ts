@@ -1,17 +1,11 @@
-import {
-  loadCorruptedCharacterBackups,
-  deleteCorruptedCharacterBackup,
-} from "@/storage/storageFactory";
-import { ModalService } from "@/services/modalService";
-import { downloadTextFile } from "@/utils/downloadFile";
 import { initI18n, onLanguageChanged } from "@/i18n/index";
+import { askAboutUnreadableCharacters } from "./askAboutUnreadable";
 import { registerAppEventListeners } from "./appEvents";
 import { registerConflictDetection } from "./conflictDetection";
 import { hideContinuingNotice } from "./continuingNotice";
 import { openInitialCharacter } from "./initialCharacter";
 import { installTestHooks, markBootComplete } from "./testHooks";
 import { registerUndoRedoShortcuts } from "./undoRedo";
-import { offerUnreadableBackup } from "./unreadableCharacter";
 import type { AppContext } from "./appContext";
 
 /**
@@ -35,18 +29,6 @@ function registerLanguageChangeRender(ctx: AppContext): void {
   });
 }
 
-/** While a kept copy of unreadable data exists, ask what to do with it on every load. */
-async function offerKeptUnreadableBackup(ctx: AppContext): Promise<void> {
-  await offerUnreadableBackup({
-    loadBackup: async () => (await loadCorruptedCharacterBackups())[0],
-    deleteBackup: deleteCorruptedCharacterBackup,
-    download: (filename, content) =>
-      downloadTextFile(filename, content, "application/json", ctx.clock),
-    showChoice: (handlers) => ModalService.openUnreadableCharacterModal(handlers),
-    now: () => new Date(ctx.clock.now()),
-  });
-}
-
 /** Boot sequence, run on DOMContentLoaded. */
 export async function bootstrap(ctx: AppContext): Promise<void> {
   registerUnloadFlush(ctx);
@@ -59,7 +41,7 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
 
   await openInitialCharacter(ctx);
   installTestHooks(ctx);
-  await offerKeptUnreadableBackup(ctx);
+  await askAboutUnreadableCharacters(ctx);
   registerConflictDetection(ctx);
   registerUndoRedoShortcuts(ctx);
   markBootComplete();

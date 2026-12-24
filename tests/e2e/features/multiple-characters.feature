@@ -165,7 +165,6 @@ Feature: Keeping several characters
 
     # Damaged data
 
-    @wip
     Scenario: A damaged character does not take the others with it
         Given the stored data of "Mira" is the unreadable text "garbled save"
         When I reload the page
@@ -173,7 +172,6 @@ Feature: Keeping several characters
         And I should be asked what to do with the unreadable character
         And the kept unreadable data should be "garbled save"
 
-    @wip
     Scenario: Two damaged characters are both kept
         Given the stored data of "Kael" is the unreadable text "garbled Kael"
         And the stored data of "Mira" is the unreadable text "garbled Mira"

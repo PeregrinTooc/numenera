@@ -414,7 +414,8 @@
   },
   "unreadableCharacter": {
     "title": "Gespeicherter Charakter nicht lesbar",
-    "message": "Dein gespeicherter Charakter konnte nicht gelesen werden, deshalb wurde ein Standardcharakter geladen. Eine Kopie der unlesbaren Daten wurde aufbewahrt.",
+    "message": "Ein gespeicherter Charakter konnte nicht gelesen werden und fehlt deshalb in deiner Liste. Eine Kopie seiner Daten wurde aufbewahrt.",
+    "progress": "{{current}} von {{total}}",
     "download": "Herunterladen",
     "discard": "Verwerfen",
     "later": "Später erinnern"

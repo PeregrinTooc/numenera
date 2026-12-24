@@ -56,6 +56,8 @@ is a UUID and adds a suffix:
 | Version history database          | `numenera-version-history-db`          | `numenera-version-history-db-<uuid>`          |
 | Export file handle                | `lastExportFileHandle`                 | `lastExportFileHandle:<uuid>`                 |
 
+- A character that is damaged again while a copy of it is kept gets one more copy, with a
+  number behind its id: `unreadable-backup:current-2`.
 - The list of characters is derived from the stored keys. Keep no separate index: it
   could disagree with them.
 - Do not raise a database version: a tab still running an older app blocks the

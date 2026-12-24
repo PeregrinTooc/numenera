@@ -1,7 +1,10 @@
 import { render } from "lit-html";
 import { CharactersModal, type CharactersModalConfig } from "@/components/CharactersModal";
 import { EditFieldModal } from "@/components/EditFieldModal";
-import { UnreadableCharacterModal } from "@/components/UnreadableCharacterModal";
+import {
+  UnreadableCharacterModal,
+  type UnreadableCharacterModalConfig,
+} from "@/components/UnreadableCharacterModal";
 import { LayoutChoiceModal } from "@/components/LayoutChoiceModal";
 import { PortraitDisplayModal } from "@/components/PortraitDisplayModal";
 import { FieldType } from "@/utils/fieldValidation";
@@ -67,18 +70,15 @@ export class ModalService {
    * Opens the modal offering a kept copy of an unreadable character.
    * Every choice closes it; the handlers decide what happens to the data.
    */
-  static openUnreadableCharacterModal(handlers: {
-    onDownload: () => void;
-    onDiscard: () => void;
-    onLater: () => void;
-  }): void {
+  static openUnreadableCharacterModal(config: UnreadableCharacterModalConfig): void {
     const container = new ModalContainer();
     const closeAfter = closingAfter(container);
 
     const modal = new UnreadableCharacterModal({
-      onDownload: closeAfter(handlers.onDownload),
-      onDiscard: closeAfter(handlers.onDiscard),
-      onLater: closeAfter(handlers.onLater),
+      progress: config.progress,
+      onDownload: closeAfter(config.onDownload),
+      onDiscard: closeAfter(config.onDiscard),
+      onLater: closeAfter(config.onLater),
     });
 
     render(modal.render(), container.getElement());

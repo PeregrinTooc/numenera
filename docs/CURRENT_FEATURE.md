@@ -124,7 +124,8 @@ import of several characters the first one opens, and its layout is the one offe
    would write one character into another's file.
 3. **One unreadable copy.** A second damaged character would overwrite the first.
    A damaged character is set aside and leaves the list; the example character
-   takes its place only when no other character is left, as today.
+   takes its place only when no other character is left, as today. A copy that is still
+   kept is never replaced: the same character damaged again gets a further copy.
 
 ## Steps
 
