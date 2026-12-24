@@ -29,3 +29,10 @@ Feature: Character File Import
     Scenario: Out-of-range values in an imported file are adjusted
         When I import a character file with tier 9
         Then the tier should have been adjusted to "6"
+
+    Scenario: A character with a damaged entry is repaired and opens again next time
+        When I import a character file with an attack that has no modifier
+        Then the alert should read "Note: Missing field 'attacks[0].modifier' - using default value"
+        And the character "Test Hero" should be displayed
+        When I reload the page
+        Then the character "Test Hero" should still be displayed

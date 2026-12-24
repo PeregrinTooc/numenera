@@ -21,6 +21,15 @@ export class CharacterImportDsl {
     );
   }
 
+  async importsCharacterWithIncompleteAttack(): Promise<void> {
+    const character = IMPORTABLE_CHARACTERS["test-hero.numenera"];
+    const attacks = character.attacks.map(({ modifier: _modifier, ...attack }) => attack);
+    this.alert = await this.imports.importFileExpectingAlert(
+      "test-hero.numenera",
+      numeneraFile({ ...character, attacks })
+    );
+  }
+
   async importsCharacterFile(filename: string): Promise<void> {
     const character = IMPORTABLE_CHARACTERS[filename];
     if (character === undefined) throw new Error(`No importable character for ${filename}`);
