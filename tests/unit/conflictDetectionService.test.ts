@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { DEFAULT_START_MS, ManualClock } from "@/services/manualClock";
-import { ConflictDetectionService, type ConflictDetail } from "@/services/conflictDetectionService";
+import {
+  ConflictDetectionService,
+  RecordedState,
+  type ConflictDetail,
+} from "@/services/conflictDetectionService";
 import { generateETag } from "@/utils/etag";
 import { createTestCharacter } from "../factories/character";
 import {
@@ -13,6 +17,7 @@ describe("ConflictDetectionService", () => {
   let restoreBroadcastChannel: () => void;
   let conflicts: ConflictDetail[];
   let unrecordedChanges: boolean;
+  let recordedState: RecordedState;
   const onConflict = (event: Event): void => {
     conflicts.push((event as CustomEvent<ConflictDetail>).detail);
   };
@@ -22,6 +27,7 @@ describe("ConflictDetectionService", () => {
     restoreBroadcastChannel = installMockBroadcastChannel();
     conflicts = [];
     unrecordedChanges = false;
+    recordedState = new RecordedState("own-etag", () => unrecordedChanges);
     window.addEventListener("version-conflict", onConflict);
   });
 
@@ -32,7 +38,7 @@ describe("ConflictDetectionService", () => {
   });
 
   function openService(): { service: ConflictDetectionService; channel: MockBroadcastChannel } {
-    const service = new ConflictDetectionService(clock, () => unrecordedChanges);
+    const service = new ConflictDetectionService(clock, () => recordedState);
     return { service, channel: MockBroadcastChannel.latest() };
   }
 
@@ -100,7 +106,7 @@ describe("ConflictDetectionService", () => {
     it("raises no conflict when another tab saves the character this tab holds", async () => {
       const { service, channel } = openService();
       const held = createTestCharacter({ name: "Held" });
-      await service.setCurrentEtag(held);
+      recordedState.etag = await generateETag(held);
 
       unrecordedChanges = true;
       otherTabSavesVersion(channel, await generateETag(held));
@@ -143,7 +149,6 @@ describe("ConflictDetectionService", () => {
     it("raises no conflict when another tab saves the character this tab saved last", async () => {
       const { service, channel } = openService();
       const saved = createTestCharacter({ name: "Saved" });
-      await service.setCurrentEtag(createTestCharacter({ name: "Original" }));
       await service.notifyVersionSaved(saved);
 
       unrecordedChanges = true;
@@ -153,9 +158,8 @@ describe("ConflictDetectionService", () => {
       service.close();
     });
 
-    it("reports the remote save time when editing starts after a remote save", async () => {
+    it("reports the remote save time when editing starts after a remote save", () => {
       const { service, channel } = openService();
-      await service.setCurrentEtag(createTestCharacter({ name: "Original" }));
       otherTabSavesVersion(channel);
       clock.advance(60_000);
 
@@ -164,6 +168,33 @@ describe("ConflictDetectionService", () => {
 
       expect(conflicts).toHaveLength(1);
       expect(conflicts[0].remoteTimestamp).toBe(DEFAULT_START_MS);
+      service.close();
+    });
+  });
+
+  describe("another character is opened", () => {
+    it("raises no conflict over a version recorded of the character left", () => {
+      const { service, channel } = openService();
+      otherTabSavesVersion(channel);
+
+      recordedState = new RecordedState("next-etag", () => true);
+      service.checkForStaleState();
+
+      expect(conflicts).toHaveLength(0);
+      service.close();
+    });
+
+    it("keeps a save still being announced with the character it was made for", async () => {
+      const { service } = openService();
+      const left = recordedState;
+      const saved = createTestCharacter({ name: "Saved" });
+
+      const announced = service.notifyVersionSaved(saved);
+      recordedState = new RecordedState("next-etag", () => false);
+      await announced;
+
+      expect(left.etag).toBe(await generateETag(saved));
+      expect(recordedState.etag).toBe("next-etag");
       service.close();
     });
   });
