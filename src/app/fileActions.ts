@@ -1,5 +1,6 @@
 import type { CharacterId } from "@/storage/characterId";
-import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
+import type { ImportResult } from "@/storage/characterFile";
+import { importCharacterFromFile } from "@/storage/fileStorage";
 import { ModalService } from "@/services/modalService";
 import { t } from "@/i18n/index";
 import { describeError } from "@/utils/describeError";
