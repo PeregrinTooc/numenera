@@ -1,12 +1,28 @@
 import { expect, type Page } from "@playwright/test";
+import type { ConflictMessage } from "@/services/crossTabChannel";
 import { waitForInitialVersionSaved } from "./app-ready.js";
 import { BASE_URL } from "./serverUrl.js";
 
-/** A second tab on the same character, and what this tab says about its changes. */
+const CHANNEL = "numenera-character-sync";
+const VERSION_RECORDED: ConflictMessage["type"] = "version-saved";
+
+declare global {
+  interface Window {
+    __versionHeard?: Promise<void>;
+  }
+}
+
+/** A second tab in the same browser, and what this tab says about what is done there. */
 export interface TabConflictDriver {
   openOtherTab(): Promise<Page>;
   expectConflictWarning(shown: boolean): Promise<void>;
   expectNewerVersionOffered(): Promise<void>;
+  expectNoNewerVersionOffered(): Promise<void>;
+  expectDeletionNotice(name: string): Promise<void>;
+  /** Runs `record` in the other tab and waits until its message about a version has reached this one. */
+  untilRecordedVersionHeard(record: () => Promise<void>): Promise<void>;
+  /** Runs `action` the way a person works in another tab: this one is hidden meanwhile. */
+  whileHidden(action: () => Promise<void>): Promise<void>;
 }
 
 export class PlaywrightTabConflictDriver implements TabConflictDriver {
@@ -25,5 +41,49 @@ export class PlaywrightTabConflictDriver implements TabConflictDriver {
 
   async expectNewerVersionOffered(): Promise<void> {
     await expect(this.page.getByTestId("newer-version-banner")).toBeVisible();
+  }
+
+  async expectNoNewerVersionOffered(): Promise<void> {
+    await expect(this.page.getByTestId("newer-version-banner")).toHaveCount(0);
+  }
+
+  async expectDeletionNotice(name: string): Promise<void> {
+    await expect(this.page.getByTestId("character-deleted-notice")).toContainText(name);
+  }
+
+  // Within a page, a message reaches the channel opened first, which is the app's, before this one.
+  async untilRecordedVersionHeard(record: () => Promise<void>): Promise<void> {
+    await this.page.evaluate(
+      ({ name, type }) => {
+        window.__versionHeard = new Promise((resolve) => {
+          const channel = new window.BroadcastChannel(name);
+          channel.onmessage = ({ data }: { data: ConflictMessage }) => {
+            if (data.type !== type) return;
+            channel.close();
+            resolve();
+          };
+        });
+      },
+      { name: CHANNEL, type: VERSION_RECORDED }
+    );
+    await record();
+    await this.page.evaluate(() => window.__versionHeard);
+  }
+
+  async whileHidden(action: () => Promise<void>): Promise<void> {
+    await this.turnVisibility("hidden");
+    await action();
+    await this.turnVisibility("visible");
+  }
+
+  // Playwright keeps every page visible, whichever tab is in front.
+  private async turnVisibility(state: "hidden" | "visible"): Promise<void> {
+    await this.page.evaluate((visibilityState) => {
+      Object.defineProperties(document, {
+        visibilityState: { configurable: true, value: visibilityState },
+        hidden: { configurable: true, value: visibilityState === "hidden" },
+      });
+      document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    }, state);
   }
 }

@@ -5,6 +5,21 @@ Given("my character is open in another tab", async function (this: CustomWorld) 
   await this.tabConflict.opensOtherTab();
 });
 
+Given("{string} is open in another tab", async function (this: CustomWorld, name: string) {
+  await this.tabConflict.opensOtherTabOn(name);
+});
+
+When("{string} is deleted in the other tab", async function (this: CustomWorld, name: string) {
+  await this.tabConflict.deletesInOtherTab(name);
+});
+
+When(
+  "{string} is exported and then deleted in the other tab",
+  async function (this: CustomWorld, name: string) {
+    await this.tabConflict.exportsThenDeletesInOtherTab(name);
+  }
+);
+
 When(
   "a name change to {string} is recorded in the other tab",
   async function (this: CustomWorld, name: string) {
@@ -23,3 +38,18 @@ Then("I am warned about conflicting changes", async function (this: CustomWorld)
 Then("I am not warned about conflicting changes", async function (this: CustomWorld) {
   await this.tabConflict.expectNotWarned();
 });
+
+Then("I am not offered a newer version", async function (this: CustomWorld) {
+  await this.tabConflict.expectNoNewerVersionOffered();
+});
+
+Then("I am told that {string} was deleted", async function (this: CustomWorld, name: string) {
+  await this.tabConflict.expectToldOfDeletion(name);
+});
+
+Then(
+  "the file downloaded there holds {string} with tier {int}",
+  async function (this: CustomWorld, name: string, tier: number) {
+    await this.tabConflict.expectDownloadedInOtherTab(name, tier);
+  }
+);

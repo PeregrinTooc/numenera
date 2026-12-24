@@ -4,20 +4,14 @@ import { IMPORT_FEEDBACK_DELAY_MS } from "@/app/fileActions";
 import { SCHEMA_VERSION } from "@/storage/storageConstants";
 
 /**
- * Imports a file through the app's real import flow: Import button, native
- * <input type="file">, parser and sanitizer.
+ * Clicks the Import button and picks a file in the native <input type="file">.
  *
  * The File System Access picker is removed first so every engine takes the
  * <input type="file"> path (WebKit and Firefox have no picker anyway), which
  * Playwright can answer with its `filechooser` event.
- *
- * The app shows import warnings and the layout prompt a moment after the
- * character appears, so the clock is advanced past that moment once the
- * character is on the sheet. A file with no character has nothing to wait for.
  */
-export async function importFile(
+export async function chooseImportFile(
   page: Page,
-  clock: ClockDriver,
   filename: string,
   content: unknown
 ): Promise<void> {
@@ -34,6 +28,23 @@ export async function importFile(
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(content)),
   });
+}
+
+/**
+ * Imports a file through the app's real import flow: Import button, file
+ * input, parser and sanitizer.
+ *
+ * The app shows import warnings and the layout prompt a moment after the
+ * character appears, so the clock is advanced past that moment once the
+ * character is on the sheet. A file with no character has nothing to wait for.
+ */
+export async function importFile(
+  page: Page,
+  clock: ClockDriver,
+  filename: string,
+  content: unknown
+): Promise<void> {
+  await chooseImportFile(page, filename, content);
 
   const name = importedName(content);
   if (name === undefined) return;
@@ -59,10 +70,14 @@ export function numeneraFile(
   character: unknown,
   schemaVersion: string = SCHEMA_VERSION
 ): Record<string, unknown> {
-  return {
-    version: "1.0",
-    schemaVersion,
-    exportDate: new Date().toISOString(),
-    character,
-  };
+  return { ...fileHeader(schemaVersion), character };
+}
+
+/** A file holding several characters, each entry with what a file for one character holds. */
+export function severalCharactersFile(characters: unknown[]): Record<string, unknown> {
+  return { ...fileHeader(SCHEMA_VERSION), characters };
+}
+
+function fileHeader(schemaVersion: string): Record<string, unknown> {
+  return { version: "1.0", schemaVersion, exportDate: new Date().toISOString() };
 }

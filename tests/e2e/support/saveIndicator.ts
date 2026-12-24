@@ -66,7 +66,8 @@ export class SaveIndicatorDsl {
   }
 
   async expectTimeChanged(): Promise<void> {
-    expect(await this.indicator.text()).not.toBe(this.notedTime);
+    await this.clock.advance(AUTO_SAVE_DEBOUNCE_MS);
+    await expect.poll(() => this.indicator.text()).not.toBe(this.notedTime);
   }
 
   expectSavedExactlyOnce(): void {

@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { STORAGE_KEY } from "@/storage/storageConstants";
+import type { StoredCharactersDriver } from "./storedCharactersDriver.js";
 import type { TestStorageHelper } from "./testStorageHelper.js";
 
 const PROMPT = '[data-testid="unreadable-modal"]';
@@ -18,14 +19,15 @@ export interface UnreadableCharacterDriver {
   expectNoPrompt(): Promise<void>;
   choose(label: string): Promise<void>;
   download(): Promise<DownloadedFile>;
-  keptBackup(): Promise<unknown>;
+  keptBackups(): Promise<unknown[]>;
   expectNoBackupKept(): Promise<void>;
 }
 
 export class PlaywrightUnreadableCharacterDriver implements UnreadableCharacterDriver {
   constructor(
     private page: Page,
-    private storage: TestStorageHelper
+    private storage: TestStorageHelper,
+    private stored: StoredCharactersDriver
   ) {}
 
   async storeText(text: string): Promise<void> {
@@ -63,11 +65,11 @@ export class PlaywrightUnreadableCharacterDriver implements UnreadableCharacterD
     };
   }
 
-  async keptBackup(): Promise<unknown> {
-    return await this.storage.getUnreadableBackup();
+  async keptBackups(): Promise<unknown[]> {
+    return this.stored.unreadableData();
   }
 
   async expectNoBackupKept(): Promise<void> {
-    await expect.poll(() => this.storage.getUnreadableBackup()).toBeNull();
+    await expect.poll(() => this.stored.unreadableData()).toEqual([]);
   }
 }

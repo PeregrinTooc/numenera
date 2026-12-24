@@ -9,6 +9,13 @@ Given(
 );
 
 Given(
+  "the stored data of {string} is the unreadable text {string}",
+  async function (this: CustomWorld, name: string, text: string) {
+    await this.characterSeed.isDamaged(name, text);
+  }
+);
+
+Given(
   "the browser holds the unparseable character text {string}",
   async function (this: CustomWorld, text: string) {
     await this.unreadableCharacter.browserHoldsUnparseableText(text);

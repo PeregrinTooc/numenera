@@ -20,7 +20,7 @@ When(
 );
 
 When("I change my tier to {int}", async function (this: CustomWorld, tier: number) {
-  await this.character.changeBasicInfo("tier", String(tier));
+  await this.character.changeTier(tier);
 });
 
 When("I try to change my {word} to nothing", async function (this: CustomWorld, field: string) {

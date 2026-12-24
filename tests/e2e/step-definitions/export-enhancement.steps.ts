@@ -37,6 +37,10 @@ Then("I should not see an {string} button", async function (this: CustomWorld, b
   await this.fileExport.expectNoButton(buttonText);
 });
 
+Then("I should not see a {string} button", async function (this: CustomWorld, buttonText: string) {
+  await this.fileExport.expectNoButton(buttonText);
+});
+
 Then(
   "I should be asked where to save a file named like {string}",
   async function (this: CustomWorld, nameFragment: string) {

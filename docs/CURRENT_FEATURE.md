@@ -20,7 +20,8 @@ and [`character-files.feature`](../tests/e2e/features/character-files.feature).
   Export all are in the Characters list. The list is sorted by name.
 - Switching saves and records pending edits first, and leaves an old version.
 - Import asks **Replace** or **Add as a copy** for each name that already exists.
-  When several characters share the name, each is offered for replacing.
+  When several characters share the name, each is offered for replacing. Escape
+  cancels the whole import, also of a file with several characters.
 - Deleting removes the character, its history and its remembered export file. There
   is no undo. The confirmation offers **Delete**, **Export, then delete** and
   **Cancel**. If the open character is deleted, the first in the list opens.
