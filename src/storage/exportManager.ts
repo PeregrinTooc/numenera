@@ -1,7 +1,7 @@
 import { downloadTextFile } from "@/utils/downloadFile";
 import type { Clock } from "@/services/clock";
 import type { Character } from "@/types/character";
-import { FIRST_CHARACTER_ID } from "./characterId";
+import type { CharacterId } from "./characterId";
 import { SCHEMA_VERSION } from "./storageConstants";
 import { characterFileTypes, type CharacterFileData } from "./fileStorage";
 import {
@@ -13,11 +13,13 @@ import {
 import type { LayoutStore } from "./layoutStore";
 import { UserFacingError } from "@/utils/UserFacingError";
 
+/** Exports one character and remembers the file it was last saved to. */
 export class ExportManager {
   private fileHandle: FileSystemFileHandle | null = null;
   private initPromise: Promise<void>;
 
   constructor(
+    private readonly characterId: CharacterId,
     private readonly clock: Clock,
     private readonly layoutStore: LayoutStore
   ) {
@@ -27,17 +29,16 @@ export class ExportManager {
     });
   }
 
-  private async ensureInitialized(): Promise<void> {
-    await this.initPromise;
+  /** Resolves once the remembered location has been read from storage. */
+  whenReady(): Promise<void> {
+    return this.initPromise;
   }
 
   supportsFileSystemAccess(): boolean {
     return "showSaveFilePicker" in window;
   }
 
-  /**
-   * Note: This is synchronous for simplicity, but initialization happens async in background
-   */
+  /** False until `whenReady()` has resolved. */
   hasRememberedLocation(): boolean {
     return this.fileHandle !== null;
   }
@@ -49,7 +50,7 @@ export class ExportManager {
    * - Non-Chromium: Traditional download
    */
   async export(character: Character): Promise<void> {
-    await this.ensureInitialized();
+    await this.whenReady();
 
     if (this.supportsFileSystemAccess()) {
       await this.chooseAndRememberLocation(character);
@@ -91,7 +92,7 @@ export class ExportManager {
   clearRememberedLocation(): void {
     this.fileHandle = null;
     localStorage.removeItem(HANDLE_STORAGE_KEY);
-    deleteFileHandle(FIRST_CHARACTER_ID).catch((error) => {
+    deleteFileHandle(this.characterId).catch((error) => {
       console.warn("Failed to delete persisted file handle:", error);
     });
     window.dispatchEvent(new CustomEvent("export-handle-updated"));
@@ -103,7 +104,7 @@ export class ExportManager {
 
     await this.writeToHandle(handle, character);
     this.fileHandle = handle;
-    await persistFileHandle(FIRST_CHARACTER_ID, handle);
+    await persistFileHandle(this.characterId, handle);
 
     window.dispatchEvent(new CustomEvent("export-handle-updated"));
   }
@@ -162,7 +163,7 @@ export class ExportManager {
   }
 
   private async loadPersistedHandle(): Promise<void> {
-    const handle = await loadPersistedFileHandle(FIRST_CHARACTER_ID);
+    const handle = await loadPersistedFileHandle(this.characterId);
     if (handle) {
       this.fileHandle = handle;
     }

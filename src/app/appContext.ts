@@ -67,7 +67,7 @@ export function createAppContext(): AppContext {
     versionWarningBanner: null,
     compareView: null,
     layoutStore,
-    exportManager: new ExportManager(clock, layoutStore),
+    exportManager: new ExportManager(FIRST_CHARACTER_ID, clock, layoutStore),
     clock,
     autoSaveService: new AutoSaveService(async () => {
       // Storage holds the latest character, also while an old version is on screen

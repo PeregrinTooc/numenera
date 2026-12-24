@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { ExportManager } from "@/storage/exportManager";
 import {
   mockCharacter,
@@ -43,10 +44,22 @@ describe("ExportManager", () => {
       await vi.waitFor(async () => expect(await ctx.hasPersistedHandle()).toBe(false));
 
       // A fresh manager reloading from IndexedDB should no longer see it.
-      const reloaded = new ExportManager(ctx.clock, sharedLayoutStore);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      const reloaded = new ExportManager(FIRST_CHARACTER_ID, ctx.clock, sharedLayoutStore);
+      await reloaded.whenReady();
       expect(reloaded.hasRememberedLocation()).toBe(false);
     });
+  });
+
+  it("remembers one location per character", async () => {
+    setupExportTest();
+    await ctx.exportManager.export(mockCharacter);
+
+    const sameCharacter = new ExportManager(FIRST_CHARACTER_ID, ctx.clock, sharedLayoutStore);
+    const otherCharacter = new ExportManager("other", ctx.clock, sharedLayoutStore);
+    await Promise.all([sameCharacter.whenReady(), otherCharacter.whenReady()]);
+
+    expect(sameCharacter.hasRememberedLocation()).toBe(true);
+    expect(otherCharacter.hasRememberedLocation()).toBe(false);
   });
 
   describe("Filename Generation", () => {
