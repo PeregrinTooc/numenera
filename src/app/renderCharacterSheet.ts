@@ -51,6 +51,9 @@ export async function renderCharacterSheet(
 
   ctx.currentSheet ??= createSheet(ctx, character, app);
   ctx.currentSheet.showCharacter(character);
+  // An edit or a step in the history keeps the arrangement on screen, even if
+  // another tab has stored a different one
+  if (!skipImmediateSave) ctx.currentSheet.useLayoutStore(ctx.layoutStore);
   ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
   ctx.currentSheet.mount(app);
 

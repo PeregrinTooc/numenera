@@ -182,6 +182,13 @@ export class CharacterSheet {
     return this.layout;
   }
 
+  /** Arrange the sheet as `layoutStore` has it now, from the next render on. */
+  useLayoutStore(layoutStore: LayoutStore): void {
+    this.layoutStore = layoutStore;
+    this.layout = layoutStore.loadLayout();
+    this.sectionColumns = layoutStore.loadSectionColumns();
+  }
+
   /** Show `character` from the next render on; layout and edit mode stay as they are. */
   showCharacter(character: Character): void {
     if (character === this.character) return;

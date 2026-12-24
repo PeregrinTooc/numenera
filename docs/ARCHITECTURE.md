@@ -522,9 +522,48 @@ wrong order after the drop.
 
 ---
 
+## 7. The Layout Boundary
+
+### Decision
+
+**Which layout a character uses is decided in one place, `createAppContext()`
+(`src/app/appContext.ts`). Everything else is handed a `LayoutStore` and does not
+know the answer.**
+
+### What Is Undecided
+
+Whether each character should have its own layout: the arrangement of the
+sections and their column counts. For now all characters share one, so the app
+always hands out `sharedLayoutStore` (`src/storage/layoutStorage.ts`).
+
+### Rationale
+
+Not knowing whether a feature is wanted is a reason for a boundary, not for
+building it. The interface (`src/storage/layoutStore.ts`) has no character id, and
+there is no setting for it.
+
+### Rules That Follow
+
+- **Only `appContext.ts` imports `sharedLayoutStore`.** The sheet, the settings,
+  the comparison view, export and import receive a store.
+- **The sheet is handed the store each time a character is opened**
+  (`useLayoutStore()`) and reads the layout again. Edits and version navigation
+  stay with the character, so they keep the arrangement on screen.
+
+### What Switching Would Take
+
+1. A second `LayoutStore` that keeps its layout under a key per character.
+2. Choosing that store in the one place above.
+3. A decision on what a new character starts with.
+
+Exported files hold a layout with the character already, so the file format stays
+as it is.
+
+---
+
 ## Summary
 
-These six architectural decisions work together to create a maintainable, testable, and scalable architecture:
+These seven architectural decisions work together to create a maintainable, testable, and scalable architecture:
 
 1. **Co-located templates** = Modern best practice, excellent tooling
 2. **Class-based components** = Simple, flexible, testable
@@ -532,5 +571,6 @@ These six architectural decisions work together to create a maintainable, testab
 4. **Modal system** = Shared behavior, consistent UX
 5. **Collection patterns** = Generic helpers, DRY principle, type safety
 6. **One character store** = Every change is rendered, saved and recorded in one place
+7. **Layout boundary** = Shared or per character stays a one-place decision
 
 The result: Clean, maintainable code that follows industry standards while remaining pragmatic and fit-for-purpose.
