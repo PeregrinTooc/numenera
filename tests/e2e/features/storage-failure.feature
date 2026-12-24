@@ -47,3 +47,12 @@ Feature: Storage failure is reported
         When I change my name to "Test Hero"
         Then the save indicator should report that storage is full
         And the save indicator should be inside the viewport
+
+    Scenario: A version that cannot be restored is reported, and stays on screen
+        Given my character has a history of 3 versions
+        And the browser cannot record versions
+        When I go to version 1
+        And I try to restore this version
+        Then I am told that the version could not be restored
+        And the navigator shows version 1 of 3
+        And I can restore this version

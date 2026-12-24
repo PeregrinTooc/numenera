@@ -6,7 +6,9 @@ export interface StorageFailureDriver {
   restoreWrites(): Promise<void>;
   /** Characters can no longer be removed from the storage. */
   failDeletions(): Promise<void>;
-  /** What the app has said in alerts since a deletion was made to fail. */
+  /** Versions can no longer be recorded in the history. */
+  failVersions(): Promise<void>;
+  /** What the app has said in alerts since deletions or versions were made to fail. */
   alerts(): string[];
 }
 
@@ -42,6 +44,10 @@ export class PlaywrightStorageFailureDriver implements StorageFailureDriver {
 
   async failDeletions(): Promise<void> {
     await this.failRequests("delete", "characters");
+  }
+
+  async failVersions(): Promise<void> {
+    await this.failRequests("put", "versions");
   }
 
   alerts(): string[] {

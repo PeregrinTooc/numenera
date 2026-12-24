@@ -37,6 +37,10 @@ export class VersionHistoryDsl {
     await this.driver.restore();
   }
 
+  async triesToRestore(): Promise<void> {
+    await this.driver.tryToRestore();
+  }
+
   async returnsToLatest(): Promise<void> {
     await this.driver.returnToLatest();
   }

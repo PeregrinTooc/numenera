@@ -18,6 +18,11 @@ describe("CompareView", () => {
 
   const createMockCharacter = (name: string) => createTestCharacter({ name });
 
+  const onRestore = async (index: number): Promise<boolean> => {
+    await versionState.restoreVersionAtIndex(index);
+    return true;
+  };
+
   async function setUpVersions(count: number): Promise<void> {
     await seedVersions(
       history.manager,
@@ -47,7 +52,7 @@ describe("CompareView", () => {
       initialLeftIndex: 3,
       initialRightIndex: 4,
       onExit: vi.fn(),
-      onRestored: vi.fn(),
+      onRestore,
     });
 
     compareView.mount(getContainer());
@@ -73,7 +78,7 @@ describe("CompareView", () => {
         initialLeftIndex: 3,
         initialRightIndex: 4,
         onExit: vi.fn(),
-        onRestored: vi.fn(),
+        onRestore,
       });
       compareView.mount(getContainer());
 
@@ -103,7 +108,7 @@ describe("CompareView", () => {
       initialLeftIndex: 3,
       initialRightIndex: 4,
       onExit: vi.fn(),
-      onRestored: vi.fn(),
+      onRestore,
     });
     compareView.mount(getContainer());
 
@@ -118,16 +123,15 @@ describe("CompareView", () => {
     expect(leftRestore.disabled).toBe(false);
   });
 
-  it("restoring a pane saves it as a new latest version and calls onRestored", async () => {
+  it("restoring a pane shows it as the new latest version", async () => {
     await setUpVersions(5);
-    const onRestored = vi.fn();
     const compareView = new CompareView({
       versionState,
       layoutStore: sharedLayoutStore,
       initialLeftIndex: 3,
       initialRightIndex: 4,
       onExit: vi.fn(),
-      onRestored,
+      onRestore,
     });
     compareView.mount(getContainer());
 
@@ -135,8 +139,12 @@ describe("CompareView", () => {
       '[data-testid="compare-pane-left-restore"]'
     ) as HTMLButtonElement;
     leftRestore.click();
-    await vi.waitFor(() => expect(onRestored).toHaveBeenCalled());
 
+    await vi.waitFor(() =>
+      expect(
+        getContainer().querySelector('[data-testid="compare-pane-left-counter"]')?.textContent
+      ).toContain("Version 6 of 6")
+    );
     const stored = await history.manager.getAllVersions();
     expect(stored[stored.length - 1].character.name).toBe("Version 4");
     expect(stored[stored.length - 1].description).toBe(restoredDescription("Edit 4"));
@@ -152,7 +160,7 @@ describe("CompareView", () => {
       initialLeftIndex: 49, // "Version 50" - this pane must not move
       initialRightIndex: 80, // not the latest, so its restore is meaningful
       onExit: vi.fn(),
-      onRestored: vi.fn(),
+      onRestore,
     });
     compareView.mount(getContainer());
 
@@ -179,7 +187,7 @@ describe("CompareView", () => {
       initialLeftIndex: 1,
       initialRightIndex: 2,
       onExit,
-      onRestored: vi.fn(),
+      onRestore,
     });
     compareView.mount(getContainer());
 
@@ -205,7 +213,7 @@ describe("CompareView", () => {
       initialLeftIndex: 0,
       initialRightIndex: 1,
       onExit: vi.fn(),
-      onRestored: vi.fn(),
+      onRestore,
     });
     compareView.mount(getContainer());
 

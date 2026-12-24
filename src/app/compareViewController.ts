@@ -1,6 +1,6 @@
 import { ensureBodyContainer } from "./bodyContainer";
 import { CompareView } from "@/components/CompareView";
-import { showRestoredVersion } from "./showVersion";
+import { restoreVersion } from "./showVersion";
 import { getOpenCharacter, type AppContext } from "./appContext";
 
 export function openCompareView(ctx: AppContext): void {
@@ -17,7 +17,7 @@ export function openCompareView(ctx: AppContext): void {
     initialLeftIndex: leftIndex,
     initialRightIndex: rightIndex,
     onExit: () => closeCompareView(ctx),
-    onRestored: () => void showRestoredVersion(ctx, opened, versionState.getLatestCharacter()),
+    onRestore: (index) => restoreVersion(ctx, opened, versionState, index),
   });
 
   const compareViewContainer = ensureBodyContainer("compare-view-container");

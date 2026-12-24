@@ -16,6 +16,14 @@ export class StorageFailureDsl {
     await this.storage.failDeletions();
   }
 
+  async recordingVersionsFails(): Promise<void> {
+    await this.storage.failVersions();
+  }
+
+  async expectToldNotRestored(): Promise<void> {
+    await this.expectTold("The version could not be restored");
+  }
+
   async expectToldNotDeleted(): Promise<void> {
     await this.expectTold("The character was not deleted");
   }

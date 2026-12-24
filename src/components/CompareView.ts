@@ -23,8 +23,8 @@ export interface CompareViewProps {
   initialLeftIndex: number;
   initialRightIndex: number;
   onExit: () => void;
-  /** Called once a restored version has become the latest one. */
-  onRestored: () => void;
+  /** Makes the version at `index` the latest one; resolves to whether that worked. */
+  onRestore: (index: number) => Promise<boolean>;
 }
 
 export class CompareView {
@@ -78,9 +78,9 @@ export class CompareView {
     const index = versionState.findVersionIndexById(id);
     if (index === -1) return; // evicted from history since this pane last rendered
 
-    await versionState.restoreVersionAtIndex(index);
-    // restoreVersionAtIndex appends a new version at the end; point the
-    // restored pane at it so the counter/label reflect the new latest.
+    if (!(await this.props.onRestore(index))) return;
+    // Restoring appends a new version at the end; point the restored pane
+    // at it so the counter/label reflect the new latest.
     const newIndex = versionState.getVersionCount() - 1;
     const newId = versionState.getVersionIdAtIndex(newIndex);
     if (side === "left") {
@@ -88,7 +88,6 @@ export class CompareView {
     } else {
       this.rightId = newId;
     }
-    this.props.onRestored();
     this.rerender();
   }
 

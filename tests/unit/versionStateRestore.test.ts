@@ -24,7 +24,7 @@ describe("VersionState restore and lookup", () => {
     });
   });
 
-  describe("restoreCurrentVersion", () => {
+  describe("restoring the version on screen", () => {
     it("should keep the current portrait on the new latest character", async () => {
       fx.versionState.setLatestCharacter({
         ...fx.mockCharacter,
@@ -37,7 +37,7 @@ describe("VersionState restore and lookup", () => {
       await fx.versionState.init();
       await fx.versionState.navigateBackward();
 
-      await fx.versionState.restoreCurrentVersion();
+      await fx.versionState.restoreVersionAtIndex(fx.versionState.getCurrentVersionIndex());
 
       expect(fx.versionState.getLatestCharacter().portrait).toBe("data:image/png;base64,AAAA");
       expect(fx.versionState.getLatestCharacter().name).toBe("Version 1");

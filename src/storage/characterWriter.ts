@@ -26,6 +26,11 @@ export class CharacterWriter {
     await saveCharacterState(this.id, character);
   }
 
+  /** Resolves once a deletion under way has succeeded or failed. */
+  isDeleted(): Promise<boolean> {
+    return this.deleted;
+  }
+
   /** Rejects when the character stays stored; the saves that have waited are then made. */
   async delete(): Promise<void> {
     // In the same number of steps as a save, so that one asked for earlier is made before

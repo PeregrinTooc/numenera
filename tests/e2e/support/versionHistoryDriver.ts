@@ -36,6 +36,8 @@ export interface VersionHistoryDriver {
   stepBackInQuickSuccession(times: number): Promise<void>;
   goToVersion(version: number): Promise<void>;
   restore(): Promise<void>;
+  /** Restores without waiting for it to work. */
+  tryToRestore(): Promise<void>;
   returnToLatest(): Promise<void>;
   exportWhatIsShown(): Promise<ExportedView>;
   expectNavigatorHidden(): Promise<void>;
@@ -179,6 +181,10 @@ export class PlaywrightVersionHistoryDriver implements VersionHistoryDriver {
 
   async restore(): Promise<void> {
     await clickAndAwaitNavigation(this.page, RESTORE);
+  }
+
+  async tryToRestore(): Promise<void> {
+    await this.page.getByTestId(RESTORE).click();
   }
 
   async returnToLatest(): Promise<void> {

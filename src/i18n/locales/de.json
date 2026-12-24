@@ -341,6 +341,7 @@
       "returnButton": "Zur aktuellen Version",
       "restoreButton": "Version Wiederherstellen"
     },
+    "restoreFailed": "Die Version konnte nicht wiederhergestellt werden. Eventuell ist der Speicher des Browsers voll.",
     "continuing": {
       "message": "Sie machen mit Version {{version}} weiter. Ihre neuere Version bleibt im Verlauf."
     },

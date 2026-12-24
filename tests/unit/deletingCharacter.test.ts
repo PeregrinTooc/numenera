@@ -6,7 +6,6 @@ import { SQUASH_DELAY_MS } from "@/services/versionHistoryService";
 import type { CharacterId } from "@/storage/characterId";
 import {
   clearCharacterState,
-  getVersionHistory,
   listStoredCharacters,
   loadCharacterState,
 } from "@/storage/storageFactory";
@@ -135,7 +134,9 @@ describe("deleting a character", () => {
     await expectGone(kael);
   });
 
-  it("does not bring it back with a version still being restored", async () => {
+  it("does not bring it back with a version still being restored, and reports no failure", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => undefined);
     find("version-nav-backward")!.click();
     await vi.waitFor(() => expect(find("version-restore-button")).not.toBeNull());
     await openList();
@@ -145,19 +146,7 @@ describe("deleting a character", () => {
     await letTimePass();
 
     await expectGone(kael);
-  });
-
-  it("reports a restore that finds the history closed by the deletion", async () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    find("version-nav-backward")!.click();
-    await vi.waitFor(() => expect(find("version-restore-button")).not.toBeNull());
-    (await getVersionHistory(kael)).close();
-
-    find("version-restore-button")!.click();
-
-    await vi.waitFor(() =>
-      expect(consoleError).toHaveBeenCalledWith("Failed to restore the version:", expect.any(Error))
-    );
+    expect(alert).not.toHaveBeenCalled();
   });
 
   it("exports it with the edit just made, as a download even if it has a file, then deletes it", async () => {

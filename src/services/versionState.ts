@@ -178,11 +178,6 @@ export class VersionState {
     this.restoreToLatest();
   }
 
-  /** Save the old version on screen as a new version, making it the latest. */
-  async restoreCurrentVersion(): Promise<void> {
-    await this.restoreVersionAtIndex(this.currentVersionIndex);
-  }
-
   /**
    * Restore the version at an explicit index by saving it as a new version
    * at the end. Comparison View restores whichever pane's button was clicked,

@@ -341,6 +341,7 @@
       "returnButton": "Return to Current Version",
       "restoreButton": "Restore Version"
     },
+    "restoreFailed": "The version could not be restored. The browser's storage may be full.",
     "continuing": {
       "message": "Continuing from version {{version}}. Your newer version is still in the history."
     },

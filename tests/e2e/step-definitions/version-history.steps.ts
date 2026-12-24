@@ -78,6 +78,10 @@ When("I restore this version", async function (this: CustomWorld) {
   await this.history.restores();
 });
 
+When("I try to restore this version", async function (this: CustomWorld) {
+  await this.history.triesToRestore();
+});
+
 When("I return to the latest version", async function (this: CustomWorld) {
   await this.history.returnsToLatest();
 });

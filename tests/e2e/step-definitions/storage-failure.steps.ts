@@ -17,6 +17,14 @@ Then("I am told that the character was not deleted", async function (this: Custo
   await this.storageFailure.expectToldNotDeleted();
 });
 
+Given("the browser cannot record versions", async function (this: CustomWorld) {
+  await this.storageFailure.recordingVersionsFails();
+});
+
+Then("I am told that the version could not be restored", async function (this: CustomWorld) {
+  await this.storageFailure.expectToldNotRestored();
+});
+
 When("the browser storage works again", async function (this: CustomWorld) {
   await this.storageFailure.storageWorksAgain();
 });
