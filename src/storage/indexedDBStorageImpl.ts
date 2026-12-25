@@ -1,7 +1,13 @@
 import type { ICharacterStorage } from "./ICharacterStorage.js";
-import { STORAGE_KEY, CHARACTER_DB_NAME } from "./storageConstants.js";
-import { openDatabase, requireDatabase, runRequest, transactionDone } from "./idb.js";
-import { characterNames } from "@/characters/characterNames";
+import { CHARACTER_DB_NAME } from "./storageConstants.js";
+import {
+  openDatabase,
+  requestToPromise,
+  requireDatabase,
+  runRequest,
+  transactionDone,
+} from "./idb.js";
+import { characterNames, idOfRecord, type CharacterNames } from "@/characters/characterNames";
 import type { Character } from "@/types/character";
 import { logger } from "@/utils/logger";
 import type { Clock } from "@/services/clock";
@@ -9,8 +15,6 @@ import type { Clock } from "@/services/clock";
 const DB_NAME = CHARACTER_DB_NAME;
 const STORE_NAME = "characters";
 const DB_VERSION = 1;
-const CHARACTER_KEY = characterNames.recordKey;
-const UNREADABLE_BACKUP_KEY = characterNames.unreadableBackupRecordKey;
 const AVAILABILITY_TIMEOUT_MS = 1000;
 
 export class IndexedDBStorageImpl implements ICharacterStorage {
@@ -20,7 +24,10 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
    * @param clock Times the wait in isAvailable() for the probe database to open
    *   before reporting IndexedDB as unusable (some browsers hang in private mode).
    */
-  constructor(private readonly clock: Clock) {}
+  constructor(
+    private readonly clock: Clock,
+    private readonly names: CharacterNames = characterNames
+  ) {}
 
   async init(): Promise<void> {
     this.db = await openDatabase(
@@ -40,7 +47,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
   }
 
   private async saveInternal(character: unknown): Promise<void> {
-    return this.putInternal(CHARACTER_KEY, character);
+    return this.putInternal(this.names.recordKey, character);
   }
 
   private async putInternal(key: string, value: unknown): Promise<void> {
@@ -63,7 +70,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
   }
 
   private async loadInternal(): Promise<unknown> {
-    return this.getInternal(CHARACTER_KEY);
+    return this.getInternal(this.names.recordKey);
   }
 
   private async getInternal(key: string): Promise<unknown> {
@@ -77,20 +84,37 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
     return result || null;
   }
 
+  /** The raw stored data of every character, by id. */
+  async loadAll(): Promise<Map<string, unknown>> {
+    const store = this.requireStore().transaction([STORE_NAME], "readonly").objectStore(STORE_NAME);
+    const failure = (): Error => new Error("Failed to load the characters");
+    const [keys, values] = await Promise.all([
+      requestToPromise(store.getAllKeys(), failure),
+      requestToPromise<unknown[]>(store.getAll(), failure),
+    ]);
+
+    const characters = new Map<string, unknown>();
+    keys.forEach((key, position) => {
+      const id = idOfRecord(String(key));
+      if (id !== null) characters.set(id, values[position]);
+    });
+    return characters;
+  }
+
   async saveCorruptedBackup(raw: unknown): Promise<void> {
-    await this.putInternal(UNREADABLE_BACKUP_KEY, raw);
+    await this.putInternal(this.names.unreadableBackupRecordKey, raw);
   }
 
   async loadCorruptedBackup(): Promise<unknown> {
-    return (await this.getInternal(UNREADABLE_BACKUP_KEY)) ?? null;
+    return (await this.getInternal(this.names.unreadableBackupRecordKey)) ?? null;
   }
 
   async clearCorruptedBackup(): Promise<void> {
-    await this.deleteInternal(UNREADABLE_BACKUP_KEY);
+    await this.deleteInternal(this.names.unreadableBackupRecordKey);
   }
 
   async clear(): Promise<void> {
-    await this.deleteInternal(CHARACTER_KEY);
+    await this.deleteInternal(this.names.recordKey);
   }
 
   private async deleteInternal(key: string): Promise<void> {
@@ -164,7 +188,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
         return;
       }
 
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(this.names.localStorageKey);
       if (!stored) {
         return;
       }
@@ -175,7 +199,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
       // data and silently reverts the user's most recent edits.
       const existing = await this.loadInternal();
       if (existing !== null) {
-        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(this.names.localStorageKey);
         logger.info("IndexedDB already populated; discarded stale localStorage copy");
         return;
       }
@@ -200,7 +224,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
 
       await this.saveInternal(character);
 
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(this.names.localStorageKey);
       logger.info("Successfully migrated character data from localStorage to IndexedDB");
     } catch (error) {
       console.error("Failed to migrate from localStorage:", error);

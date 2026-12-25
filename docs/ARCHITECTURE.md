@@ -10,6 +10,7 @@ This document explains key architectural decisions made for the Numenera Charact
 4. [Modal System Architecture](#4-modal-system-architecture)
 5. [Container & Collection Patterns](#5-container--collection-patterns)
 6. [One Character Store](#6-one-character-store)
+7. [Several Characters](#7-several-characters)
 
 ---
 
@@ -475,7 +476,7 @@ render, save, record history and tell conflict detection, and some forgot.
 | ------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `edit(change)`      | A change the user makes to the character                                  | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
 | `replay(character)` | Undo and redo within the edit history                                     | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
-| `show(character)`   | Another character takes the screen: load, new, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
+| `show(character)`   | Another character takes the screen: page load, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
 
 `renderCharacterSheet()` also saves the character it shows, unless called with
 `skipImmediateSave`, as edits, replays and version navigation do. Import records
@@ -522,9 +523,39 @@ wrong order after the drop.
 
 ---
 
+## 7. Several Characters
+
+### Decision
+
+**`src/characters/` knows which character is open. Opening another one reloads the
+page, so the open character never changes during the life of a page.**
+
+### How It Works
+
+- `characterNames.ts` decides once, when the page loads, which character is open: the
+  one of this tab (sessionStorage), else the last one opened on this device
+  (localStorage), else the one from before there were several. It keeps the answer for
+  the tab, so that another tab can show a different character.
+- Storage, version history, the remembered export file and the tab channel take their
+  names from it and need not know that there are several characters.
+- `Characters.ts` lists, opens and adds characters. The header only dispatches
+  `characters-requested`. To open one it saves the current character, remembers the
+  choice and reloads. If saving fails, the page stays and the save indicator says so.
+- The section layout belongs to the user, not to a character.
+
+### Rationale
+
+Swapping the character in a running page was tried. Everything that holds state for it
+(timers, the undo buffer, version state, open dialogs, conflict detection) had to be
+told, and what was forgotten mixed two characters. A page load starts all of that afresh,
+and what it needs already exists: an edit not yet in the version history is recovered
+as after any reload.
+
+---
+
 ## Summary
 
-These six architectural decisions work together to create a maintainable, testable, and scalable architecture:
+These seven architectural decisions work together to create a maintainable, testable, and scalable architecture:
 
 1. **Co-located templates** = Modern best practice, excellent tooling
 2. **Class-based components** = Simple, flexible, testable
@@ -532,5 +563,6 @@ These six architectural decisions work together to create a maintainable, testab
 4. **Modal system** = Shared behavior, consistent UX
 5. **Collection patterns** = Generic helpers, DRY principle, type safety
 6. **One character store** = Every change is rendered, saved and recorded in one place
+7. **Several characters** = Opening another one is a page load, so no state is carried over
 
 The result: Clean, maintainable code that follows industry standards while remaining pragmatic and fit-for-purpose.

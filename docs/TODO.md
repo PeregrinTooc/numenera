@@ -169,11 +169,6 @@ Share characters with other players via export links or shareable JSON.
   - Import character from shared link
   - Preview shared character
 
-### Multiple Characters
-
-**Overview**
-Add the option to have multiple characters, switch between them and also store them in one file on export
-
 ### Import/Export Cards
 
 **Overview**

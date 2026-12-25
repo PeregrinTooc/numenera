@@ -4,6 +4,7 @@ import { TestStorageHelper } from "./testStorageHelper.js";
 import { SetupDsl } from "./setup.js";
 import type { ClockDriver } from "./clockDriver.js";
 import type { CharacterDsl } from "./character.js";
+import type { CharactersDsl } from "./characters.js";
 import type { CardEditorDsl } from "./cardEditor.js";
 import type { ValueEditorDsl } from "./valueEditor.js";
 import type { AdditionalFieldsDsl } from "./additionalFields.js";
@@ -40,6 +41,7 @@ export interface CustomWorld extends World {
   clock: ClockDriver;
   setup: SetupDsl;
   character: CharacterDsl;
+  characters: CharactersDsl;
   cardEditor: CardEditorDsl;
   layout: LayoutDsl;
   settings: SettingsDsl;
@@ -75,6 +77,7 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   clock!: ClockDriver;
   setup!: SetupDsl;
   character!: CharacterDsl;
+  characters!: CharactersDsl;
   cardEditor!: CardEditorDsl;
   layout!: LayoutDsl;
   settings!: SettingsDsl;

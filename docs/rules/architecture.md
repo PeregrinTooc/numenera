@@ -23,9 +23,10 @@ ICharacterStorage          the adapter interface
         └── LocalStorageImpl        (fallback when IndexedDB is unavailable)
 ```
 
-The names under which the character's own data is stored (records, localStorage keys,
+The names under which a character's own data is stored (records, localStorage keys,
 version history, export file handle, tab channel) live in
-`src/characters/characterNames.ts`.
+`src/characters/characterNames.ts`. The adapters use those of the open character, or the
+ones given to their constructor.
 
 `src/storage/ICharacterStorage.ts` defines the contract:
 
@@ -339,8 +340,10 @@ Things that trip people up:
 
 - **`oddities` is `string[]`**, not an array of objects. Any code that treats
   collections uniformly must special-case it.
-- **There is no `id` and no `lastModified`.** A single character is stored under
-  a fixed key; version history provides the change record.
+- **There is no `id` and no `lastModified`.** The id is only part of the names a
+  character is stored under (`namesOf(id)`): `current` for the first one, whose other
+  names carry no id, and a UUID for every further one. Version history provides the
+  change record.
 - **Stats are nested under `stats`**, not top-level.
 - **`portrait` is excluded from version history** (`src/storage/versionHistory.ts`)
   and from ETag generation.
