@@ -127,12 +127,19 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
     );
   }
 
+  hasObjectStore(): boolean {
+    return this.requireOpen().objectStoreNames.contains(STORE_NAME);
+  }
+
+  private requireOpen(): IDBDatabase {
+    return requireDatabase(this.db, "IndexedDB not initialized");
+  }
+
   private requireStore(): IDBDatabase {
-    const db = requireDatabase(this.db, "IndexedDB not initialized");
-    if (!db.objectStoreNames.contains(STORE_NAME)) {
+    if (!this.hasObjectStore()) {
       throw new Error(`Object store '${STORE_NAME}' not found in database`);
     }
-    return db;
+    return this.requireOpen();
   }
 
   close(): void {

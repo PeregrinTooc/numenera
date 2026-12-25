@@ -14,15 +14,15 @@ let versionHistoryPromise: Promise<VersionHistoryManager> | null = null;
 
 const DB_NAME = CHARACTER_DB_NAME;
 
-async function deleteCorruptedIndexedDB(): Promise<void> {
+async function deleteEmptyIndexedDB(): Promise<void> {
   return new Promise((resolve) => {
     const request = indexedDB.deleteDatabase(DB_NAME);
     request.onsuccess = () => {
-      logger.info("Deleted corrupted IndexedDB, will recreate fresh");
+      logger.info("Deleted IndexedDB without object store, will recreate fresh");
       resolve();
     };
     request.onerror = () => {
-      console.warn("Failed to delete corrupted IndexedDB");
+      console.warn("Failed to delete IndexedDB without object store");
       resolve();
     };
     request.onblocked = () => {
@@ -33,26 +33,24 @@ async function deleteCorruptedIndexedDB(): Promise<void> {
 }
 
 /**
- * Init IndexedDB and verify it works with a test load. This catches cases where
- * the database exists but object stores don't: the corrupted database is deleted
- * and recreated once.
+ * Init IndexedDB and verify it works with a test load. Only a database without
+ * its object store is deleted and recreated, as it holds nothing. When the load
+ * fails, the character may still be there, so the database stays as it is.
  */
 async function openVerifiedIndexedDB(): Promise<IndexedDBStorageImpl> {
   let storage = new IndexedDBStorageImpl(new SystemClock());
   await storage.init();
 
-  try {
-    await storage.load();
-  } catch (loadError) {
-    console.warn("IndexedDB not fully operational, cleaning up:", loadError);
+  if (!storage.hasObjectStore()) {
+    console.warn("IndexedDB has no object store, recreating it");
     storage.close();
-    await deleteCorruptedIndexedDB();
+    await deleteEmptyIndexedDB();
 
     storage = new IndexedDBStorageImpl(new SystemClock());
     await storage.init();
-    await storage.load();
-    logger.info("IndexedDB recreated successfully");
   }
+
+  await storage.load();
   return storage;
 }
 
