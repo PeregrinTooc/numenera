@@ -17,6 +17,7 @@
  */
 export const SCHEMA_VERSION = "1.0.0";
 
+/** Base of the `characterKey` a character is stored under in localStorage. */
 export const STORAGE_KEY = "numenera-character-state";
 
 /**

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { LocalStorageImpl } from "@/storage/localStorageImpl";
 import { STORAGE_KEY } from "@/storage/storageConstants";
 import { setupIndexedDBStorage } from "./helpers/indexedDBStorageFixture";
@@ -27,18 +28,18 @@ describe("IndexedDBStorageImpl unreadable backup", () => {
 
   it("removes the backup without touching the stored character", async () => {
     await ctx.storage.saveCorruptedBackup("raw");
-    await ctx.storage.save({ name: "Kept" } as never);
+    await ctx.storage.save(FIRST_CHARACTER_ID, { name: "Kept" } as never);
 
     await ctx.storage.clearCorruptedBackup();
 
     expect(await ctx.storage.loadCorruptedBackup()).toBeNull();
-    expect(await ctx.storage.load()).toEqual({ name: "Kept" });
+    expect(await ctx.storage.load(FIRST_CHARACTER_ID)).toEqual({ name: "Kept" });
   });
 
   it("keeps the backup when the character is cleared", async () => {
     await ctx.storage.saveCorruptedBackup("raw");
 
-    await ctx.storage.clear();
+    await ctx.storage.clear(FIRST_CHARACTER_ID);
 
     expect(await ctx.storage.loadCorruptedBackup()).toBe("raw");
   });
@@ -55,7 +56,7 @@ describe("LocalStorageImpl unreadable data", () => {
   it("returns invalid JSON text unchanged and does not delete it", async () => {
     localStorage.setItem(STORAGE_KEY, "{not json");
 
-    const loaded = await storage.load();
+    const loaded = await storage.load(FIRST_CHARACTER_ID);
 
     expect(loaded).toBe("{not json");
     expect(localStorage.getItem(STORAGE_KEY)).toBe("{not json");

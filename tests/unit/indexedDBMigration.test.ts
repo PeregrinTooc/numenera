@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { Character } from "@/types/character";
 import { abortWriteTransactions } from "./helpers/abortingTransaction";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { STORAGE_KEY } from "@/storage/storageConstants";
 import {
   mockCharacter,
@@ -13,12 +14,12 @@ describe("IndexedDBStorageImpl", () => {
 
   describe("migrateFromLocalStorage", () => {
     it("should not overwrite an existing IndexedDB record with stale localStorage data", async () => {
-      await ctx.storage.save({ ...mockCharacter, currentXp: 50 });
+      await ctx.storage.save(FIRST_CHARACTER_ID, { ...mockCharacter, currentXp: 50 });
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...mockCharacter, currentXp: 5 }));
 
       await ctx.storage.migrateFromLocalStorage();
 
-      const loaded = (await ctx.storage.load()) as Character;
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded.currentXp).toBe(50);
 
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
@@ -29,7 +30,7 @@ describe("IndexedDBStorageImpl", () => {
 
       await ctx.storage.migrateFromLocalStorage();
 
-      const loaded = (await ctx.storage.load()) as Character;
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded).toEqual(mockCharacter);
 
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
@@ -43,7 +44,7 @@ describe("IndexedDBStorageImpl", () => {
 
       await ctx.storage.migrateFromLocalStorage();
 
-      const loaded = (await ctx.storage.load()) as Character;
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded).toEqual(mockCharacter);
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -62,7 +63,7 @@ describe("IndexedDBStorageImpl", () => {
     it("should handle migration when localStorage is empty", async () => {
       await expect(ctx.storage.migrateFromLocalStorage()).resolves.toBeUndefined();
 
-      const loaded = (await ctx.storage.load()) as Character;
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded).toBeNull();
     });
 
@@ -80,7 +81,7 @@ describe("IndexedDBStorageImpl", () => {
 
       // Verify: the raw text is adopted as-is so the app can back it up (a later load would
       // otherwise discard the stale localStorage copy and lose it)
-      expect(await ctx.storage.load()).toBe("invalid json{");
+      expect(await ctx.storage.load(FIRST_CHARACTER_ID)).toBe("invalid json{");
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
 
       consoleErrorSpy.mockRestore();
@@ -107,7 +108,7 @@ describe("IndexedDBStorageImpl", () => {
 
     it("should handle migration when IndexedDB already has data", async () => {
       const existingCharacter = { ...mockCharacter, name: "Existing in IndexedDB" };
-      await ctx.storage.save(existingCharacter);
+      await ctx.storage.save(FIRST_CHARACTER_ID, existingCharacter);
 
       const localStorageCharacter = { ...mockCharacter, name: "From localStorage" };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(localStorageCharacter));
@@ -116,7 +117,7 @@ describe("IndexedDBStorageImpl", () => {
 
       // IndexedDB is authoritative once populated: migration runs on every
       // page load, so a stale localStorage entry must not revert newer data.
-      const loaded = (await ctx.storage.load()) as Character;
+      const loaded = (await ctx.storage.load(FIRST_CHARACTER_ID)) as Character;
       expect(loaded.name).toBe("Existing in IndexedDB");
 
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();

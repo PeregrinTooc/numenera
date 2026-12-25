@@ -1,4 +1,5 @@
 import type { Character } from "@/types/character";
+import type { CharacterId } from "./characterId";
 
 /**
  * All methods are async to support various storage mechanisms
@@ -13,18 +14,18 @@ export interface ICharacterStorage {
   /**
    * @throws Error if save operation fails
    */
-  save(character: Character): Promise<void>;
+  save(id: CharacterId, character: Character): Promise<void>;
 
   /**
    * @returns The raw stored data (untrusted, validate before use), or null if not found
    * @throws Error if load operation fails
    */
-  load(): Promise<unknown>;
+  load(id: CharacterId): Promise<unknown>;
 
   /**
    * @throws Error if clear operation fails
    */
-  clear(): Promise<void>;
+  clear(id: CharacterId): Promise<void>;
 
   /**
    * Keep a copy of stored data the app could not read, exactly as it was stored

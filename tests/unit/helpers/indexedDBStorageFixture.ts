@@ -1,5 +1,6 @@
 import { beforeEach, afterEach } from "vitest";
 import { ManualClock } from "@/services/manualClock";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { IndexedDBStorageImpl } from "@/storage/indexedDBStorageImpl";
 import { CHARACTER_DB_NAME } from "@/storage/storageConstants";
 import { createTestCharacter } from "../../factories/character";
@@ -80,7 +81,7 @@ export function setupIndexedDBStorage(): IndexedDBStorageFixture {
     fixture.clock = new ManualClock();
     fixture.storage = new IndexedDBStorageImpl(fixture.clock);
     await fixture.storage.init();
-    await fixture.storage.clear();
+    await fixture.storage.clear(FIRST_CHARACTER_ID);
   });
 
   afterEach(() => {

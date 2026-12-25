@@ -3,13 +3,14 @@ import type { Character } from "@/types/character";
 import { IndexedDBStorageImpl } from "./indexedDBStorageImpl.js";
 import { LocalStorageImpl } from "./localStorageImpl.js";
 import { VersionHistoryManager } from "./versionHistory.js";
-import { CHARACTER_DB_NAME } from "./storageConstants.js";
+import { FIRST_CHARACTER_ID, type CharacterId } from "./characterId.js";
+import { CHARACTER_DB_NAME, VERSION_HISTORY_DB_NAME } from "./storageConstants.js";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { logger } from "@/utils/logger";
 import { SystemClock } from "@/services/clock";
 
 let storageInstance: ICharacterStorage | null = null;
-let versionHistoryPromise: Promise<VersionHistoryManager> | null = null;
+const versionHistories = new Map<CharacterId, Promise<VersionHistoryManager>>();
 
 const DB_NAME = CHARACTER_DB_NAME;
 
@@ -41,7 +42,7 @@ async function openVerifiedIndexedDB(): Promise<IndexedDBStorageImpl> {
   await storage.init();
 
   try {
-    await storage.load();
+    await storage.load(FIRST_CHARACTER_ID);
   } catch (loadError) {
     console.warn("IndexedDB not fully operational, cleaning up:", loadError);
     storage.close();
@@ -49,7 +50,7 @@ async function openVerifiedIndexedDB(): Promise<IndexedDBStorageImpl> {
 
     storage = new IndexedDBStorageImpl(new SystemClock());
     await storage.init();
-    await storage.load();
+    await storage.load(FIRST_CHARACTER_ID);
     logger.info("IndexedDB recreated successfully");
   }
   return storage;
@@ -91,9 +92,9 @@ async function getStorage(): Promise<ICharacterStorage> {
   return storageInstance;
 }
 
-export async function saveCharacterState(character: Character): Promise<void> {
+export async function saveCharacterState(id: CharacterId, character: Character): Promise<void> {
   const storage = await getStorage();
-  await storage.save(character);
+  await storage.save(id, character);
 }
 
 /**
@@ -103,8 +104,8 @@ export async function saveCharacterState(character: Character): Promise<void> {
  * with both new fields populated from it, the same way file import and
  * version-history navigation already migrate legacy data.
  */
-export async function loadCharacterState(): Promise<Character | null> {
-  const raw = await loadRawCharacterState();
+export async function loadCharacterState(id: CharacterId): Promise<Character | null> {
+  const raw = await loadRawCharacterState(id);
   if (!raw) {
     return null;
   }
@@ -115,9 +116,9 @@ export async function loadCharacterState(): Promise<Character | null> {
  * Load the stored data exactly as stored (untrusted, may not be a character).
  * Used by boot to keep unreadable data instead of sanitizing it away.
  */
-export async function loadRawCharacterState(): Promise<unknown> {
+export async function loadRawCharacterState(id: CharacterId): Promise<unknown> {
   const storage = await getStorage();
-  return storage.load();
+  return storage.load(id);
 }
 
 /** Keep a copy of unreadable stored data; a later copy replaces an earlier one. */
@@ -138,9 +139,9 @@ export async function deleteCorruptedCharacterBackup(): Promise<void> {
   await storage.clearCorruptedBackup();
 }
 
-export async function clearCharacterState(): Promise<void> {
+export async function clearCharacterState(id: CharacterId): Promise<void> {
   const storage = await getStorage();
-  await storage.clear();
+  await storage.clear(id);
 }
 
 /**
@@ -149,17 +150,25 @@ export async function clearCharacterState(): Promise<void> {
  * receive a manager with db === null, failing with
  * "VersionHistoryManager not initialized".
  */
-export function getVersionHistory(): Promise<VersionHistoryManager> {
-  if (!versionHistoryPromise) {
-    versionHistoryPromise = (async () => {
-      const manager = new VersionHistoryManager();
-      await manager.init();
-      return manager;
-    })().catch((error) => {
-      // Allow a retry on the next call rather than caching a permanent failure.
-      versionHistoryPromise = null;
-      throw error;
-    });
-  }
-  return versionHistoryPromise;
+export function getVersionHistory(id: CharacterId): Promise<VersionHistoryManager> {
+  const cached = versionHistories.get(id);
+  if (cached) return cached;
+
+  const opening = openVersionHistory(id).catch((error) => {
+    // Allow a retry on the next call rather than caching a permanent failure.
+    versionHistories.delete(id);
+    throw error;
+  });
+  versionHistories.set(id, opening);
+  return opening;
+}
+
+async function openVersionHistory(id: CharacterId): Promise<VersionHistoryManager> {
+  const manager = new VersionHistoryManager(versionHistoryDbName(id));
+  await manager.init();
+  return manager;
+}
+
+function versionHistoryDbName(id: CharacterId): string {
+  return id === FIRST_CHARACTER_ID ? VERSION_HISTORY_DB_NAME : `${VERSION_HISTORY_DB_NAME}-${id}`;
 }

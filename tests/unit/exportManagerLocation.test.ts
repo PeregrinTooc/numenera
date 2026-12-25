@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { ExportManager } from "@/storage/exportManager";
 import {
   mockCharacter,
@@ -43,7 +44,7 @@ describe("ExportManager", () => {
       await vi.waitFor(async () => expect(await ctx.hasPersistedHandle()).toBe(false));
 
       // A fresh manager reloading from IndexedDB should no longer see it.
-      const reloaded = new ExportManager(ctx.clock, sharedLayoutStore);
+      const reloaded = new ExportManager(FIRST_CHARACTER_ID, ctx.clock, sharedLayoutStore);
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(reloaded.hasRememberedLocation()).toBe(false);
     });

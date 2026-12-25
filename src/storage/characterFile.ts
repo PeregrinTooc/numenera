@@ -31,16 +31,12 @@ export interface ImportResult {
 
 /** The text of a file for one character. */
 export function serializeCharacterFile(entry: CharacterFileEntry, now: number): string {
-  return serialize(entry, now);
-}
-
-function serialize(content: object, now: number): string {
   const header = {
     version: "1.0",
     schemaVersion: SCHEMA_VERSION,
     exportDate: new Date(now).toISOString(),
   };
-  return JSON.stringify({ ...header, ...content }, null, 2);
+  return JSON.stringify({ ...header, ...entry }, null, 2);
 }
 
 /** Parse the file text into the top-level file object that carries the character. */
