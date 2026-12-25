@@ -23,6 +23,10 @@ ICharacterStorage          the adapter interface
         └── LocalStorageImpl        (fallback when IndexedDB is unavailable)
 ```
 
+The names under which the character's own data is stored (records, localStorage keys,
+version history, export file handle, tab channel) live in
+`src/characters/characterNames.ts`.
+
 `src/storage/ICharacterStorage.ts` defines the contract:
 
 ```typescript

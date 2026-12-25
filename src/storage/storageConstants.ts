@@ -1,3 +1,5 @@
+import { characterNames } from "@/characters/characterNames";
+
 /**
  * SCHEMA VERSION (Semantic Versioning)
  *
@@ -17,13 +19,13 @@
  */
 export const SCHEMA_VERSION = "1.0.0";
 
-export const STORAGE_KEY = "numenera-character-state";
+export const STORAGE_KEY = characterNames.localStorageKey;
 
 /**
  * localStorage key for the copy of an unreadable character (localStorage fallback only;
  * IndexedDB keeps its copy as a second record in the character store).
  */
-export const UNREADABLE_BACKUP_STORAGE_KEY = "numenera-character-unreadable-backup";
+export const UNREADABLE_BACKUP_STORAGE_KEY = characterNames.unreadableBackupLocalStorageKey;
 
 /**
  * Stored separately from character data as it's a user preference
@@ -53,5 +55,5 @@ export const COMPARISON_VIEW_STORAGE_KEY = "numenera-comparison-view-enabled";
  * nothing and version-clearing threw ("versions" store not found).
  */
 export const CHARACTER_DB_NAME = "numenera-character-db";
-export const VERSION_HISTORY_DB_NAME = "numenera-version-history-db";
+export const VERSION_HISTORY_DB_NAME = characterNames.versionHistoryDatabase;
 export const FILE_HANDLES_DB_NAME = "FileHandles";

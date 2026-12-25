@@ -1,6 +1,8 @@
 // BroadcastChannel and MessageEvent are DOM globals
 /* eslint-disable no-undef */
 
+import { characterNames } from "@/characters/characterNames";
+
 export interface ConflictMessage {
   type: "version-saved" | "conflict-resolved" | "tab-opened" | "tab-closed";
   tabId: string;
@@ -19,7 +21,7 @@ export class CrossTabChannel {
 
   constructor(onMessage: (message: ConflictMessage) => void) {
     this.tabId = `tab-${crypto.randomUUID()}`;
-    this.channel = new BroadcastChannel("numenera-character-sync");
+    this.channel = new BroadcastChannel(characterNames.tabChannel);
 
     this.channel.onmessage = (event: MessageEvent) => {
       const message = event.data as ConflictMessage;
