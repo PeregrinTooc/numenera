@@ -7,7 +7,7 @@ import { showVersion } from "./showVersion";
 import type { AppContext } from "./appContext";
 
 export async function updateVersionNavigator(ctx: AppContext, shouldReload = false): Promise<void> {
-  const versionState = ctx.versionState;
+  const versionState = ctx.openCharacter.history?.state;
   if (!versionState) {
     return;
   }
@@ -22,8 +22,6 @@ export async function updateVersionNavigator(ctx: AppContext, shouldReload = fal
   const currentIndex = versionState.getCurrentVersionIndex();
 
   const handleNavigateBackward = async (): Promise<void> => {
-    if (!ctx.versionState) return;
-
     // Comparison View is opt-in (settings) and unavailable on phone-width
     // viewports (two full sheets side by side don't fit there) - falls
     // back to the single-pane flow below in either of those cases. It
@@ -34,12 +32,11 @@ export async function updateVersionNavigator(ctx: AppContext, shouldReload = fal
       return;
     }
 
-    await showVersion(ctx, await ctx.versionState.navigateBackward());
+    await showVersion(ctx, await versionState.navigateBackward());
   };
 
   const handleNavigateForward = async (): Promise<void> => {
-    if (!ctx.versionState) return;
-    await showVersion(ctx, await ctx.versionState.navigateForward());
+    await showVersion(ctx, await versionState.navigateForward());
   };
 
   const options = {
@@ -61,7 +58,7 @@ export async function updateVersionNavigator(ctx: AppContext, shouldReload = fal
 
 export function registerVersionSquashedListener(ctx: AppContext): void {
   window.addEventListener("version-squashed", async () => {
-    const versionState = ctx.versionState;
+    const versionState = ctx.openCharacter.history?.state;
     if (versionState) {
       const wasViewingOld = versionState.isViewingOldVersion();
       await versionState.reload();

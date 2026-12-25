@@ -11,14 +11,15 @@ import { syncVersionWarning } from "./versionBanner";
  */
 export function recordEdit(ctx: AppContext, before: Character, after: Character): void {
   const service = activeHistoryService(ctx);
-  if (ctx.versionState?.isViewingOldVersion()) {
+  const versionState = ctx.openCharacter.history?.state;
+  if (versionState?.isViewingOldVersion()) {
     // Edits still waiting to be recorded were made to the latest version, not
     // to this one: record them on their own, so that they stay in the history.
     void service?.forceSquash();
-    ctx.versionState.continueFromOldVersion(before, after);
-    announceContinuation(ctx, ctx.versionState);
+    versionState.continueFromOldVersion(before, after);
+    announceContinuation(ctx, versionState);
   } else if (service?.getBufferLength() === 0) {
-    ctx.versionState?.forgetContinuation();
+    versionState?.forgetContinuation();
   }
 
   if (service) {

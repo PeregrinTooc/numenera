@@ -1,6 +1,5 @@
 import { ensureBodyContainer } from "./bodyContainer";
 import { render } from "lit-html";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { CharacterSheet } from "@/components/CharacterSheet";
@@ -16,14 +15,14 @@ function createSheet(ctx: AppContext, character: Character, app: HTMLElement): C
   return new CharacterSheet(
     character,
     ctx.clock,
-    ctx.layoutStore,
+    ctx.openCharacter.layoutStore,
     async () => {
       void renderCharacterSheet(ctx, FULL_CHARACTER);
-      await saveCharacterState(FIRST_CHARACTER_ID, FULL_CHARACTER);
+      await saveCharacterState(ctx.openCharacter.id, FULL_CHARACTER);
     },
     async () => {
       void renderCharacterSheet(ctx, NEW_CHARACTER);
-      await saveCharacterState(FIRST_CHARACTER_ID, NEW_CHARACTER);
+      await saveCharacterState(ctx.openCharacter.id, NEW_CHARACTER);
     },
     fileActions.handleLoadFromFile,
     fileActions.handleExport,
@@ -41,18 +40,19 @@ export async function renderCharacterSheet(
   const app = document.getElementById("app");
   if (!app) return;
 
+  const { id, exportManager, history } = ctx.openCharacter;
   ctx.characterStore.show(character);
 
   // Keep VersionState's latestCharacter current so "Return to latest" and the
   // post-squash auto-navigate reflect the session's edits. Skip while viewing a
   // historical version: `character` is that old version's data, not a live edit.
-  if (ctx.versionState && !ctx.versionState.isViewingOldVersion()) {
-    ctx.versionState.setLatestCharacter(character);
+  if (history && !history.state.isViewingOldVersion()) {
+    history.state.setLatestCharacter(character);
   }
 
   ctx.currentSheet ??= createSheet(ctx, character, app);
   ctx.currentSheet.showCharacter(character);
-  ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
+  ctx.currentSheet.setHeaderHasRememberedLocation(exportManager.hasRememberedLocation());
   ctx.currentSheet.mount(app);
 
   // Skip immediate save only when explicitly requested (e.g., during field updates that use debounced auto-save)
@@ -60,7 +60,7 @@ export async function renderCharacterSheet(
     // Another character took the screen
     hideContinuingNotice();
     // A failed write is reported to the user; the sheet still renders.
-    await saveCharacterState(FIRST_CHARACTER_ID, character).catch(reportStorageWriteFailure);
+    await saveCharacterState(id, character).catch(reportStorageWriteFailure);
   }
 
   const indicatorContainer = ensureBodyContainer("save-indicator-container");

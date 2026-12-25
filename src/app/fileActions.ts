@@ -19,7 +19,7 @@ export const IMPORT_FEEDBACK_DELAY_MS = 100;
  * has rendered; alert() blocks, so the prompt opens once the warning is closed.
  */
 async function importCharacter(ctx: AppContext): Promise<void> {
-  const result = await importCharacterFromFile(ctx.layoutStore);
+  const result = await importCharacterFromFile(ctx.openCharacter.layoutStore);
   if (!result) return;
 
   activeHistoryService(ctx)?.bufferChange(result.character, "versionHistory.changes.imported");
@@ -52,7 +52,9 @@ function offerImportedLayout(ctx: AppContext, result: ImportResult): void {
 export function createFileActions(ctx: AppContext, app: HTMLElement): FileActions {
   const updateHeaderButtonState = (): void => {
     if (ctx.currentSheet) {
-      ctx.currentSheet.setHeaderHasRememberedLocation(ctx.exportManager.hasRememberedLocation());
+      ctx.currentSheet.setHeaderHasRememberedLocation(
+        ctx.openCharacter.exportManager.hasRememberedLocation()
+      );
       ctx.currentSheet.mount(app);
     }
   };
@@ -67,7 +69,7 @@ export function createFileActions(ctx: AppContext, app: HTMLElement): FileAction
 
     handleExport: () =>
       runFileOp(
-        () => ctx.exportManager.export(ctx.characterStore.get()),
+        () => ctx.openCharacter.exportManager.export(ctx.characterStore.get()),
         "Error exporting character:",
         "fileOperations.exportFailed",
         updateHeaderButtonState
@@ -76,14 +78,14 @@ export function createFileActions(ctx: AppContext, app: HTMLElement): FileAction
     // Handler for Quick Export (success feedback is handled by the export-success event)
     handleQuickExport: () =>
       runFileOp(
-        () => ctx.exportManager.quickExport(ctx.characterStore.get()),
+        () => ctx.openCharacter.exportManager.quickExport(ctx.characterStore.get()),
         "Error in quick export:",
         "fileOperations.saveFailed"
       ),
 
     handleSaveAs: () =>
       runFileOp(
-        () => ctx.exportManager.saveAs(ctx.characterStore.get()),
+        () => ctx.openCharacter.exportManager.saveAs(ctx.characterStore.get()),
         "Error in save as:",
         "fileOperations.saveFailed",
         updateHeaderButtonState

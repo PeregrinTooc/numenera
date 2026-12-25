@@ -1,7 +1,7 @@
 import { ExportManager } from "@/storage/exportManager";
 import { AutoSaveService } from "@/services/autoSaveService";
 import { SaveIndicator } from "@/components/SaveIndicator";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
+import { FIRST_CHARACTER_ID, type CharacterId } from "@/storage/characterId";
 import { saveCharacterState } from "@/storage/storageFactory";
 import { sharedLayoutStore } from "@/storage/layoutStorage";
 import type { LayoutStore } from "@/storage/layoutStore";
@@ -25,6 +25,21 @@ export interface AppActions {
   updateVersionNavigator: (shouldReload?: boolean) => Promise<void>;
 }
 
+/** The versions of one character, and the edits still waiting to become one. */
+export interface CharacterHistory {
+  readonly state: VersionState;
+  readonly service: VersionHistoryService;
+}
+
+/** Everything that belongs to the open character; `createAppContext` alone decides which one that is. */
+export interface OpenCharacter {
+  readonly id: CharacterId;
+  readonly layoutStore: LayoutStore;
+  readonly exportManager: ExportManager;
+  /** Null until boot has read the stored versions. */
+  readonly history: CharacterHistory | null;
+}
+
 /**
  * All mutable application state, created once in `main.ts` and passed to the
  * `src/app/` modules. Extracted modules never import `main.ts`.
@@ -34,15 +49,11 @@ export interface AppContext {
   currentSheet: CharacterSheet | null;
   /** The character on screen; auto-save persists it unless it is an old version. */
   readonly characterStore: CharacterStore;
-  versionState: VersionState | null;
-  versionHistoryService: VersionHistoryService | null;
+  openCharacter: OpenCharacter;
   versionNavigator: VersionNavigator | null;
   versionWarningBanner: VersionWarningBanner | null;
   /** Comparison View overlay, opt-in via settings. */
   compareView: CompareView | null;
-  /** The open character's layout; `createAppContext` alone decides which store that is. */
-  readonly layoutStore: LayoutStore;
-  readonly exportManager: ExportManager;
   /** The one source of time for the app's services. */
   readonly clock: Clock;
   readonly autoSaveService: AutoSaveService;
@@ -56,25 +67,28 @@ function notWired(): Promise<void> {
 
 export function createAppContext(): AppContext {
   const clock = createAppClock();
-  const layoutStore = sharedLayoutStore;
+  const openCharacter: OpenCharacter = {
+    id: FIRST_CHARACTER_ID,
+    layoutStore: sharedLayoutStore,
+    exportManager: new ExportManager(FIRST_CHARACTER_ID, clock, sharedLayoutStore),
+    history: null,
+  };
 
   const ctx: AppContext = {
     currentSheet: null,
     characterStore: new CharacterStore(),
-    versionState: null,
-    versionHistoryService: null,
+    openCharacter,
     versionNavigator: null,
     versionWarningBanner: null,
     compareView: null,
-    layoutStore,
-    exportManager: new ExportManager(FIRST_CHARACTER_ID, clock, layoutStore),
     clock,
     autoSaveService: new AutoSaveService(async () => {
+      const { id, history } = ctx.openCharacter;
       // Storage holds the latest character, also while an old version is on screen
-      const character = ctx.versionState?.isViewingOldVersion()
-        ? ctx.versionState.getLatestCharacter()
+      const character = history?.state.isViewingOldVersion()
+        ? history.state.getLatestCharacter()
         : ctx.characterStore.get();
-      await saveCharacterState(FIRST_CHARACTER_ID, character);
+      await saveCharacterState(id, character);
     }, clock),
     saveIndicator: new SaveIndicator(),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },
@@ -84,5 +98,5 @@ export function createAppContext(): AppContext {
 
 /** The version-history service tests/e2e install on window, else the one this app created. */
 export function activeHistoryService(ctx: AppContext): VersionHistoryService | null | undefined {
-  return window.__versionHistoryService || ctx.versionHistoryService;
+  return window.__versionHistoryService || ctx.openCharacter.history?.service;
 }

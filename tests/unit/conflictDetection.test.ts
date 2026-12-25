@@ -3,6 +3,7 @@ import { createAppContext, type AppContext } from "@/app/appContext";
 import { registerAppEventListeners } from "@/app/appEvents";
 import { initConflictDetection } from "@/app/conflictDetection";
 import { VersionHistoryService } from "@/services/versionHistoryService";
+import { VersionState } from "@/services/versionState";
 import { VersionHistoryManager } from "@/storage/versionHistory";
 import { createTestCharacter } from "../factories/character";
 import {
@@ -33,7 +34,9 @@ describe("conflict detection in the app", () => {
     const character = createTestCharacter({ name: "Original" });
     const history = new VersionHistoryManager();
     await history.init();
-    ctx.versionHistoryService = new VersionHistoryService(history, ctx.clock);
+    const service = new VersionHistoryService(history, ctx.clock);
+    const state = new VersionState(character, history, service, ctx.clock);
+    ctx.openCharacter = { ...ctx.openCharacter, history: { state, service } };
     registerAppEventListeners(ctx);
     ctx.actions = {
       renderCharacterSheet: async (_character) => undefined,
@@ -69,11 +72,11 @@ describe("conflict detection in the app", () => {
   it("warns when a redo builds on a state another tab has replaced", async () => {
     const ctx = await openTab();
     rename(ctx, "Edited here");
-    ctx.characterStore.replay(ctx.versionHistoryService!.undo()!);
+    ctx.characterStore.replay(ctx.openCharacter.history!.service.undo()!);
     otherTabSaves(ctx);
     expect(conflicts).toBe(0);
 
-    ctx.characterStore.replay(ctx.versionHistoryService!.redo()!);
+    ctx.characterStore.replay(ctx.openCharacter.history!.service.redo()!);
 
     expect(conflicts).toBe(1);
   });
@@ -83,7 +86,7 @@ describe("conflict detection in the app", () => {
     rename(ctx, "Recorded");
     ctx.characterStore.show(createTestCharacter({ name: "Old version" }));
 
-    await ctx.versionHistoryService!.forceSquash();
+    await ctx.openCharacter.history!.service.forceSquash();
 
     const channel = MockBroadcastChannel.latest();
     await vi.waitFor(() => expect(channel.posted("version-saved")).toHaveLength(1));

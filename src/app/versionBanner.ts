@@ -6,7 +6,7 @@ import type { AppContext } from "./appContext";
 
 /** Sync the old-version warning banner and the sheet's import-button state with `versionState`. */
 export function syncVersionWarning(ctx: AppContext): void {
-  const versionState = ctx.versionState;
+  const versionState = ctx.openCharacter.history?.state;
   if (!versionState) return;
 
   const isViewingOldVersion = versionState.isViewingOldVersion();
@@ -26,13 +26,11 @@ export function syncVersionWarning(ctx: AppContext): void {
         timestamp: metadata.timestamp,
         clock: ctx.clock,
         onReturn: async (): Promise<void> => {
-          if (!ctx.versionState) return;
-          await showVersion(ctx, ctx.versionState.restoreToLatest());
+          await showVersion(ctx, versionState.restoreToLatest());
         },
         onRestore: async (): Promise<void> => {
-          if (!ctx.versionState) return;
-          await ctx.versionState.restoreCurrentVersion();
-          await showRestoredVersion(ctx, ctx.versionState.getLatestCharacter());
+          await versionState.restoreCurrentVersion();
+          await showRestoredVersion(ctx, versionState.getLatestCharacter());
         },
       };
       if (!ctx.versionWarningBanner) {

@@ -5,7 +5,6 @@ import {
   getVersionHistory,
   loadCorruptedCharacterBackup,
 } from "@/storage/storageFactory";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
 import type { AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 import type { CharacterVersion } from "@/types/versionHistory";
@@ -53,31 +52,31 @@ export function markBootComplete(): void {
 /** Expose storage, version-history and auto-save APIs for E2E tests (dev and production). */
 export function installTestHooks(ctx: AppContext): void {
   window.__testStorage = {
-    saveCharacterState: (character) => saveCharacterState(FIRST_CHARACTER_ID, character),
-    loadCharacterState: () => loadCharacterState(FIRST_CHARACTER_ID),
+    saveCharacterState: (character) => saveCharacterState(ctx.openCharacter.id, character),
+    loadCharacterState: () => loadCharacterState(ctx.openCharacter.id),
     loadCorruptedCharacterBackup,
     clearCharacterState: async () => {
       localStorage.clear();
       // Through the real adapter, so whichever backend is active (IndexedDB or
       // the localStorage fallback) is the one cleared.
-      await clearCharacterState(FIRST_CHARACTER_ID);
+      await clearCharacterState(ctx.openCharacter.id);
     },
   };
 
   window.__testVersionHistory = {
     createVersions: async (versions) => {
-      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
+      const versionHistory = await getVersionHistory(ctx.openCharacter.id);
       for (const { character, description } of versions) {
         await versionHistory.saveVersion(character, description, ctx.clock.now());
       }
       await ctx.actions.updateVersionNavigator(true);
     },
     getAllVersions: async () => {
-      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
+      const versionHistory = await getVersionHistory(ctx.openCharacter.id);
       return await versionHistory.getAllVersions();
     },
     clearVersions: async () => {
-      const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
+      const versionHistory = await getVersionHistory(ctx.openCharacter.id);
       await versionHistory.clear();
 
       await ctx.actions.updateVersionNavigator(true);

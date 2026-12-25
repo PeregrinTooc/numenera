@@ -7,7 +7,7 @@ import {
   deleteCorruptedCharacterBackup,
   getVersionHistory,
 } from "@/storage/storageFactory";
-import { FIRST_CHARACTER_ID } from "@/storage/characterId";
+import type { CharacterId } from "@/storage/characterId";
 import { ModalService } from "@/services/modalService";
 import { downloadTextFile } from "@/utils/downloadFile";
 import { logger } from "@/utils/logger";
@@ -47,7 +47,7 @@ function registerUnloadFlush(ctx: AppContext): void {
 /** Re-render the sheet from storage (or the default character) when the language changes. */
 function registerLanguageChangeRender(ctx: AppContext): void {
   onLanguageChanged(async () => {
-    const storedCharacter = await loadCharacterState(FIRST_CHARACTER_ID);
+    const storedCharacter = await loadCharacterState(ctx.openCharacter.id);
     if (storedCharacter) {
       void ctx.actions.renderCharacterSheet(storedCharacter);
     } else {
@@ -61,14 +61,16 @@ function registerLanguageChangeRender(ctx: AppContext): void {
  * Unreadable data is copied to a backup before the default character takes over;
  * it is never deleted here.
  */
-async function loadInitialCharacter(): Promise<{ character: Character; stored: Character | null }> {
-  const rawStored = await loadRawCharacterState(FIRST_CHARACTER_ID);
+async function loadInitialCharacter(
+  id: CharacterId
+): Promise<{ character: Character; stored: Character | null }> {
+  const rawStored = await loadRawCharacterState(id);
 
   let stored: Character | null = null;
   if (isUnreadableCharacter(rawStored)) {
     await keepUnreadableCharacter(rawStored, {
       saveBackup: saveCorruptedCharacterBackup,
-      persistDefault: () => saveCharacterState(FIRST_CHARACTER_ID, FULL_CHARACTER),
+      persistDefault: () => saveCharacterState(id, FULL_CHARACTER),
       warn: (message, detail) => logger.warn(message, detail),
       reportFailure: reportStorageWriteFailure,
     });
@@ -99,7 +101,7 @@ async function initVersionHistory(
   initialCharacter: Character,
   stored: Character | null
 ): Promise<void> {
-  const versionHistory = await getVersionHistory(FIRST_CHARACTER_ID);
+  const versionHistory = await getVersionHistory(ctx.openCharacter.id);
   const versions = await versionHistory.getAllVersions();
 
   // Must complete before VersionState is constructed below, so it sees the
@@ -112,9 +114,8 @@ async function initVersionHistory(
     await reconcileVersionHistory(versionHistory, initialCharacter, ctx.clock);
   }
 
-  const historyService = new VersionHistoryService(versionHistory, ctx.clock);
-  ctx.versionHistoryService = historyService;
-  window.__versionHistoryService = historyService;
+  const service = new VersionHistoryService(versionHistory, ctx.clock);
+  window.__versionHistoryService = service;
 
   if (versions.length === 0) {
     await versionHistory.saveVersion(
@@ -124,8 +125,9 @@ async function initVersionHistory(
     );
   }
 
-  ctx.versionState = new VersionState(initialCharacter, versionHistory, historyService, ctx.clock);
-  await ctx.versionState.init();
+  const state = new VersionState(initialCharacter, versionHistory, service, ctx.clock);
+  ctx.openCharacter = { ...ctx.openCharacter, history: { state, service } };
+  await state.init();
 
   await ctx.actions.updateVersionNavigator(true);
 }
@@ -138,7 +140,7 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
   await initI18n();
   registerLanguageChangeRender(ctx);
 
-  const { character: initialCharacter, stored } = await loadInitialCharacter();
+  const { character: initialCharacter, stored } = await loadInitialCharacter(ctx.openCharacter.id);
 
   // Register the app-level event listeners once, before the first render
   registerAppEventListeners(ctx);
