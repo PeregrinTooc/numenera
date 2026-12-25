@@ -14,7 +14,8 @@
   "characters": {
     "title": "Charaktere",
     "unnamed": "Unbenannter Charakter",
-    "openNow": "Geöffnet"
+    "openNow": "Geöffnet",
+    "readFailed": "Die Charaktere konnten nicht gelesen werden: {{reason}}"
   },
   "settings": {
     "title": "Einstellungen",

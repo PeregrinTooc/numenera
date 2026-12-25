@@ -1,10 +1,12 @@
 import { render } from "lit-html";
 import { CHARACTERS_REQUESTED_EVENT } from "@/components/Header";
+import { t } from "@/i18n/index";
 import { ModalContainer } from "@/services/modalContainer";
 import { loadRawCharacterStates, saveCharacterUnder } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import type { Character } from "@/types/character";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
+import { describeError } from "@/utils/describeError";
 import { CharactersModal, type ListedCharacter } from "./CharactersModal";
 import { namesOf, openCharacterId, openNextTime } from "./characterNames";
 
@@ -24,6 +26,8 @@ async function loadList(): Promise<ListedCharacter[]> {
 /** The characters on this device: lists them, opens one of them, adds one. */
 export class Characters {
   private isLeaving = false;
+  /** From the moment the list is asked for, as loading it takes a while. */
+  private isListOpen = false;
 
   /** @param saveOpenCharacter Stores the latest state of the open character; rejects if it cannot. */
   constructor(private readonly saveOpenCharacter: () => Promise<void>) {
@@ -56,11 +60,23 @@ export class Characters {
   }
 
   private async showList(): Promise<void> {
-    const characters = await loadList();
+    if (this.isListOpen) return;
+    this.isListOpen = true;
+    try {
+      this.showDialog(await loadList());
+    } catch (error) {
+      this.isListOpen = false;
+      console.error("Error reading the characters:", error);
+      alert(t("characters.readFailed", { reason: describeError(error) }));
+    }
+  }
+
+  private showDialog(characters: ListedCharacter[]): void {
     const opener = document.activeElement;
     const container = new ModalContainer();
     const close = (): void => {
       container.remove();
+      this.isListOpen = false;
       if (opener instanceof HTMLElement) opener.focus();
     };
 

@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDatabase, transactionDone } from "@/storage/idb";
-import {
-  STORAGE_WRITE_FAILED_EVENT,
-  type StorageWriteFailedDetail,
-} from "@/storage/storageWriteFailure";
+import { STORAGE_WRITE_FAILED_EVENT } from "@/storage/storageWriteFailure";
 import type { Character } from "@/types/character";
 import { createTestCharacter } from "../factories/character";
 import { abortWriteTransactions } from "./helpers/abortingTransaction";
@@ -32,11 +29,11 @@ const named = (name: string, details: Partial<Character> = {}): Character =>
 /** A browser that has IndexedDB but cannot open anything in it. */
 function breakIndexedDB(): void {
   vi.stubGlobal("indexedDB", {
-    open: () => {
-      const request: { onerror?: () => void } = {};
-      void Promise.resolve().then(() => request.onerror?.());
-      return request;
-    },
+    open: () => ({
+      set onerror(report: () => void) {
+        void Promise.resolve().then(report);
+      },
+    }),
   });
 }
 
@@ -44,10 +41,9 @@ function find(testId: string): HTMLElement | null {
   return document.querySelector(`[data-testid="${testId}"]`);
 }
 
-function textsOf(testId: string): string[] {
-  return Array.from(document.querySelectorAll(`[data-testid="${testId}"]`), (element) =>
-    element.textContent!.trim()
-  );
+function textsOf(testId: string, within = "body"): string[] {
+  const elements = document.querySelectorAll(`${within} [data-testid="${testId}"]`);
+  return Array.from(elements, (element) => element.textContent!.trim());
 }
 
 describe("the characters", () => {
@@ -56,7 +52,7 @@ describe("the characters", () => {
   beforeEach(async () => {
     localStorage.clear();
     window.sessionStorage.clear();
-    await store({});
+    await store({ current: named("Kael"), mira: named("Mira") });
     saveOpenCharacter = async () => {};
     vi.spyOn(window, "addEventListener");
   });
@@ -84,27 +80,26 @@ describe("the characters", () => {
     return new Characters(() => saveOpenCharacter());
   }
 
-  async function openList(): Promise<void> {
+  function askForList(): void {
     window.dispatchEvent(new CustomEvent("characters-requested"));
+  }
+
+  async function openList(): Promise<void> {
+    askForList();
     await vi.waitFor(() => expect(find("characters-modal")).not.toBeNull());
   }
 
-  async function listedNames(): Promise<string[]> {
+  async function listed(testId = "character-row-name"): Promise<string[]> {
     await loadPage();
     await openList();
-    return textsOf("character-row-name");
+    return textsOf(testId);
   }
 
   describe("in the list", () => {
     it("come sorted by name, those without one last", async () => {
-      await store({
-        current: named("Mira"),
-        a: named(" "),
-        b: named("Ärla"),
-        c: named("kael"),
-      });
+      await store({ current: named("Mira"), a: named(" "), b: named("Ärla"), c: named("kael") });
 
-      expect(await listedNames()).toEqual(["Ärla", "kael", "Mira", "Unnamed character"]);
+      expect(await listed()).toEqual(["Ärla", "kael", "Mira", "Unnamed character"]);
     });
 
     it("include one that is unreadable, but no copy kept of one", async () => {
@@ -115,7 +110,7 @@ describe("the characters", () => {
         "unreadable-backup:mira": named("Mira before"),
       });
 
-      expect(await listedNames()).toEqual(["Mira", "Unnamed character"]);
+      expect(await listed()).toEqual(["Mira", "Unnamed character"]);
     });
 
     it("include one left in localStorage from a time without IndexedDB", async () => {
@@ -123,7 +118,7 @@ describe("the characters", () => {
       localStorage.setItem(`${LOCAL_STORAGE_KEY}:mira`, JSON.stringify(named("Mira before")));
       localStorage.setItem(`${LOCAL_STORAGE_KEY}:zed`, JSON.stringify(named("Zed")));
 
-      expect(await listedNames()).toEqual(["Mira", "Zed"]);
+      expect(await listed()).toEqual(["Mira", "Zed"]);
     });
 
     it("come from localStorage where IndexedDB does not work", async () => {
@@ -132,11 +127,10 @@ describe("the characters", () => {
       localStorage.setItem(`${LOCAL_STORAGE_KEY}:mira`, JSON.stringify(named("Mira")));
       localStorage.setItem("numenera-character-unreadable-backup:mira", "garbled");
 
-      expect(await listedNames()).toEqual(["Kael", "Mira"]);
+      expect(await listed()).toEqual(["Kael", "Mira"]);
     });
 
     it("need no localStorage", async () => {
-      await store({ mira: named("Mira") });
       await loadPage();
       vi.spyOn(console, "warn").mockImplementation(() => {});
       vi.spyOn(console, "error").mockImplementation(() => {});
@@ -146,8 +140,23 @@ describe("the characters", () => {
 
       await openList();
 
-      expect(textsOf("character-row-name")).toEqual(["Mira"]);
+      expect(textsOf("character-row-name")).toEqual(["Kael", "Mira"]);
     });
+  });
+
+  it("say so when they cannot be read, and are listed once they can", async () => {
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementationOnce(() => {
+      throw new DOMException("broken", "UnknownError");
+    });
+    await loadPage();
+
+    askForList();
+    await vi.waitFor(() => expect(alert).toHaveBeenCalledOnce());
+    expect(alert.mock.lastCall![0]).toMatch(/^Failed to read the characters: /);
+    await openList();
+    expect(textsOf("character-row-name")).toEqual(["Kael", "Mira"]);
   });
 
   describe("in a row of the list", () => {
@@ -156,10 +165,8 @@ describe("the characters", () => {
         current: named("Kael", { portrait: undefined }),
         mira: named("Mira", { portrait: "data:image/png;,m" }),
       });
-      await loadPage();
-      await openList();
 
-      expect(textsOf("character-row-portrait")).toEqual(["K", ""]);
+      expect(await listed("character-row-portrait")).toEqual(["K", ""]);
       expect(find("characters-modal")!.querySelector("img")!.src).toBe("data:image/png;,m");
     });
 
@@ -170,21 +177,18 @@ describe("the characters", () => {
       [{ descriptor: "", type: "", focus: "" }, "Tier 1"],
     ])("are described by what is filled in: %o", async (details, description) => {
       await store({ mira: named("Mira", details) });
-      await loadPage();
-      await openList();
 
-      expect(textsOf("character-row-summary")).toEqual([description]);
+      expect(await listed("character-row-summary")).toEqual([description]);
     });
   });
 
   describe("when the page moves on to another one", () => {
     let failures: string[];
     const recordFailure = (event: Event): void => {
-      failures.push((event as CustomEvent<StorageWriteFailedDetail>).detail.reason);
+      failures.push((event as CustomEvent<{ reason: string }>).detail.reason);
     };
 
-    beforeEach(async () => {
-      await store({ current: named("Kael"), mira: named("Mira") });
+    beforeEach(() => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       failures = [];
       window.addEventListener(STORAGE_WRITE_FAILED_EVENT, recordFailure);
@@ -193,12 +197,9 @@ describe("the characters", () => {
     /** What the list shows once the page has reloaded; the open character is marked. */
     async function charactersAfterReload(): Promise<string[]> {
       document.body.innerHTML = "";
-      await loadPage();
-      await openList();
-      return Array.from(document.querySelectorAll('[data-testid="character-open"]'), (row) => {
-        const name = row.querySelector('[data-testid="character-row-name"]')!.textContent!.trim();
-        return row.getAttribute("aria-current") === "true" ? `${name} (open)` : name;
-      });
+      const names = await listed();
+      const [open] = textsOf("character-row-name", '[aria-current="true"]');
+      return names.map((name) => (name === open ? `${name} (open)` : name));
     }
 
     it("saves the open character before it opens the one clicked", async () => {
@@ -208,32 +209,22 @@ describe("the characters", () => {
       };
       await loadPage();
       await openList();
-
       document.querySelectorAll<HTMLElement>('[data-testid="character-open"]')[1].click();
 
       expect(find("characters-modal")).toBeNull();
-      await vi.waitFor(async () =>
-        expect(await charactersAfterReload()).toEqual(["Kael", "Mira (open)"])
-      );
-      expect(savedWhileOpen).toBe("current");
-    });
-
-    it("adds one under an id of its own and opens it", async () => {
-      await (await loadPage()).add(named("Zed"));
-
-      expect(await charactersAfterReload()).toEqual(["Kael", "Mira", "Zed (open)"]);
+      await vi.waitFor(() => expect(savedWhileOpen).toBe("current"));
+      expect(await charactersAfterReload()).toEqual(["Kael", "Mira (open)"]);
     });
 
     it("adds one where IndexedDB does not work", async () => {
       breakIndexedDB();
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(named("Kael")));
-
       await (await loadPage()).add(named("Zed"));
 
       expect(await charactersAfterReload()).toEqual(["Kael", "Zed (open)"]);
     });
 
-    it("adds a single one on a double click", async () => {
+    it("adds one under an id of its own and opens it, a single one on a double click", async () => {
       const page = await loadPage();
       await Promise.all([page.add(named("Zed")), page.add(named("Zed"))]);
 
@@ -263,7 +254,6 @@ describe("the characters", () => {
     let opener: HTMLButtonElement;
 
     beforeEach(async () => {
-      await store({ current: named("Kael"), mira: named("Mira") });
       opener = document.body.appendChild(document.createElement("button"));
       opener.focus();
       await loadPage();
@@ -275,6 +265,16 @@ describe("the characters", () => {
         new KeyboardEvent("keydown", { key, shiftKey, bubbles: true })
       );
     }
+
+    it("opens once however often it is asked for", async () => {
+      press("Escape");
+      askForList();
+      await openList();
+      askForList();
+      await store({}); // waits for every read of the list
+
+      expect(textsOf("characters-modal")).toHaveLength(1);
+    });
 
     it("takes the focus and keeps it", () => {
       expect(document.activeElement).toBe(find("characters-modal"));
