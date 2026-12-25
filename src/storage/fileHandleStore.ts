@@ -1,8 +1,9 @@
+import { characterNames } from "@/characters/characterNames";
 import { openDatabase, requestToPromise, transactionDone } from "./idb";
 import { FILE_HANDLES_DB_NAME } from "./storageConstants";
 
 /** Key under which the last export file handle is stored (IndexedDB, and legacy localStorage). */
-export const HANDLE_STORAGE_KEY = "lastExportFileHandle";
+export const HANDLE_STORAGE_KEY = characterNames.exportFileHandleKey;
 
 const HANDLES_STORE_NAME = "handles";
 
