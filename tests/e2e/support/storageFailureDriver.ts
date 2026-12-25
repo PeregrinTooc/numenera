@@ -1,9 +1,10 @@
 import type { Page } from "@playwright/test";
 
-/** Makes the browser's character storage reject writes, and lets it work again. */
+/** Makes the browser's character storage reject writes or a read, and lets it work again. */
 export interface StorageFailureDriver {
   failWrites(errorName: string): Promise<void>;
   restoreWrites(): Promise<void>;
+  failFirstReadOfNextStart(): Promise<void>;
 }
 
 /**
@@ -36,5 +37,23 @@ export class PlaywrightStorageFailureDriver implements StorageFailureDriver {
 
   async restoreWrites(): Promise<void> {
     await this.page.evaluate(() => window.__restoreStorageWrites?.());
+  }
+
+  /**
+   * The script runs again on every later load of the page, so the failure is noted in
+   * sessionStorage, which outlives a reload.
+   */
+  async failFirstReadOfNextStart(): Promise<void> {
+    await this.page.addInitScript(() => {
+      const failedKey = "simulated-read-failure";
+      const originalGet = window.IDBObjectStore.prototype.get;
+      window.IDBObjectStore.prototype.get = function (key: string) {
+        if (this.name === "characters" && !window.sessionStorage.getItem(failedKey)) {
+          window.sessionStorage.setItem(failedKey, "true");
+          throw new DOMException("simulated failure", "UnknownError");
+        }
+        return originalGet.call(this, key);
+      };
+    });
   }
 }
