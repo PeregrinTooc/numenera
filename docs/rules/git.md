@@ -44,7 +44,6 @@ See "Multiple `-m` Flags" below for why this shape is required.
 □ Proper error handling — no silently swallowed errors
 □ No console.log statements (use proper logging)
 □ No design smell introduced — Rule #12 review checklist in design.md
-□ Code reviewed and approved by user (Rule #1)
 □ Commit message follows conventional-commits format
 ```
 
@@ -146,8 +145,8 @@ break automation. Use one `-m` flag per paragraph instead.
 1. Create branch from `main`
 2. Implement feature with BDD/TDD
 3. All tests passing
-4. Create PR
-5. Review and merge to `main`
+4. Create PR, with at most 30 changed files and three PRs open at once (Rules #1, #6)
+5. The maintainer reviews it; merge to `main` once they approve
 
 ---
 
@@ -311,6 +310,6 @@ git push
 
 ## Related Rules
 
-- **Workflow:** See `workflow.md` for Rule #1 (User Review Before Commit)
+- **Workflow:** See `workflow.md` for Rule #1 (Approval Before Merge)
 - **Testing:** See `testing.md` for test requirements before commit
 - **i18n:** See `i18n.md` for translation checks in the pre-commit hook

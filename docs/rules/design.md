@@ -162,11 +162,16 @@ behaviour-preserving refactoring never breaks them.
 ## Review Checklist
 
 Every review runs this checklist against the **change** — the Rule #1
-presentation before a commit, `/code-review`, a reviewer subagent, the
+pull request, `/code-review`, a reviewer subagent, the
 `tdd-wrapup` and `refactor` passes. The review reports the result, including
 "none found".
 
+The first question is about the change as a whole. Clean code can still be the wrong
+design, and the other checks do not notice that.
+
 ```
+□ Simpler design — name the simplest design that would do the same. If it changes
+  less than this one, stop and take it to the maintainer (Rule #13)
 □ Overlong units — no new or grown function/method past ~30 lines or mixing
   levels; no class with a second responsibility; no file past 300 lines
 □ DRY — no logic, mapping, template or boilerplate that already exists elsewhere

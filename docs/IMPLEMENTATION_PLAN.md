@@ -9,8 +9,8 @@ built — see below. What remains is 3.1, tracked as a proper feature in
 `docs/TODO.md`.
 
 Every item follows the project's own rules: a Gherkin scenario or unit test comes
-first (Rules #2, #3), one test at a time (Rule #10), and the work is presented
-before commit (Rule #1).
+first (Rules #2, #3), one test at a time (Rule #10), and the work is reviewed
+before it is merged (Rule #1).
 
 ---
 

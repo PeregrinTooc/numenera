@@ -47,6 +47,9 @@ one check with the unexpanded name `E2E (${{ matrix.device }}, …)`, so require
 checks naming each device would wait forever on a docs-only PR. Require a
 non-matrix job instead.
 
+A second workflow, `pull-request-size.yml`, fails a pull request with more than 30
+changed files unless it has the label `large change` (Rule #1).
+
 ## Where it's published
 
 The production URL is `https://<username>.github.io/numenera/`. The `/numenera/`

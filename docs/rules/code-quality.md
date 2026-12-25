@@ -252,7 +252,7 @@ than implementation details.
 ## Pre-Commit Checklist
 
 **Reference:** See `git.md` for the canonical pre-commit checklist (part of
-Rule #1 and Rule #8).
+Rule #8).
 
 ---
 
