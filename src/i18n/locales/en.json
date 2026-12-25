@@ -11,6 +11,11 @@
     "new": "New",
     "close": "Close"
   },
+  "characters": {
+    "title": "Characters",
+    "unnamed": "Unnamed character",
+    "openNow": "Open now"
+  },
   "settings": {
     "title": "Settings",
     "language": "Language",

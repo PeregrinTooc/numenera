@@ -1,7 +1,12 @@
 // Wraps browser localStorage with async interface for consistency
 
 import { ICharacterStorage } from "./ICharacterStorage.js";
-import { STORAGE_KEY, UNREADABLE_BACKUP_STORAGE_KEY } from "./storageConstants.js";
+import {
+  characterNames,
+  idOfLocalStorageItem,
+  namesOf,
+  type CharacterNames,
+} from "@/characters/characterNames";
 import { logger } from "@/utils/logger";
 import { isRecord } from "@/utils/typeGuards";
 import type { Character } from "@/types/character";
@@ -12,6 +17,23 @@ function isVersionedWrapper(data: unknown): data is { character: unknown } {
 }
 
 export class LocalStorageImpl implements ICharacterStorage {
+  constructor(private readonly names: CharacterNames = characterNames) {}
+
+  /** The raw stored data of every character kept in localStorage, by id. */
+  static async loadAll(): Promise<Map<string, unknown>> {
+    const characters = new Map<string, unknown>();
+    try {
+      for (const key of Object.keys(localStorage)) {
+        const id = idOfLocalStorageItem(key);
+        if (id !== null) characters.set(id, await new LocalStorageImpl(namesOf(id)).load());
+      }
+    } catch (error) {
+      // Continuing is fine: where the browser blocks localStorage, no character is kept there.
+      console.warn("Failed to read the characters in localStorage:", error);
+    }
+    return characters;
+  }
+
   async init(): Promise<void> {}
 
   async save(character: Character): Promise<void> {
@@ -25,12 +47,12 @@ export class LocalStorageImpl implements ICharacterStorage {
 
   private saveInternal(character: unknown): void {
     const serialized = JSON.stringify(character);
-    localStorage.setItem(STORAGE_KEY, serialized);
+    localStorage.setItem(this.names.localStorageKey, serialized);
   }
 
   async load(): Promise<unknown> {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(this.names.localStorageKey);
       if (!stored) {
         return null;
       }
@@ -61,22 +83,22 @@ export class LocalStorageImpl implements ICharacterStorage {
 
   async saveCorruptedBackup(raw: unknown): Promise<void> {
     localStorage.setItem(
-      UNREADABLE_BACKUP_STORAGE_KEY,
+      this.names.unreadableBackupLocalStorageKey,
       typeof raw === "string" ? raw : JSON.stringify(raw)
     );
   }
 
   async loadCorruptedBackup(): Promise<unknown> {
-    return localStorage.getItem(UNREADABLE_BACKUP_STORAGE_KEY);
+    return localStorage.getItem(this.names.unreadableBackupLocalStorageKey);
   }
 
   async clearCorruptedBackup(): Promise<void> {
-    localStorage.removeItem(UNREADABLE_BACKUP_STORAGE_KEY);
+    localStorage.removeItem(this.names.unreadableBackupLocalStorageKey);
   }
 
   async clear(): Promise<void> {
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(this.names.localStorageKey);
     } catch (error) {
       // Continuing is fine: the stored character stays intact, and the next load falls back to the same data or the default.
       console.error("Failed to clear character state:", error);

@@ -11,6 +11,11 @@
     "new": "Neu",
     "close": "Schließen"
   },
+  "characters": {
+    "title": "Charaktere",
+    "unnamed": "Unbenannter Charakter",
+    "openNow": "Geöffnet"
+  },
   "settings": {
     "title": "Einstellungen",
     "language": "Sprache",

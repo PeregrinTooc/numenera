@@ -1,4 +1,5 @@
 import { ICharacterStorage } from "./ICharacterStorage.js";
+import type { CharacterNames } from "@/characters/characterNames";
 import type { Character } from "@/types/character";
 import { IndexedDBStorageImpl } from "./indexedDBStorageImpl.js";
 import { LocalStorageImpl } from "./localStorageImpl.js";
@@ -118,6 +119,29 @@ export async function loadCharacterState(): Promise<Character | null> {
 export async function loadRawCharacterState(): Promise<unknown> {
   const storage = await getStorage();
   return storage.load();
+}
+
+/** The stored data of every character, by id and exactly as stored. */
+export async function loadRawCharacterStates(): Promise<Map<string, unknown>> {
+  const storage = await getStorage();
+  // One left behind from a time when IndexedDB did not work moves there once it is opened.
+  const inLocalStorage = await LocalStorageImpl.loadAll();
+  return storage instanceof IndexedDBStorageImpl
+    ? new Map([...inLocalStorage, ...(await storage.loadAll())])
+    : inLocalStorage;
+}
+
+/** Store a character that is not the open one, under `names`. */
+export async function saveCharacterUnder(
+  names: CharacterNames,
+  character: Character
+): Promise<void> {
+  if ((await getStorage()) instanceof LocalStorageImpl) {
+    return new LocalStorageImpl(names).save(character);
+  }
+  const storage = new IndexedDBStorageImpl(new SystemClock(), names);
+  await storage.init();
+  await storage.save(character).finally(() => storage.close());
 }
 
 /** Keep a copy of unreadable stored data; a later copy replaces an earlier one. */

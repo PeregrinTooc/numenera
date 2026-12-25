@@ -1,3 +1,4 @@
+import { Characters } from "@/characters/Characters";
 import { ExportManager } from "@/storage/exportManager";
 import { AutoSaveService } from "@/services/autoSaveService";
 import { SaveIndicator } from "@/components/SaveIndicator";
@@ -42,11 +43,19 @@ export interface AppContext {
   readonly clock: Clock;
   readonly autoSaveService: AutoSaveService;
   readonly saveIndicator: SaveIndicator;
+  readonly characters: Characters;
   actions: AppActions;
 }
 
 function notWired(): Promise<void> {
   return Promise.reject(new Error("AppContext.actions has not been wired"));
+}
+
+/** Storage holds the latest character, also while an old version is on screen. */
+async function saveLatestCharacter({ versionState, characterStore }: AppContext): Promise<void> {
+  await saveCharacterState(
+    versionState?.isViewingOldVersion() ? versionState.getLatestCharacter() : characterStore.get()
+  );
 }
 
 export function createAppContext(): AppContext {
@@ -62,14 +71,9 @@ export function createAppContext(): AppContext {
     compareView: null,
     exportManager: new ExportManager(clock),
     clock,
-    autoSaveService: new AutoSaveService(async () => {
-      // Storage holds the latest character, also while an old version is on screen
-      const character = ctx.versionState?.isViewingOldVersion()
-        ? ctx.versionState.getLatestCharacter()
-        : ctx.characterStore.get();
-      await saveCharacterState(character);
-    }, clock),
+    autoSaveService: new AutoSaveService(() => saveLatestCharacter(ctx), clock),
     saveIndicator: new SaveIndicator(),
+    characters: new Characters(() => saveLatestCharacter(ctx)),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },
   };
   return ctx;

@@ -2,6 +2,9 @@ import { html, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
 import { SettingsGear } from "./SettingsGear.js";
 
+/** Window event dispatched when the user asks for the list of characters. */
+export const CHARACTERS_REQUESTED_EVENT = "characters-requested";
+
 export class Header {
   private hasRememberedLocation: boolean = false;
   private supportsFileSystemAccess: boolean = false;
@@ -49,7 +52,15 @@ export class Header {
         </div>
         <h1 data-testid="page-title" class="page-title">${t("app.title")}</h1>
         <div class="title-underline"></div>
-        <div class="header-buttons">
+        <div class="header-buttons flex-wrap justify-center">
+          <button
+            data-testid="characters-button"
+            aria-haspopup="dialog"
+            @click=${() => window.dispatchEvent(new CustomEvent(CHARACTERS_REQUESTED_EVENT))}
+            class="btn-characters"
+          >
+            ${t("characters.title")}
+          </button>
           <button data-testid="load-button" @click=${this.onLoad} class="btn-load">
             ${t("buttons.load")}
           </button>
