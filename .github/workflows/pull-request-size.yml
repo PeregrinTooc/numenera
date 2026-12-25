@@ -1,0 +1,25 @@
+name: Pull request size
+
+# Rule 1: a pull request stays small enough to review. The maintainer allows a
+# larger one with the label. A workflow of its own, so that setting the label
+# does not run all the tests again.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+jobs:
+  size:
+    name: At most 30 changed files
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'large change') }}
+    runs-on: ubuntu-24.04
+    env:
+      CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+    steps:
+      - run: |
+          echo "$CHANGED_FILES changed files"
+          if [ "$CHANGED_FILES" -gt 30 ]; then
+            echo "::error::More than 30 changed files. Split the pull request, or ask the maintainer for the label 'large change'."
+            exit 1
+          fi

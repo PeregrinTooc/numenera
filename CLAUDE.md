@@ -104,7 +104,7 @@ docs/
 
 ---
 
-## The 12 Rules
+## The 13 Rules
 
 **These rules are ABSOLUTE and NON-NEGOTIABLE.** Each one states
 `Exception: None` in its detail file, and that is meant literally.
@@ -116,10 +116,11 @@ pattern. Outstanding violations are tracked in `docs/RULE_VIOLATIONS.md`.
 If a rule ever appears genuinely impossible or self-contradictory, raise it with
 the maintainer rather than quietly working around it.
 
-### 1. Present changes for review before committing
+### 1. The maintainer approves before anything is merged
 
-Show what changed, why, and the state of the tests. Wait for approval. Skip only
-when the user has said to commit without review.
+Open a pull request that shows what changed, why, and the state of the tests.
+Merge only when the maintainer says so. Commits on a branch need no approval, so
+the pull request has to be small enough to review: at most 30 changed files.
 → `docs/rules/workflow.md`, `docs/rules/git.md`
 
 ### 2. BDD first — no feature code without a feature file
@@ -150,6 +151,8 @@ genuinely unknown. `interface` for object shapes, `type` for unions.
 ### 6. Make the change easy, then make the easy change
 
 Refactor first so the feature becomes trivial, keeping tests green throughout.
+A refactoring gets its own pull request and changes no well-designed test. Work may
+span several pull requests, with at most three open at once.
 → `docs/rules/workflow.md`
 
 ### 7. Conventional commits, non-interactive
@@ -193,12 +196,22 @@ runs the checklist in `docs/rules/design.md` against the change and reports the
 result.
 → `docs/rules/design.md`
 
+### 13. Agree on the structure before writing code
+
+Before a change that adds a module, moves a responsibility or needs more than one
+pull request, describe in the chat how it works, the simplest alternative and how
+much it touches. Ask how the maintainer pictures it, and wait for the answer. Come
+back when the work outgrows what was agreed.
+→ `docs/rules/workflow.md`
+
 ---
 
 ## Decision Tree
 
 ```
 Starting a task?
+├─ New module, moved role or
+│  more than one PR?           Yes → agree on the structure first (Rule 13)
 ├─ Feature file exists?        No → write it first (Rule 2)
 ├─ Test exists for this?       No → write it first (Rule 3)
 ├─ Needs refactoring first?    Yes → refactor first (Rule 6)
@@ -206,7 +219,8 @@ Starting a task?
 ├─ Several tests failing?      Yes → focus on one (Rule 10)
 ├─ All tests passing?          No → fix them (Rule 8)
 ├─ Design smell in the change? Yes → remove it (Rule 12)
-└─ Ready to commit?            → present for review (Rule 1)
+├─ Three PRs open?             Yes → get one of them merged first (Rule 6)
+└─ Ready for review?           → open a pull request (Rule 1)
 ```
 
 ---

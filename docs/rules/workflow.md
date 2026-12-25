@@ -1,24 +1,26 @@
 # Workflow Rules
 
-**Context:** Development process detail supporting Rules #1, #2, #3, #6, #10 in
-`CLAUDE.md`. Each rule's requirement, rationale, and exception are stated there
-— this file adds only what that summary doesn't: templates, the canonical
+**Context:** Development process detail supporting Rules #1, #2, #3, #6, #10 and
+#13 in `CLAUDE.md`. Each rule's requirement, rationale, and exception are stated
+there — this file adds only what that summary doesn't: templates, the canonical
 example, and process detail.
 
 ---
 
-## Rule #1 — User Review Before Commit
+## Rule #1 — Approval Before Merge
 
 ### In Practice:
 
 ```
-After implementing a feature:
 1. Run all tests
 2. Run the Rule #12 review checklist (design.md) against the change
-3. Present a summary of changes, the test state and the checklist result
-4. Wait for "approved" or similar confirmation
-5. Only then execute git commands
+3. Open a pull request with a summary, the test state and the checklist result
+4. Name every change to an existing test, and why it was needed
+5. Wait for the maintainer to approve or merge
 ```
+
+CI fails a pull request with more than 30 changed files. The maintainer can allow a
+larger one with the label `large change`. Nobody else sets it, assistants included.
 
 ---
 
@@ -113,6 +115,25 @@ Easy way:
 4. Much simpler, less error-prone
 ```
 
+### Refactoring:
+
+- It gets a pull request of its own, ahead of the feature that needs it.
+- No test changes, except one that is badly designed or asserts the very structure
+  that is about to change.
+- A change in behaviour, however small, is not part of it.
+
+### Work That Spans Several Pull Requests:
+
+- At most three are open at once. Get one merged before opening the next.
+- Each leaves `main` ready to be released.
+- One that builds on another still open has that one's branch as its base, so that it
+  shows only its own files. Its description starts with "Builds on #N".
+- They are reviewed and merged from the earliest to the latest. Once one is merged, the
+  next gets `main` as its base, and only then is it merged.
+- When a review changes one, carry the change over to every open pull request it
+  affects.
+- The limits hold for subagents too, however much of the work they take on.
+
 ---
 
 ## Rule #10 — One Test at a Time
@@ -136,11 +157,42 @@ Easy way:
 
 ---
 
+## Rule #13 — Agree on the Structure First
+
+The scenarios say what the user sees. This is about what the code looks like, and it
+goes into the chat, not only into a document: the maintainer may be on a phone.
+
+### What to Present:
+
+```
+1. How it works, in about five sentences: what is new, and what existing code has
+   to know about it
+2. The simplest alternative, the one that changes least, and why not that one
+3. Roughly how many files, how many existing tests change, and which pull requests
+4. The question: "Is this how you pictured it?"
+```
+
+Then wait. If the simplest alternative looks workable, try it out before arguing
+against it. Mention every decision that shapes the rest, also one that seems obvious.
+
+### When to Come Back:
+
+Stop and take the structure back to the maintainer when:
+
+- the change grows to twice the estimate;
+- a refactoring needs a well-designed test to change;
+- a review finds several bugs around the same mechanism.
+
+These are signs that the design is wrong, not a list of things to fix.
+
+---
+
 ## When to Ask vs. Decide
 
-Reserve `AskUserQuestion` for decisions you genuinely cannot resolve from the
-request, the code, or a sensible default. If one reading is obviously right,
-take it, say so, and keep going.
+The structure of a change is always agreed on (Rule #13). For the rest, reserve
+`AskUserQuestion` for decisions you genuinely cannot resolve from the request, the
+code, or a sensible default. If one reading is obviously right, take it, say so,
+and keep going.
 
 ```
 User: "Make it better"

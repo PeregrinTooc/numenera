@@ -3,8 +3,8 @@ name: Build, Test and Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Also one that builds on another pull request instead of on main.
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 # Least privilege by default; the deploy job widens this for itself only.
