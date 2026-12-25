@@ -2,6 +2,8 @@ import { ExportManager } from "@/storage/exportManager";
 import { AutoSaveService } from "@/services/autoSaveService";
 import { SaveIndicator } from "@/components/SaveIndicator";
 import { saveCharacterState } from "@/storage/storageFactory";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
+import type { LayoutStore } from "@/storage/layoutStore";
 import type { CharacterSheet } from "@/components/CharacterSheet";
 import type { VersionNavigator } from "@/components/VersionNavigator";
 import type { VersionWarningBanner } from "@/components/VersionWarningBanner";
@@ -37,6 +39,8 @@ export interface AppContext {
   versionWarningBanner: VersionWarningBanner | null;
   /** Comparison View overlay, opt-in via settings. */
   compareView: CompareView | null;
+  /** The open character's layout; `createAppContext` alone decides which store that is. */
+  readonly layoutStore: LayoutStore;
   readonly exportManager: ExportManager;
   /** The one source of time for the app's services. */
   readonly clock: Clock;
@@ -51,6 +55,7 @@ function notWired(): Promise<void> {
 
 export function createAppContext(): AppContext {
   const clock = createAppClock();
+  const layoutStore = sharedLayoutStore;
 
   const ctx: AppContext = {
     currentSheet: null,
@@ -60,7 +65,8 @@ export function createAppContext(): AppContext {
     versionNavigator: null,
     versionWarningBanner: null,
     compareView: null,
-    exportManager: new ExportManager(clock),
+    layoutStore,
+    exportManager: new ExportManager(clock, layoutStore),
     clock,
     autoSaveService: new AutoSaveService(async () => {
       // Storage holds the latest character, also while an old version is on screen

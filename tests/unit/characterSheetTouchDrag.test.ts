@@ -3,6 +3,7 @@ import { CharacterSheet } from "@/components/CharacterSheet";
 import { createTestCharacter } from "../factories/character.js";
 import { mountSheet } from "./helpers/sectionDragFixture";
 import { ManualClock } from "@/services/manualClock";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 type TouchType = "touchstart" | "touchmove" | "touchend" | "touchcancel";
 
@@ -51,6 +52,7 @@ describe("CharacterSheet touch long-press drag", () => {
     sheet = new CharacterSheet(
       createTestCharacter(),
       clock,
+      sharedLayoutStore,
       vi.fn(),
       vi.fn(),
       vi.fn(),
@@ -250,6 +252,7 @@ describe("CharacterSheet touch long-press drag", () => {
         abilities: [{ name: "Trained in Defense", description: "Reduces difficulty by 1" }],
       }),
       clock,
+      sharedLayoutStore,
       vi.fn(),
       vi.fn(),
       vi.fn(),
@@ -397,6 +400,7 @@ describe("CharacterSheet touch scrolling outside and inside edit mode", () => {
     sheet = new CharacterSheet(
       createTestCharacter(),
       clock,
+      sharedLayoutStore,
       vi.fn(),
       vi.fn(),
       vi.fn(),

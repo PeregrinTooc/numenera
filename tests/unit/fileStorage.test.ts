@@ -4,7 +4,7 @@ import { Character } from "@/types/character";
 import { SCHEMA_VERSION } from "@/storage/storageConstants";
 import { changeLanguage, t } from "@/i18n/index";
 import { mockCharacter } from "./helpers/exportManagerFixture";
-import { getDefaultLayout, saveSectionColumns } from "@/storage/layoutStorage";
+import { getDefaultLayout, saveSectionColumns, sharedLayoutStore } from "@/storage/layoutStorage";
 
 async function importFileWith(extra: Record<string, unknown>) {
   const fileContent = {
@@ -18,7 +18,7 @@ async function importFileWith(extra: Record<string, unknown>) {
   window.showOpenFilePicker = vi
     .fn()
     .mockResolvedValue([{ getFile: vi.fn().mockResolvedValue(mockFile) }]);
-  const result = await importCharacterFromFile();
+  const result = await importCharacterFromFile(sharedLayoutStore);
   if (!result) throw new Error("import returned null");
   return result;
 }
@@ -91,7 +91,7 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      const result = await importCharacterFromFile();
+      const result = await importCharacterFromFile(sharedLayoutStore);
 
       expect(result).not.toBeNull();
       expect(result!.character).toEqual(character);
@@ -124,7 +124,7 @@ describe("fileStorage", () => {
     it("should return null when user cancels file picker", async () => {
       window.showOpenFilePicker = vi.fn().mockRejectedValue(new DOMException("", "AbortError"));
 
-      const result = await importCharacterFromFile();
+      const result = await importCharacterFromFile(sharedLayoutStore);
 
       expect(result).toBeNull();
     });
@@ -140,7 +140,7 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      await expect(importCharacterFromFile()).rejects.toMatchObject({
+      await expect(importCharacterFromFile(sharedLayoutStore)).rejects.toMatchObject({
         messageKey: "errors.invalidJson",
       });
     });
@@ -196,7 +196,7 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      const result = await importCharacterFromFile();
+      const result = await importCharacterFromFile(sharedLayoutStore);
 
       expect(result).not.toBeNull();
       expect(result!.character.name).toBe("Test");
@@ -221,7 +221,7 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      await expect(importCharacterFromFile()).rejects.toMatchObject({
+      await expect(importCharacterFromFile(sharedLayoutStore)).rejects.toMatchObject({
         messageKey: "errors.noCharacterData",
       });
     });
@@ -246,7 +246,7 @@ describe("fileStorage", () => {
 
       window.showOpenFilePicker = vi.fn().mockResolvedValue([mockFileHandle]);
 
-      const result = await importCharacterFromFile();
+      const result = await importCharacterFromFile(sharedLayoutStore);
 
       expect(result).not.toBeNull();
       expect(result!.character.name).toBe("Test");
@@ -259,7 +259,7 @@ describe("fileStorage", () => {
     it("should handle other picker errors", async () => {
       window.showOpenFilePicker = vi.fn().mockRejectedValue(new Error("File system error"));
 
-      await expect(importCharacterFromFile()).rejects.toThrow("File system error");
+      await expect(importCharacterFromFile(sharedLayoutStore)).rejects.toThrow("File system error");
     });
   });
 

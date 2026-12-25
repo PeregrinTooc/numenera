@@ -3,6 +3,7 @@ import { CharacterSheet } from "@/components/CharacterSheet";
 import type { Character } from "@/types/character";
 import { SECTION_IDS } from "@/types/layout";
 import { ManualClock } from "@/services/manualClock";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 type TouchType = "touchstart" | "touchmove" | "touchend" | "touchcancel";
 
@@ -111,7 +112,16 @@ export function mouseDrag(
 
 export function mountSheet(character: Character, clock: ManualClock): CharacterSheet {
   document.body.innerHTML = '<div id="app"></div>';
-  const sheet = new CharacterSheet(character, clock, vi.fn(), vi.fn(), vi.fn(), vi.fn(), vi.fn());
+  const sheet = new CharacterSheet(
+    character,
+    clock,
+    sharedLayoutStore,
+    vi.fn(),
+    vi.fn(),
+    vi.fn(),
+    vi.fn(),
+    vi.fn()
+  );
   sheet.mount(document.getElementById("app") as HTMLElement);
   sheet.toggleLayoutEditMode();
   return sheet;

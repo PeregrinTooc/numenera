@@ -4,6 +4,7 @@ import { CharacterSheet } from "@/components/CharacterSheet";
 import { Character } from "@/types/character";
 import { setupTestContainer } from "./helpers/testSetup.js";
 import { ManualClock } from "@/services/manualClock";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("CharacterSheet - Version History Integration", () => {
   const getContainer = setupTestContainer();
@@ -60,6 +61,7 @@ describe("CharacterSheet - Version History Integration", () => {
     characterSheet = new CharacterSheet(
       mockCharacter,
       new ManualClock(),
+      sharedLayoutStore,
       vi.fn(), // onLoad
       vi.fn(), // onNew
       vi.fn(), // onImport
@@ -117,6 +119,7 @@ describe("CharacterSheet - Version History Integration", () => {
       const sheet = new CharacterSheet(
         mockCharacter,
         new ManualClock(),
+        sharedLayoutStore,
         vi.fn(),
         vi.fn(),
         vi.fn(),

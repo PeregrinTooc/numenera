@@ -1,6 +1,7 @@
 import { Layout, DEFAULT_LAYOUT, isValidLayout, cloneLayout } from "@/types/layout";
 import { SectionColumns, knownSectionColumns } from "@/types/sectionColumns";
 import { LAYOUT_STORAGE_KEY, SECTION_COLUMNS_STORAGE_KEY } from "./storageConstants.js";
+import type { LayoutStore } from "./layoutStore";
 
 /** Write `value` as JSON; on failure log and continue, with `failureMessage`. */
 function saveJson(key: string, value: unknown, failureMessage: string): void {
@@ -101,3 +102,13 @@ export function loadSectionColumns(): SectionColumns {
     failed: "Failed to load section columns:",
   });
 }
+
+/** The one layout every character uses. */
+export const sharedLayoutStore: LayoutStore = {
+  loadLayout,
+  saveLayout,
+  resetLayout,
+  hasCustomLayout,
+  loadSectionColumns,
+  saveSectionColumns,
+};

@@ -1,5 +1,6 @@
 import { html, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
+import type { LayoutStore } from "@/storage/layoutStore";
 import { SettingsGear } from "./SettingsGear.js";
 
 export class Header {
@@ -40,12 +41,12 @@ export class Header {
     this.isViewingOldVersion = isViewing;
   }
 
-  render(): TemplateResult {
+  render(layoutStore: LayoutStore): TemplateResult {
     return html`
       <div data-testid="character-header" class="character-header">
         <div class="header-settings-row">
           <div class="header-settings-spacer"></div>
-          ${this.settingsGear.render()}
+          ${this.settingsGear.render(layoutStore)}
         </div>
         <h1 data-testid="page-title" class="page-title">${t("app.title")}</h1>
         <div class="title-underline"></div>

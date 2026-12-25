@@ -12,6 +12,7 @@ export function openCompareView(ctx: AppContext): void {
 
   ctx.compareView = new CompareView({
     versionState,
+    layoutStore: ctx.layoutStore,
     initialLeftIndex: leftIndex,
     initialRightIndex: rightIndex,
     onExit: () => closeCompareView(ctx),

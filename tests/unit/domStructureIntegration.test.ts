@@ -9,6 +9,7 @@ import {
   createEmptyCharacter,
 } from "../factories/character.js";
 import { ManualClock } from "@/services/manualClock";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("DOM Structure Tests - empty states and integration", () => {
   const getContainer = setupTestContainer();
@@ -64,6 +65,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
       const sheet = new CharacterSheet(
         character,
         new ManualClock(),
+        sharedLayoutStore,
         vi.fn(),
         vi.fn(),
         vi.fn(),
@@ -91,6 +93,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
       const sheet = new CharacterSheet(
         character,
         new ManualClock(),
+        sharedLayoutStore,
         vi.fn(),
         vi.fn(),
         vi.fn(),
@@ -107,6 +110,7 @@ describe("DOM Structure Tests - empty states and integration", () => {
       const sheet = new CharacterSheet(
         character,
         new ManualClock(),
+        sharedLayoutStore,
         vi.fn(),
         vi.fn(),
         vi.fn(),

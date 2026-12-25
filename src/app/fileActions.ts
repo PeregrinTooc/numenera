@@ -18,7 +18,7 @@ export const IMPORT_FEEDBACK_DELAY_MS = 100;
  * has rendered; alert() blocks, so the prompt opens once the warning is closed.
  */
 async function importCharacter(ctx: AppContext): Promise<void> {
-  const result = await importCharacterFromFile();
+  const result = await importCharacterFromFile(ctx.layoutStore);
   if (!result) return;
 
   activeHistoryService(ctx)?.bufferChange(result.character, "versionHistory.changes.imported");

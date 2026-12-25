@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { changeLanguage } from "@/i18n/index";
 import { ExportManager } from "@/storage/exportManager";
-import { saveSectionColumns } from "@/storage/layoutStorage";
+import { saveSectionColumns, sharedLayoutStore } from "@/storage/layoutStorage";
 import {
   mockCharacter,
   createMockHandle,
@@ -31,7 +31,7 @@ describe("ExportManager", () => {
       const mockHandle = createMockHandle();
       await ctx.seedPersistedHandle(mockHandle);
 
-      ctx.exportManager = new ExportManager(ctx.clock);
+      ctx.exportManager = new ExportManager(ctx.clock, sharedLayoutStore);
 
       await vi.waitFor(() => expect(ctx.exportManager.hasRememberedLocation()).toBe(true));
     });

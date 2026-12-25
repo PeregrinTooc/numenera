@@ -3,6 +3,7 @@ import { CharacterSheet } from "@/components/CharacterSheet";
 import { createTestCharacter } from "../factories/character.js";
 import { layOutByRows, ROW_HEIGHT, section, touch } from "./helpers/sectionDragFixture.js";
 import { ManualClock } from "@/services/manualClock";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 function pairGrid(): Element | null {
   return document.querySelector('[data-testid="layout-grid-items-cyphers"]');
@@ -102,6 +103,7 @@ describe("CharacterSheet sections slide into a live preview", () => {
     sheet = new CharacterSheet(
       createTestCharacter(),
       clock,
+      sharedLayoutStore,
       vi.fn(),
       vi.fn(),
       vi.fn(),

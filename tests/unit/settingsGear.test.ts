@@ -3,6 +3,7 @@ import { SettingsGear } from "@/components/SettingsGear";
 import { render } from "lit-html";
 import { t } from "@/i18n/index";
 import { setupTestContainer } from "./helpers/testSetup.js";
+import { sharedLayoutStore } from "@/storage/layoutStorage";
 
 describe("SettingsGear", () => {
   const getContainer = setupTestContainer();
@@ -18,21 +19,21 @@ describe("SettingsGear", () => {
 
   describe("render", () => {
     it("should render a settings gear button", () => {
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const gearButton = container.querySelector('[data-testid="settings-gear-button"]');
       expect(gearButton).toBeTruthy();
     });
 
     it("should have correct aria-label for accessibility", () => {
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const gearButton = container.querySelector('[data-testid="settings-gear-button"]');
       expect(gearButton?.getAttribute("aria-label")).toBe(t("settings.aria.openSettings"));
     });
 
     it("should not show settings panel by default", () => {
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const panel = container.querySelector('[data-testid="settings-panel"]');
       expect(panel).toBeFalsy();
@@ -41,14 +42,14 @@ describe("SettingsGear", () => {
 
   describe("open/close settings panel", () => {
     it("should show settings panel when gear button is clicked", () => {
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const gearButton = container.querySelector(
         '[data-testid="settings-gear-button"]'
       ) as HTMLButtonElement;
       gearButton.click();
 
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const panel = container.querySelector('[data-testid="settings-panel"]');
       expect(panel).toBeTruthy();
@@ -56,10 +57,10 @@ describe("SettingsGear", () => {
 
     it("should close settings panel when clicking outside", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       settingsGear.close();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const panel = container.querySelector('[data-testid="settings-panel"]');
       expect(panel).toBeFalsy();
@@ -78,7 +79,7 @@ describe("SettingsGear", () => {
     describe("with the gear on the page", () => {
       beforeEach(() => {
         const draw = (): void => {
-          render(settingsGear.render(), container);
+          render(settingsGear.render(sharedLayoutStore), container);
         };
         settingsGear.setRerenderCallback(draw);
         draw();
@@ -137,7 +138,7 @@ describe("SettingsGear", () => {
   describe("language selection", () => {
     it("should display flag icons for language selection", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const englishFlag = container.querySelector('[data-testid="language-flag-en"]');
       const germanFlag = container.querySelector('[data-testid="language-flag-de"]');
@@ -148,7 +149,7 @@ describe("SettingsGear", () => {
 
     it("should call onLanguageChange when English flag is clicked", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const englishFlag = container.querySelector(
         '[data-testid="language-flag-en"]'
@@ -160,7 +161,7 @@ describe("SettingsGear", () => {
 
     it("should call onLanguageChange when German flag is clicked", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const germanFlag = container.querySelector(
         '[data-testid="language-flag-de"]'
@@ -172,7 +173,7 @@ describe("SettingsGear", () => {
 
     it("should have correct aria-labels on flag buttons", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const englishFlag = container.querySelector('[data-testid="language-flag-en"]');
       const germanFlag = container.querySelector('[data-testid="language-flag-de"]');
@@ -183,14 +184,14 @@ describe("SettingsGear", () => {
 
     it("should close panel after language selection", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const englishFlag = container.querySelector(
         '[data-testid="language-flag-en"]'
       ) as HTMLButtonElement;
       englishFlag.click();
 
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       expect(settingsGear.isOpen).toBe(false);
     });
@@ -199,7 +200,7 @@ describe("SettingsGear", () => {
   describe("reset layout option", () => {
     it("should display Reset Layout option in panel", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const resetOption = container.querySelector('[data-testid="settings-reset-layout"]');
       expect(resetOption).toBeTruthy();
@@ -207,7 +208,7 @@ describe("SettingsGear", () => {
 
     it("should have Reset Layout option disabled by default", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const resetOption = container.querySelector(
         '[data-testid="settings-reset-layout"]'
@@ -217,7 +218,7 @@ describe("SettingsGear", () => {
 
     it("should show tooltip explaining disabled state", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const resetOption = container.querySelector('[data-testid="settings-reset-layout"]');
       expect(resetOption?.getAttribute("title")).toBe(t("settings.resetLayoutDisabled"));
@@ -235,7 +236,7 @@ describe("SettingsGear", () => {
 
     it("is unchecked by default", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const toggle = container.querySelector(
         '[data-testid="settings-comparison-view-toggle"]'
@@ -245,7 +246,7 @@ describe("SettingsGear", () => {
 
     it("persists the preference when toggled on", () => {
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const toggle = container.querySelector(
         '[data-testid="settings-comparison-view-toggle"]'
@@ -259,7 +260,7 @@ describe("SettingsGear", () => {
     it("reflects a previously-saved enabled preference on render", () => {
       localStorage.setItem("numenera-comparison-view-enabled", "true");
       settingsGear.open();
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const toggle = container.querySelector(
         '[data-testid="settings-comparison-view-toggle"]'
@@ -290,7 +291,7 @@ describe("SettingsGear", () => {
 
   describe("positioning", () => {
     it("should have settings container with relative positioning", () => {
-      render(settingsGear.render(), container);
+      render(settingsGear.render(sharedLayoutStore), container);
 
       const settingsContainer = container.querySelector('[data-testid="settings-container"]');
       expect(settingsContainer).toBeTruthy();
