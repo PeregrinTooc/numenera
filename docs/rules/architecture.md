@@ -28,9 +28,9 @@ ICharacterStorage          the adapter interface
 ```typescript
 interface ICharacterStorage {
   init(): Promise<void>;
-  save(character: Character): Promise<void>;
-  load(): Promise<Character | null>;
-  clear(): Promise<void>;
+  save(id: CharacterId, character: Character): Promise<void>;
+  load(id: CharacterId): Promise<unknown>;
+  clear(id: CharacterId): Promise<void>;
   isAvailable(): Promise<boolean>;
 }
 ```
@@ -41,8 +41,8 @@ interface ICharacterStorage {
 // ✅ GOOD - Through the factory
 import { saveCharacterState } from "@/storage/storageFactory";
 
-async function persist(character: Character): Promise<void> {
-  await saveCharacterState(character);
+async function persist(id: CharacterId, character: Character): Promise<void> {
+  await saveCharacterState(id, character);
 }
 
 // ❌ BAD - Direct localStorage access

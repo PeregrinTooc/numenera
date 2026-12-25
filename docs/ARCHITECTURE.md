@@ -222,10 +222,15 @@ Plain classes + lit-html is better than Lit Element because:
 ### Application Bootstrap (`src/app/`)
 
 `main.ts` only creates one `AppContext` (all mutable app state: current sheet,
-character store, `VersionState`, services, navigator, banner, compare view) and
+character store, the open character, services, navigator, banner, compare view) and
 wires the modules together. The modules take the context as a parameter and never
 import `main.ts`; rendering and version navigation call each other through
 `ctx.actions`, so there is no import cycle.
+
+What belongs to one character is in one object, `ctx.openCharacter`: its id, its
+history, its `ExportManager` and its `LayoutStore`. Only `createAppContext()` decides
+which character that is and which layout it uses. All use `sharedLayoutStore`; whether
+each should have its own is undecided, so nothing else may import the shared one.
 
 | Module                     | Responsibility                                                         |
 | -------------------------- | ---------------------------------------------------------------------- |
@@ -345,7 +350,7 @@ Hierarchical component organization provides:
 **Shared modal behavior for confirming, cancelling, keyboard shortcuts and focus trapping, in small pieces a modal picks from.**
 
 ```typescript
-// Base class: confirm, cancel, backdrop click, Escape
+// Base class: confirm, cancel, backdrop click, Escape, and Tab kept inside
 export class ModalBehavior {
   protected handleConfirm(): void;
   protected handleCancel(): void;
@@ -353,9 +358,14 @@ export class ModalBehavior {
   protected handleKeyDown(e: KeyboardEvent): void;
 }
 
-// Keeps Tab and Shift+Tab inside the modal the selector finds
+// Keeps Tab and Shift+Tab inside the element that listens for the key
 export class FocusTrappingBehavior {
-  static handleTabKey(e: KeyboardEvent, modalSelector: string): void;
+  static handleTabKey(e: KeyboardEvent): void;
+}
+
+// The frame of a modal that asks one question and offers a button per answer
+export abstract class ChoiceModal extends ModalBehavior {
+  protected renderChoice(choice: Choice): TemplateResult;
 }
 
 // The cancel and confirm icon buttons
@@ -387,7 +397,7 @@ export class ModalContainer {
 
 ### Components Using Modal System
 
-These extend `ModalBehavior` and use `FocusTrappingBehavior`:
+These extend `ModalBehavior`, the last two through `ChoiceModal`:
 
 | Component                  | Purpose                                                 | Buttons                | Opened by                                     |
 | -------------------------- | ------------------------------------------------------- | ---------------------- | --------------------------------------------- |
