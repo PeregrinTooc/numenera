@@ -2,7 +2,6 @@ import { html, render, TemplateResult } from "lit-html";
 import { t } from "@/i18n/index";
 import { ModalBehavior, renderModalButtons } from "@/services/modalBehavior";
 import { ModalContainer } from "@/services/modalContainer";
-import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import type { VersionHistoryService } from "@/services/versionHistoryService";
 
 export interface CardEditModalConfig {
@@ -25,7 +24,6 @@ export class CardEditModal extends ModalBehavior {
     this.content = config.content;
     this.versionHistoryService = config.versionHistoryService;
 
-    this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleInput = this.handleInput.bind(this);
   }
 
@@ -35,14 +33,6 @@ export class CardEditModal extends ModalBehavior {
   private handleInput(): void {
     if (this.versionHistoryService) {
       this.versionHistoryService.resetTimer();
-    }
-  }
-
-  protected handleKeyDown(e: KeyboardEvent): void {
-    super.handleKeyDown(e);
-
-    if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="card-edit-modal"]');
     }
   }
 
