@@ -67,7 +67,6 @@ describe("DOM Structure Tests - empty states and integration", () => {
         vi.fn(),
         vi.fn(),
         vi.fn(),
-        vi.fn(),
         vi.fn()
       );
       sheet.mount(getContainer());
@@ -94,7 +93,6 @@ describe("DOM Structure Tests - empty states and integration", () => {
         vi.fn(),
         vi.fn(),
         vi.fn(),
-        vi.fn(),
         vi.fn()
       );
       sheet.mount(getContainer());
@@ -107,7 +105,6 @@ describe("DOM Structure Tests - empty states and integration", () => {
       const sheet = new CharacterSheet(
         character,
         new ManualClock(),
-        vi.fn(),
         vi.fn(),
         vi.fn(),
         vi.fn(),

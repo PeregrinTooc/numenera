@@ -99,15 +99,7 @@ describe("CharacterSheet sections slide into a live preview", () => {
     // jsdom does not implement elementFromPoint; tests spy on this stub.
     document.elementFromPoint = (): Element | null => null;
     document.body.innerHTML = '<div id="app"></div>';
-    sheet = new CharacterSheet(
-      createTestCharacter(),
-      clock,
-      vi.fn(),
-      vi.fn(),
-      vi.fn(),
-      vi.fn(),
-      vi.fn()
-    );
+    sheet = new CharacterSheet(createTestCharacter(), clock, vi.fn(), vi.fn(), vi.fn(), vi.fn());
     sheet.mount(document.getElementById("app") as HTMLElement);
     sheet.toggleLayoutEditMode();
   });

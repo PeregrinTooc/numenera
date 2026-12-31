@@ -15,7 +15,6 @@ describe("CharacterSheet showing another character", () => {
       vi.fn(),
       vi.fn(),
       vi.fn(),
-      vi.fn(),
       vi.fn()
     );
     sheet.mount(container);

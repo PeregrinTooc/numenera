@@ -5,6 +5,9 @@ import { SettingsGear } from "./SettingsGear.js";
 /** Window event dispatched when the user asks for the list of characters. */
 export const CHARACTERS_REQUESTED_EVENT = "characters-requested";
 
+/** Window event dispatched when the user asks to import a character. */
+export const IMPORT_REQUESTED_EVENT = "import-requested";
+
 export class Header {
   private hasRememberedLocation: boolean = false;
   private supportsFileSystemAccess: boolean = false;
@@ -12,7 +15,6 @@ export class Header {
   private settingsGear: SettingsGear;
 
   constructor(
-    private onImport: () => void,
     private onExport: () => void,
     private onQuickExport?: () => void,
     private onSaveAs?: () => void,
@@ -61,7 +63,7 @@ export class Header {
           </button>
           <button
             data-testid="import-button"
-            @click=${this.onImport}
+            @click=${() => window.dispatchEvent(new CustomEvent(IMPORT_REQUESTED_EVENT))}
             class="btn-import"
             ?disabled=${this.isViewingOldVersion}
           >
