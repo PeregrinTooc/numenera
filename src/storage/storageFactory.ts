@@ -41,9 +41,9 @@ async function openVerifiedIndexedDB(): Promise<IndexedDBStorageImpl> {
   let storage = new IndexedDBStorageImpl(new SystemClock());
   await storage.init();
 
-  if (!storage.hasObjectStore()) {
+  if (!(await storage.hasObjectStore())) {
     console.warn("IndexedDB has no object store, recreating it");
-    storage.close();
+    await storage.close();
     await deleteDatabase(CHARACTER_DB_NAME);
 
     storage = new IndexedDBStorageImpl(new SystemClock());
@@ -187,7 +187,7 @@ export async function removeRemains(names: CharacterNames): Promise<void> {
 
 async function deleteVersionHistory(database: string): Promise<void> {
   // This page would block the deletion of a history it has open itself
-  if (database === VERSION_HISTORY_DB_NAME) (await versionHistoryPromise)?.close();
+  if (database === VERSION_HISTORY_DB_NAME) await (await versionHistoryPromise)?.close();
   await deleteDatabase(database);
 }
 

@@ -42,12 +42,50 @@ export function transactionDone(
   });
 }
 
-/** Return `db`, or throw `notInitialized` when the store has not been opened. */
-export function requireDatabase(db: IDBDatabase | null, notInitialized: string): IDBDatabase {
-  if (!db) {
+/**
+ * A connection that is opened again on its next use after the browser has closed it,
+ * as iOS does to a page in the background.
+ */
+export class DatabaseConnection {
+  private database: Promise<IDBDatabase> | null = null;
+
+  constructor(private readonly open: () => Promise<IDBDatabase>) {}
+
+  get(): Promise<IDBDatabase> {
+    this.database ??= this.connect();
+    return this.database;
+  }
+
+  async close(): Promise<void> {
+    const database = this.database;
+    this.database = null;
+    (await database)?.close();
+  }
+
+  private async connect(): Promise<IDBDatabase> {
+    const forget = (): void => {
+      this.database = null;
+    };
+    try {
+      const database = await this.open();
+      database.onclose = forget;
+      return database;
+    } catch (error) {
+      forget();
+      throw error;
+    }
+  }
+}
+
+/** The database behind `connection`; rejects with `notInitialized` when the store has not been opened. */
+export async function requireDatabase(
+  connection: DatabaseConnection | null,
+  notInitialized: string
+): Promise<IDBDatabase> {
+  if (!connection) {
     throw new Error(notInitialized);
   }
-  return db;
+  return connection.get();
 }
 
 /** Run one request in its own transaction and resolve with its result. */
