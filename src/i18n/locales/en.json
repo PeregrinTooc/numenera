@@ -68,11 +68,6 @@
       "background": "Background",
       "notes": "Notes"
     },
-    "import": {
-      "layoutDiffers": "The imported file has a different layout than your current layout.",
-      "keepCurrent": "Keep current layout",
-      "useImported": "Use imported layout"
-    },
     "aria": {
       "editLayout": "Edit character sheet layout",
       "exitEditLayout": "Exit layout edit mode",

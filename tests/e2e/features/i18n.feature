@@ -42,7 +42,7 @@ Feature: Internationalization (i18n)
             | empty artifacts message | Keine Artefakte                                                                                                               |
             | empty oddities message  | Keine Kuriositäten                                                                                                            |
             | empty equipment message | Keine Ausrüstung                                                                                                              |
-            | empty abilities message | Keine Fähigkeiten vorhanden. Fügen Sie hier besondere Fähigkeiten, trainierte Fertigkeiten und andere Charaktereigenschaften hinzu. |
+            | empty abilities message | Keine Fähigkeiten vorhanden. Füge hier besondere Fähigkeiten, trainierte Fertigkeiten und andere Charaktereigenschaften hinzu. |
         And my empty background invites me to write with "Zum Bearbeiten klicken..."
         And my empty notes invites me to write with "Zum Bearbeiten klicken..."
 
