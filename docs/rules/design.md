@@ -153,7 +153,8 @@ behaviour-preserving refactoring never breaks them.
 - failures that cannot be produced for real, induced at the platform boundary
   (e.g. an aborting `IDBDatabase.prototype.transaction`), not by patching
   private members;
-- time (fake timers) and `console` in logger tests;
+- time (`ManualClock`; fake timers only where it cannot reach, such as
+  animation frames or `SystemClock` itself) and `console` in logger tests;
 - callbacks passed to the unit's constructor or public method — they are its
   output contract, so asserting on them is asserting behaviour.
 

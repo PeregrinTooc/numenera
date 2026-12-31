@@ -116,8 +116,6 @@ Never hand-format to a different style — run `npm run format`. If this table a
 
 ### Organization Rules:
 
-- Group by feature/domain, not by technical layer (see `architecture.md` for
-  the current directory layout)
 - Keep files small and focused (< 300 lines). This applies to tests too —
   unit specs, step definitions and `.feature` files are first-class code.
   Pure data (locale JSON, fixtures) does not count per se.
@@ -260,6 +258,5 @@ Rule #8).
 
 - **i18n:** See `i18n.md` for translation requirements
 - **Testing:** See `testing.md` for test quality standards
-- **Architecture:** See `architecture.md` for directory structure and
-  performance considerations
+- **Architecture:** See `architecture.md` for boundaries and dependencies
 - **Workflow:** See `workflow.md` for development process

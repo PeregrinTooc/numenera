@@ -49,7 +49,15 @@ editing the rule to match the code.
 
 ## Open
 
-None.
+| Rule                                                     | Violation                                                                                                                                                                                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Architecture — imports point inward                      | `services/modalService.ts` imports four modals from `components/`                                                                                                                                                              |
+| Architecture — no import circles                         | Two circles through type imports: `app/appContext.ts` and `app/testHooks.ts`; `components/helpers/CollectionBehavior.ts` and `characterCollections.ts`                                                                         |
+| Architecture — external data is untrusted until verified | `crossTabChannel.ts` casts a received message; both storage adapters cast a deletion mark; `versionHistory.ts` returns stored versions as `CharacterVersion` unchecked (the character in them is sanitized before it is shown) |
+| Architecture — `render()` returns a template             | `CompareView`, `ConflictWarningModal`, `VersionNavigator` and `VersionWarningBanner` put themselves on screen                                                                                                                  |
+| Architecture — components declare their markup           | `ConflictWarningModal`, `VersionNavigator` and `VersionWarningBanner` build it by hand (`innerHTML`, `createElement`, `addEventListener`)                                                                                      |
+| Architecture — all time goes through one `Clock`         | `storageFactory.ts` creates its own `SystemClock`s, so tests cannot move the time of its IndexedDB availability check                                                                                                          |
+| Styling — colours come from the theme                    | `SaveIndicator`, `VersionNavigator` and `VersionWarningBanner` set colours inline                                                                                                                                              |
 
 ## Plan — a sequence of commits on `main`
 
