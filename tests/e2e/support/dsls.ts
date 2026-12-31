@@ -163,7 +163,8 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     health: new HealthDsl(new PlaywrightHealthDriver(page)),
     characterImport: new CharacterImportDsl(
       new PlaywrightCharacterImportDriver(page, clock),
-      character
+      character,
+      storageHelper
     ),
     cardOrder: new CardOrderDsl(new PlaywrightCardOrderDriver(page, viewport), setup),
     storageFailure: new StorageFailureDsl(new PlaywrightStorageFailureDriver(page)),

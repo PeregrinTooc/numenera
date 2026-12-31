@@ -1,6 +1,21 @@
-import { Character } from "@/types/character";
+import {
+  Ability,
+  Artifact,
+  Attack,
+  Character,
+  Cypher,
+  EquipmentItem,
+  SpecialAbility,
+} from "@/types/character";
 import { t } from "@/i18n/index";
 import { CHARACTER_DEFAULTS } from "@/data/characterDefaults";
+import {
+  sanitizeNumber,
+  sanitizeString,
+  type Repair,
+  type RepairsOf,
+} from "@/utils/sanitizePrimitives";
+import { STAT_NAMES } from "@/utils/characterFieldGroups";
 
 export function sanitizeStats(data: unknown, warnings: string[]): Character["stats"] {
   const defaults = CHARACTER_DEFAULTS.stats;
@@ -40,19 +55,8 @@ function sanitizeStatPool(
 
   const input = data as Record<string, unknown>;
 
-  const sanitizePoolNum = (field: string, def: number): number => {
-    const fullPath = `${path}.${field}`;
-    if (input[field] === undefined) {
-      warnings.push(t("validation.sanitize.missingField", { field: fullPath }));
-      return def;
-    }
-    if (typeof input[field] !== "number" || isNaN(input[field] as number)) {
-      warnings.push(t("validation.sanitize.wrongType", { field: fullPath, expected: "number" }));
-      return def;
-    }
-    const val = input[field] as number;
-    return val < 0 ? 0 : val;
-  };
+  const sanitizePoolNum = (field: string, def: number): number =>
+    sanitizeNumber(input[field], `${path}.${field}`, def, warnings, 0);
 
   return {
     pool: sanitizePoolNum("pool", defaults.pool),
@@ -93,25 +97,12 @@ export function sanitizeRecoveryRolls(
     return input[field] as boolean;
   };
 
-  const sanitizeNum = (field: string, def: number): number => {
-    const fullPath = `recoveryRolls.${field}`;
-    if (input[field] === undefined) {
-      warnings.push(t("validation.sanitize.missingField", { field: fullPath }));
-      return def;
-    }
-    if (typeof input[field] !== "number" || isNaN(input[field] as number)) {
-      warnings.push(t("validation.sanitize.wrongType", { field: fullPath, expected: "number" }));
-      return def;
-    }
-    return input[field] as number;
-  };
-
   return {
     action: sanitizeBool("action", defaults.action),
     tenMinutes: sanitizeBool("tenMinutes", defaults.tenMinutes),
     oneHour: sanitizeBool("oneHour", defaults.oneHour),
     tenHours: sanitizeBool("tenHours", defaults.tenHours),
-    modifier: sanitizeNum("modifier", defaults.modifier),
+    modifier: sanitizeNumber(input.modifier, "recoveryRolls.modifier", defaults.modifier, warnings),
   };
 }
 
@@ -164,7 +155,66 @@ export function sanitizeTextFields(data: unknown, warnings: string[]): Character
   const input = data as Record<string, unknown>;
 
   return {
-    background: typeof input.background === "string" ? input.background : defaults.background,
-    notes: typeof input.notes === "string" ? input.notes : defaults.notes,
+    background: sanitizeString(
+      input.background,
+      "textFields.background",
+      defaults.background,
+      warnings
+    ),
+    notes: sanitizeString(input.notes, "textFields.notes", defaults.notes, warnings),
   };
 }
+
+const text: Repair<string> = (value, field, warnings) => sanitizeString(value, field, "", warnings);
+
+/** A level written as a number works everywhere a text does, so it is not treated as damaged. */
+const level: Repair<string> = (value, field, warnings) =>
+  Number.isFinite(value) ? (value as string) : text(value, field, warnings);
+
+export const optionalText: Repair<string | undefined> = (value, field, warnings) =>
+  value === undefined ? undefined : sanitizeString(value, field, undefined, warnings);
+
+const number: Repair<number> = (value, field, warnings) =>
+  sanitizeNumber(value, field, 0, warnings);
+
+const optionalNumber: Repair<number | undefined> = (value, field, warnings) =>
+  value === undefined ? undefined : sanitizeNumber(value, field, undefined, warnings);
+
+const optionalPool: Repair<Ability["pool"]> = (value, field, warnings) => {
+  const pool = STAT_NAMES.find((stat) => stat === value);
+  if (pool === undefined && value !== undefined) {
+    warnings.push(t("validation.sanitize.invalidValue", { field }));
+  }
+  return pool;
+};
+
+export const CYPHER_REPAIRS: RepairsOf<Cypher> = { name: text, level, effect: text };
+
+export const ARTIFACT_REPAIRS: RepairsOf<Artifact> = { name: text, level, effect: text };
+
+export const ABILITY_REPAIRS: RepairsOf<Ability> = {
+  name: text,
+  description: text,
+  cost: optionalNumber,
+  pool: optionalPool,
+  action: optionalText,
+};
+
+export const EQUIPMENT_REPAIRS: RepairsOf<EquipmentItem> = {
+  name: text,
+  description: optionalText,
+};
+
+export const ATTACK_REPAIRS: RepairsOf<Attack> = {
+  name: text,
+  damage: number,
+  modifier: number,
+  range: text,
+  notes: optionalText,
+};
+
+export const SPECIAL_ABILITY_REPAIRS: RepairsOf<SpecialAbility> = {
+  name: text,
+  description: text,
+  source: text,
+};
