@@ -1,7 +1,7 @@
 import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
 import { ModalService } from "@/services/modalService";
 import { t } from "@/i18n/index";
-import { describeError } from "@/utils/describeError";
+import { alertFailure } from "@/utils/alertFailure";
 import { activeHistoryService, type AppContext } from "./appContext";
 
 export interface FileActions {
@@ -101,7 +101,6 @@ async function runFileOp(
     await operation();
     afterSuccess?.();
   } catch (error) {
-    console.error(logMessage, error);
-    alert(t(errorKey, { reason: describeError(error) }));
+    alertFailure(error, logMessage, errorKey);
   }
 }
