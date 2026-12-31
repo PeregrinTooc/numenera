@@ -57,6 +57,17 @@ async function saveLatestCharacter({ versionState, characterStore }: AppContext)
   );
 }
 
+/**
+ * Store the open character and record its waiting changes in the history, for whoever is about to
+ * leave or replace it.
+ */
+async function settleOpenCharacter(ctx: AppContext): Promise<void> {
+  // A save that still waited would run on unload, over what is stored after this one.
+  await ctx.autoSaveService.flush();
+  await saveLatestCharacter(ctx);
+  await activeHistoryService(ctx)?.recordBuffer();
+}
+
 export function createAppContext(): AppContext {
   const clock = createAppClock();
 
@@ -76,7 +87,7 @@ export function createAppContext(): AppContext {
   };
   // From here on it answers the window event that asks for the list
   new Characters(
-    () => saveLatestCharacter(ctx),
+    () => settleOpenCharacter(ctx),
     (character) => ctx.exportManager.downloadFile(character)
   );
   return ctx;

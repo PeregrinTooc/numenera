@@ -255,7 +255,7 @@ All features listed below have full BDD test coverage and are verified working.
 - **No Reruns for Unchanged Inputs** ([DEPLOYMENT.md](./DEPLOYMENT.md))
   - A content fingerprint that leaves out documentation decides whether
     anything needs testing: docs-only commits skip the pre-commit tests, the
-    pre-push E2E run and every CI job
+    pre-push tests and every CI job
   - A second fingerprint that also leaves out tests and tooling skips the
     redeploy when the app itself did not change
 
@@ -269,18 +269,19 @@ All features listed below have full BDD test coverage and are verified working.
 - **Character File Import** ([character-file-import.feature](../tests/e2e/features/character-file-import.feature))
   - Import character from JSON file
   - Data validation on import
-  - Replace current character data
+  - From the list of characters: adds a character, or asks whether to replace
+    one of the same name ([character-files.feature](../tests/e2e/features/character-files.feature))
 
 - **Layout Choice on Import** ([import-layout-choice.feature](../tests/e2e/features/import-layout-choice.feature))
-  - The character is imported right away; when the file's section arrangement
+  - Before the character is stored, and only when the file's section arrangement
     or column choices differ from the sheet's, a prompt offers "Keep current
     layout" (focused; also Escape and the backdrop) or "Use imported layout"
   - Using the imported layout applies only what the file carries: a file
     without column choices keeps the current ones; column choices the app
     cannot use are dropped with their own warning
   - Import warnings are shown first, the prompt once they are closed
-  - Layout is not part of version history: undoing an import restores the
-    character, not the layout
+  - Layout is not part of version history: going back to the version before an
+    import restores the character, not the layout
 
 ### Cloud Storage Integration
 
@@ -416,7 +417,7 @@ All features listed below have full BDD test coverage and are verified working.
     the latest character, and a dismissible notice names the version it came
     from. Undoing that edit returns to the old version
   - Multi-tab conflict detection ([tab-conflict.feature](../tests/e2e/features/tab-conflict.feature)):
-    every edit or import not yet recorded in the history counts as a local change
+    every edit not yet recorded in the history counts as a local change
     - BroadcastChannel API for cross-tab communication
     - ETag-based conflict detection
     - Conflict resolution modal UI

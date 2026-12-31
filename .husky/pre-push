@@ -1,7 +1,7 @@
-echo "🔍 Building and running the end-to-end tests before push..."
+echo "🔍 Building and running the fast tests before push..."
 
 node scripts/change-inputs.js pre-push || {
-  echo "❌ Build or end-to-end tests failed! Fix the issues before pushing."
+  echo "❌ Build, type check or unit tests failed! Fix the issues before pushing."
   exit 1
 }
 

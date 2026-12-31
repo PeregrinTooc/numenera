@@ -165,7 +165,8 @@ test state.
 
 ### 8. Commit only working code
 
-Unit tests, E2E tests and the linter all pass first. Husky enforces this.
+Unit tests, the linter and every new or changed E2E scenario pass first. Husky
+enforces the first two; CI runs the whole E2E suite before a merge.
 → `docs/rules/git.md`
 
 ### 9. Responsive across all viewports

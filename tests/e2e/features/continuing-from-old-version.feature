@@ -22,7 +22,6 @@ Feature: Continuing from an Old Version
         When I change my name to "Time Traveler"
         Then I am told that I am continuing from version 1
         And I am not warned about an old version
-        And I can import a character
         When my edits have settled into a version
         Then I am told that I am continuing from version 1
         When I dismiss the notice

@@ -4,20 +4,14 @@ import { showRestoredVersion, showVersion } from "./showVersion";
 import { VersionWarningBanner } from "@/components/VersionWarningBanner";
 import type { AppContext } from "./appContext";
 
-/** Sync the old-version warning banner and the sheet's import-button state with `versionState`. */
+/** Sync the old-version warning banner with `versionState`. */
 export function syncVersionWarning(ctx: AppContext): void {
   const versionState = ctx.versionState;
   if (!versionState) return;
 
-  const isViewingOldVersion = versionState.isViewingOldVersion();
-
-  if (ctx.currentSheet) {
-    ctx.currentSheet.setIsViewingOldVersion(isViewingOldVersion);
-  }
-
   const bannerContainer = ensureBodyContainer("version-warning-banner-container");
 
-  if (isViewingOldVersion) {
+  if (versionState.isViewingOldVersion()) {
     hideContinuingNotice();
     const metadata = versionState.getCurrentVersionMetadata();
     if (metadata) {

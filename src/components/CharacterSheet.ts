@@ -16,7 +16,6 @@ import {
   SectionColumns,
   columnsFor,
   isCardSection,
-  withColumnChoices,
   withColumns,
 } from "@/types/sectionColumns";
 import type { Clock } from "@/services/clock";
@@ -143,7 +142,7 @@ export class CharacterSheet {
     this.isLayoutEditMode = !this.isLayoutEditMode;
     if (this.isLayoutEditMode) {
       // Re-sync with storage on entry so a long-lived instance (or one whose
-      // layout changed elsewhere, e.g. import or another tab) starts the
+      // layout changed elsewhere, e.g. in another tab) starts the
       // session from the real persisted state rather than a stale snapshot.
       this.layout = loadLayout();
     }
@@ -158,22 +157,6 @@ export class CharacterSheet {
   resetLayoutToDefault(): void {
     this.layout = resetLayout();
     this.sectionColumns = {};
-    this.rerender();
-  }
-
-  /**
-   * Use an imported file's arrangement and column choices, each where the
-   * file has one: a file without column choices keeps the current ones.
-   */
-  useLayout(layout: Layout | undefined, columns: SectionColumns | undefined): void {
-    if (layout) {
-      this.layout = layout;
-      saveLayout(this.layout);
-    }
-    if (columns) {
-      this.sectionColumns = withColumnChoices(this.sectionColumns, columns);
-      saveSectionColumns(this.sectionColumns);
-    }
     this.rerender();
   }
 
@@ -226,15 +209,6 @@ export class CharacterSheet {
     this.mount(container);
     if (keepStill) keepSectionStill(container, first, keepStill);
     return slideSections(container, first);
-  }
-
-  /**
-   * Set whether the user is viewing an old version
-   * Triggers a re-render to update the header buttons
-   */
-  setIsViewingOldVersion(isViewing: boolean): void {
-    this.header.setIsViewingOldVersion(isViewing);
-    this.rerender();
   }
 
   render(): TemplateResult {

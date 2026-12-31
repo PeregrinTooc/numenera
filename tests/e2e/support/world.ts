@@ -5,6 +5,7 @@ import { SetupDsl } from "./setup.js";
 import type { ClockDriver } from "./clockDriver.js";
 import type { CharacterDsl } from "./character.js";
 import type { CharactersDsl } from "./characters.js";
+import type { CharacterFilesDsl } from "./characterFiles.js";
 import type { CardEditorDsl } from "./cardEditor.js";
 import type { ValueEditorDsl } from "./valueEditor.js";
 import type { AdditionalFieldsDsl } from "./additionalFields.js";
@@ -42,6 +43,7 @@ export interface CustomWorld extends World {
   setup: SetupDsl;
   character: CharacterDsl;
   characters: CharactersDsl;
+  characterFiles: CharacterFilesDsl;
   cardEditor: CardEditorDsl;
   layout: LayoutDsl;
   settings: SettingsDsl;
@@ -78,6 +80,7 @@ export class CustomWorldConstructor extends World implements CustomWorld {
   setup!: SetupDsl;
   character!: CharacterDsl;
   characters!: CharactersDsl;
+  characterFiles!: CharacterFilesDsl;
   cardEditor!: CardEditorDsl;
   layout!: LayoutDsl;
   settings!: SettingsDsl;

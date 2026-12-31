@@ -1,23 +1,17 @@
-import { expect, type Page } from "@playwright/test";
-import type { ClockDriver } from "./clockDriver.js";
-import { IMPORT_FEEDBACK_DELAY_MS } from "@/app/fileActions";
+import type { Page } from "@playwright/test";
 import { SCHEMA_VERSION } from "@/storage/storageConstants";
+import { openCharactersList } from "./app-ready.js";
 
 /**
- * Imports a file through the app's real import flow: Import button, native
- * <input type="file">, parser and sanitizer.
+ * Clicks the import button in the open list of characters and picks a file in the
+ * native <input type="file">.
  *
  * The File System Access picker is removed first so every engine takes the
  * <input type="file"> path (WebKit and Firefox have no picker anyway), which
  * Playwright can answer with its `filechooser` event.
- *
- * The app shows import warnings and the layout prompt a moment after the
- * character appears, so the clock is advanced past that moment once the
- * character is on the sheet. A file with no character has nothing to wait for.
  */
-export async function importFile(
+export async function chooseImportFile(
   page: Page,
-  clock: ClockDriver,
   filename: string,
   content: unknown
 ): Promise<void> {
@@ -34,25 +28,12 @@ export async function importFile(
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(content)),
   });
-
-  const name = importedName(content);
-  if (name === undefined) return;
-  const shown = page.getByTestId("character-name");
-  // Advancing while the import is still parsing is harmless: nothing is pending yet.
-  await expect
-    .poll(async () => {
-      await clock.advance(IMPORT_FEEDBACK_DELAY_MS);
-      return (await shown.textContent())?.trim();
-    })
-    .toBe(name);
-  await clock.advance(IMPORT_FEEDBACK_DELAY_MS);
 }
 
-function importedName(content: unknown): string | undefined {
-  if (typeof content !== "object" || content === null || !("character" in content)) return;
-  const { character } = content;
-  if (typeof character !== "object" || character === null || !("name" in character)) return;
-  return typeof character.name === "string" ? character.name : undefined;
+/** Opens the list of characters and imports a file from there. */
+export async function importFile(page: Page, filename: string, content: unknown): Promise<void> {
+  await openCharactersList(page);
+  await chooseImportFile(page, filename, content);
 }
 
 export function numeneraFile(

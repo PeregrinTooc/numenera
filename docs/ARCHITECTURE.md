@@ -60,13 +60,13 @@ import `main.ts`; rendering and version navigation call each other through
 | `renderCharacterSheet.ts`  | Shows a character on the sheet, which it creates on first use          |
 | `recordEdit.ts`            | Reports every edit to history and auto-save                            |
 | `conflictDetection.ts`     | Sets up multi-tab conflict detection: unrecorded edits can conflict    |
-| `versionBanner.ts`         | Old-version warning banner and read-only button state                  |
+| `versionBanner.ts`         | Old-version warning banner                                             |
 | `continuingNotice.ts`      | Notice that an edit continues from an old version                      |
 | `versionNavigation.ts`     | Version navigator and squash listener                                  |
 | `showVersion.ts`           | Shows a version moved to, or continues with a restored one             |
 | `undoRedo.ts`              | Undo/redo and their keyboard shortcuts                                 |
 | `compareViewController.ts` | Opens and closes the Comparison View                                   |
-| `fileActions.ts`           | Import, export, quick export and save-as handlers                      |
+| `fileActions.ts`           | Export, quick export and save-as handlers                              |
 | `appEvents.ts`             | What follows an edit or a replay in the character store                |
 | `saveFeedback.ts`          | Save indicator updates and storage-write-failure display               |
 | `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations          |
@@ -126,7 +126,7 @@ These extend `ModalBehavior` and use `FocusTrappingBehavior`:
 | `LayoutChoiceModal`        | Asks whether an imported layout replaces the current    | Its own                |
 | `UnreadableCharacterModal` | Offers the kept copy of a character that cannot be read | Its own                |
 | `CharactersModal`          | Lists the characters                                    | Its own                |
-| `DeleteCharacterModal`     | Asks before a character is deleted, and reports it      | Its own                |
+| `CharacterDialog`          | Asks or tells about one character: deleting, replacing  | Its own                |
 
 Two dialogs do not extend it:
 
@@ -137,7 +137,7 @@ Two dialogs do not extend it:
   and a click on the backdrop does nothing.
 
 The function that opens a modal creates its container, moves the focus into it
-and removes it once a choice has been made. The character dialogs then give the
+and removes it once a choice has been made. Those in `characters/` then give the
 focus back to where it came from; the others do not. A click cancels only on the
 backdrop itself, and Enter confirms only in `EditFieldModal`.
 
@@ -196,15 +196,14 @@ render, save, record history and tell conflict detection, and some forgot.
 
 ### How a Change Flows
 
-| Call                | Used for                                                                  | What follows                                                                                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `edit(change)`      | A change the user makes to the character                                  | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
-| `replay(character)` | Undo and redo within the edit history                                     | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
-| `show(character)`   | Another character takes the screen: page load, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
+| Call                | Used for                                                          | What follows                                                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edit(change)`      | A change the user makes to the character                          | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
+| `replay(character)` | Undo and redo within the edit history                             | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
+| `show(character)`   | Another character takes the screen: page load, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
 
 `renderCharacterSheet()` also saves the character it shows, unless called with
-`skipImmediateSave`, as edits, replays and version navigation do. Import records
-its own history entry (`fileActions.ts`).
+`skipImmediateSave`, as edits, replays and version navigation do.
 
 ### What Follows for the Sheet
 
@@ -314,10 +313,24 @@ page, so the open character never changes during the life of a page.**
   the tab, so that another tab can show a different character.
 - Storage, version history, the remembered export file and the tab channel take their
   names from it and need not know that there are several characters.
-- `Characters.ts` lists, opens, adds, exports and deletes characters. The header only dispatches
+- `Characters.ts` lists, opens, adds, imports, exports and deletes characters. The header only dispatches
   `characters-requested`. To open one it saves the current character, remembers the
   choice and reloads. If saving fails, the page stays and the save indicator says so.
+- Before the page leaves a character, its waiting edits are recorded in its history. A later
+  import may replace the stored state, and then they would be nowhere else.
 - The section layout belongs to the user, not to a character.
+
+### Importing
+
+- `importCharacter.ts` asks and tells the user everything about a file first: which character
+  it replaces if its name exists, what was repaired, whose layout to use. Only then is the
+  character stored, then the layout, and the page reloads with it. So a cancelled or failed
+  import has nothing to undo.
+- Replacing stores the imported state under the names of the existing character. Its history is
+  not touched: when the page starts, `reconcileVersionHistory` adds a version, as for any
+  stored state that is newer than the history.
+- Another tab that shows the replaced character would store its own state over the imported one
+  with its next edit, so it is told to reload, by the message that also follows a deletion.
 
 ### Deleting
 
