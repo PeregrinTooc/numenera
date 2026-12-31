@@ -1,0 +1,56 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ManualClock } from "@/services/manualClock";
+import { IndexedDBStorageImpl } from "@/storage/indexedDBStorageImpl";
+import { CHARACTER_DB_NAME, STORAGE_KEY } from "@/storage/storageConstants";
+import type { Character } from "@/types/character";
+import { createTestCharacter } from "../factories/character";
+import { createEmptyDatabase } from "./helpers/indexedDBStorageFixture";
+
+/** The storage layer as a freshly loaded page gets it: nothing opened or cached yet. */
+async function startApp(): Promise<typeof import("@/storage/storageFactory")> {
+  vi.resetModules();
+  return import("@/storage/storageFactory");
+}
+
+async function storeCharacter(character: Character): Promise<void> {
+  const storage = new IndexedDBStorageImpl(new ManualClock());
+  await storage.init();
+  await storage.save(character);
+  storage.close();
+}
+
+describe("storage startup", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.stubGlobal("indexedDB", new IDBFactory());
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the stored character when it cannot be read", async () => {
+    await storeCharacter(createTestCharacter({ name: "Survivor" }));
+    const failingRead = vi.spyOn(IDBObjectStore.prototype, "get").mockImplementation(() => {
+      throw new DOMException("read failed", "UnknownError");
+    });
+
+    const duringFailure = await (await startApp()).loadCharacterState();
+    failingRead.mockRestore();
+    const afterwards = await (await startApp()).loadCharacterState();
+
+    expect(duringFailure).toBeNull();
+    expect(afterwards?.name).toBe("Survivor");
+  });
+
+  it("recreates a database that has no object store and keeps using it", async () => {
+    await createEmptyDatabase(CHARACTER_DB_NAME);
+
+    await (await startApp()).saveCharacterState(createTestCharacter({ name: "Fresh" }));
+    const afterwards = await (await startApp()).loadCharacterState();
+
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(afterwards?.name).toBe("Fresh");
+  });
+});

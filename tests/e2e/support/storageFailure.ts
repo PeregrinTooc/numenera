@@ -11,6 +11,10 @@ export class StorageFailureDsl {
     await this.storage.failWrites("UnknownError");
   }
 
+  async nextStartCannotRead(): Promise<void> {
+    await this.storage.failFirstReadOfNextStart();
+  }
+
   async storageWorksAgain(): Promise<void> {
     await this.storage.restoreWrites();
   }

@@ -47,3 +47,11 @@ Feature: Storage failure is reported
         When I change my name to "Test Hero"
         Then the save indicator should report that storage is full
         And the save indicator should be inside the viewport
+
+    Scenario: My character is there again after it could not be read once
+        Given I change my name to "Test Hero"
+        And my character cannot be read the next time the app starts
+        When I reload the page
+        Then my character sheet shows my name as "Kael the Wanderer"
+        When I reload the page
+        Then my character sheet shows my name as "Test Hero"

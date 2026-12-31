@@ -33,7 +33,7 @@ function deleteDatabase(name: string): Promise<void> {
   });
 }
 
-function createEmptyDatabase(name: string): Promise<void> {
+export function createEmptyDatabase(name: string): Promise<void> {
   return new Promise((resolve, reject) => {
     // Same name and version as the app's database, but the upgrade creates no store
     const request = indexedDB.open(name, 1);

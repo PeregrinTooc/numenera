@@ -335,10 +335,10 @@ All features listed below have full BDD test coverage and are verified working.
 ### Storage Robustness
 
 - **IndexedDB Auto-Recovery**
-  - Detects corrupted IndexedDB databases
-  - Automatically deletes and recreates corrupted databases
+  - Deletes and recreates an IndexedDB database only when its object store is missing, as it then holds nothing
+  - Keeps the database when reading it fails for another reason; the stored character is back once reading works again
   - Validates object store existence before operations
-  - Graceful fallback to localStorage if IndexedDB recreation fails
+  - Graceful fallback to localStorage if IndexedDB cannot be read or recreated
   - Prevents app crashes from Safari/browser storage corruption
   - Migration skips gracefully when database is not ready
   - Unit tests for object store validation
