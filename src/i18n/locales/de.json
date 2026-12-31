@@ -25,7 +25,7 @@
       "failed": "Der Charakter wurde nicht gelöscht: {{reason}}",
       "inOtherTab": "„{{name}}“ wurde in einem anderen Tab gelöscht.",
       "exported": "„{{name}}“ wurde exportiert und gelöscht",
-      "waitForDownload": "Fahren Sie fort, sobald der Download abgeschlossen ist.",
+      "waitForDownload": "Fahre fort, sobald der Download abgeschlossen ist.",
       "continue": "Weiter"
     }
   },
@@ -34,7 +34,7 @@
     "language": "Sprache",
     "resetLayout": "Layout zurücksetzen",
     "resetLayoutDisabled": "Layout-Anpassung kommt bald",
-    "resetLayoutConfirm": "Sind Sie sicher, dass Sie das Layout auf Standard zurücksetzen möchten?",
+    "resetLayoutConfirm": "Bist Du sicher, dass Du das Layout auf Standard zurücksetzen möchtest?",
     "comparisonView": "Versionsvergleich aktivieren",
     "comparisonViewUnavailableOnPhone": "Auf kleinen Bildschirmen nicht verfügbar",
     "aria": {
@@ -67,11 +67,6 @@
       "items": "Besitztümer",
       "background": "Hintergrund",
       "notes": "Notizen"
-    },
-    "import": {
-      "layoutDiffers": "Die importierte Datei hat ein anderes Layout als Ihr aktuelles Layout.",
-      "keepCurrent": "Aktuelles Layout behalten",
-      "useImported": "Importiertes Layout verwenden"
     },
     "aria": {
       "editLayout": "Charakterbogen-Layout bearbeiten",
@@ -175,7 +170,7 @@
   },
   "abilities": {
     "heading": "Fähigkeiten",
-    "empty": "Keine Fähigkeiten vorhanden. Fügen Sie hier besondere Fähigkeiten, trainierte Fertigkeiten und andere Charaktereigenschaften hinzu.",
+    "empty": "Keine Fähigkeiten vorhanden. Füge hier besondere Fähigkeiten, trainierte Fertigkeiten und andere Charaktereigenschaften hinzu.",
     "cost": "Kosten",
     "action": "Aktion",
     "description": "Beschreibung",
@@ -337,12 +332,12 @@
       "days_other": "vor {{count}} Tagen"
     },
     "warningBanner": {
-      "title": "Sie sehen eine alte Version",
+      "title": "Du siehst eine alte Version",
       "returnButton": "Zur aktuellen Version",
       "restoreButton": "Version Wiederherstellen"
     },
     "continuing": {
-      "message": "Sie machen mit Version {{version}} weiter. Ihre neuere Version bleibt im Verlauf.",
+      "message": "Du machst mit Version {{version}} weiter. Deine neuere Version bleibt im Verlauf.",
       "dismiss": "Diesen Hinweis schließen"
     },
     "changes": {
@@ -440,21 +435,21 @@
   },
   "layoutChoice": {
     "title": "Importiertes Layout übernehmen?",
-    "message": "Die importierte Datei ordnet die Bereiche anders an als dein Bogen. Der Charakter wird in jedem Fall importiert.",
+    "message": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Der Charakter wird in jedem Fall importiert.",
     "keep": "Aktuelles Layout behalten",
     "useImported": "Importiertes Layout verwenden"
   },
   "conflict": {
     "title": "Versionskonflikt erkannt",
-    "message": "Ein anderer Tab hat Änderungen an diesem Charakter gespeichert, während Sie bearbeitet haben. Ihre ungespeicherten Änderungen könnten verloren gehen.",
-    "hint": "Wählen Sie, wie der Konflikt gelöst werden soll:",
+    "message": "Ein anderer Tab hat Änderungen an diesem Charakter gespeichert, während Du bearbeitet hast. Deine ungespeicherten Änderungen könnten verloren gehen.",
+    "hint": "Wähle, wie der Konflikt gelöst werden soll:",
     "loadRemote": {
       "label": "Neueste Version laden",
-      "aria": "Ihre Änderungen verwerfen und die neueste Version aus dem anderen Tab laden"
+      "aria": "Deine Änderungen verwerfen und die neueste Version aus dem anderen Tab laden"
     },
     "saveLocal": {
       "label": "Meine Änderungen trotzdem speichern",
-      "aria": "Die anderen Änderungen überschreiben und Ihre Version speichern"
+      "aria": "Die anderen Änderungen überschreiben und Deine Version speichern"
     },
     "newerVersionAvailable": "Eine neuere Version dieses Charakters ist verfügbar.",
     "reload": {
