@@ -1,28 +1,33 @@
 import type { Page } from "@playwright/test";
-import type { ClockDriver } from "./clockDriver.js";
+import { openingAnotherCharacter } from "./app-ready.js";
 import { importFile } from "./fileImport.js";
 
+/** Importing files whose character has a name of its own. */
 export interface CharacterImportDriver {
   importFile(filename: string, content: unknown): Promise<void>;
   importFileExpectingAlert(filename: string, content: unknown): Promise<string>;
+  /** Resolves to the alert that says why; the open character stays. */
+  tryToImportFile(filename: string, content: unknown): Promise<string>;
 }
 
 export class PlaywrightCharacterImportDriver implements CharacterImportDriver {
-  constructor(
-    private page: Page,
-    private clock: ClockDriver
-  ) {}
+  constructor(private page: Page) {}
 
   async importFile(filename: string, content: unknown): Promise<void> {
-    await importFile(this.page, this.clock, filename, content);
+    await openingAnotherCharacter(this.page, () => importFile(this.page, filename, content));
   }
 
   async importFileExpectingAlert(filename: string, content: unknown): Promise<string> {
-    // Closed while the import still runs: the open alert blocks the page
-    const [message] = await Promise.all([
-      this.closeNextAlert(),
-      importFile(this.page, this.clock, filename, content),
-    ]);
+    return this.closingAlert(() => this.importFile(filename, content));
+  }
+
+  async tryToImportFile(filename: string, content: unknown): Promise<string> {
+    return this.closingAlert(() => importFile(this.page, filename, content));
+  }
+
+  /** The alert is closed while `action` still runs, as it blocks the page. */
+  private async closingAlert(action: () => Promise<void>): Promise<string> {
+    const [message] = await Promise.all([this.closeNextAlert(), action()]);
     return message;
   }
 

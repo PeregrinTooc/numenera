@@ -32,8 +32,3 @@ Feature: Conflicting Changes in Two Tabs
         When I change my name to "From the old version"
         And a name change to "Elsewhere" is recorded in the other tab
         Then I am warned about conflicting changes
-
-    Scenario: An imported character counts as a change of mine
-        When I import a valid character file "test-hero.numenera"
-        And a name change to "Elsewhere" is recorded in the other tab
-        Then I am warned about conflicting changes

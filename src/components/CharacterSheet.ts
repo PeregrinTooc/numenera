@@ -5,7 +5,6 @@ import { SheetSections } from "@/components/helpers/SheetSections";
 import { changeLanguage } from "@/i18n/index";
 import { Layout, LayoutItem, SectionId } from "@/types/layout";
 import {
-  adoptLayout,
   loadLayout,
   saveLayout,
   resetLayout,
@@ -143,7 +142,7 @@ export class CharacterSheet {
     this.isLayoutEditMode = !this.isLayoutEditMode;
     if (this.isLayoutEditMode) {
       // Re-sync with storage on entry so a long-lived instance (or one whose
-      // layout changed elsewhere, e.g. import or another tab) starts the
+      // layout changed elsewhere, e.g. in another tab) starts the
       // session from the real persisted state rather than a stale snapshot.
       this.layout = loadLayout();
     }
@@ -158,14 +157,6 @@ export class CharacterSheet {
   resetLayoutToDefault(): void {
     this.layout = resetLayout();
     this.sectionColumns = {};
-    this.rerender();
-  }
-
-  /** Use and show an imported file's arrangement and column choices. */
-  useLayout(layout: Layout | undefined, columns: SectionColumns | undefined): void {
-    adoptLayout(layout, columns);
-    this.layout = loadLayout();
-    this.sectionColumns = loadSectionColumns();
     this.rerender();
   }
 
@@ -218,15 +209,6 @@ export class CharacterSheet {
     this.mount(container);
     if (keepStill) keepSectionStill(container, first, keepStill);
     return slideSections(container, first);
-  }
-
-  /**
-   * Set whether the user is viewing an old version
-   * Triggers a re-render to update the header buttons
-   */
-  setIsViewingOldVersion(isViewing: boolean): void {
-    this.header.setIsViewingOldVersion(isViewing);
-    this.rerender();
   }
 
   render(): TemplateResult {

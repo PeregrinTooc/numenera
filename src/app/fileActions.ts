@@ -1,43 +1,13 @@
-import { showImportWarnings } from "@/characters/importCharacter";
-import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
-import { ModalService } from "@/services/modalService";
 import { alertFailure } from "@/utils/alertFailure";
-import { activeHistoryService, type AppContext } from "./appContext";
+import type { AppContext } from "./appContext";
 
 export interface FileActions {
-  handleLoadFromFile: () => Promise<void>;
   handleExport: () => Promise<void>;
   handleQuickExport: () => Promise<void>;
   handleSaveAs: () => Promise<void>;
 }
 
-export const IMPORT_FEEDBACK_DELAY_MS = 100;
-
-/**
- * Show a character from a file. Warnings and the layout prompt wait until it
- * has rendered; alert() blocks, so the prompt opens once the warning is closed.
- */
-async function importCharacter(ctx: AppContext): Promise<void> {
-  const result = await importCharacterFromFile();
-  if (!result) return;
-
-  activeHistoryService(ctx)?.bufferChange(result.character, "versionHistory.changes.imported");
-  void ctx.actions.renderCharacterSheet(result.character);
-
-  ctx.clock.setTimeout(() => {
-    showImportWarnings(result.warnings);
-    if (result.hasLayoutDifference) offerImportedLayout(ctx, result);
-  }, IMPORT_FEEDBACK_DELAY_MS);
-}
-
-function offerImportedLayout(ctx: AppContext, result: ImportResult): void {
-  ModalService.openLayoutChoiceModal({
-    onKeep: () => undefined,
-    onUseImported: () => ctx.currentSheet?.useLayout(result.layout, result.sectionColumns),
-  });
-}
-
-/** Import / export handlers for the sheet header, acting on the character on screen. */
+/** Export handlers for the sheet header, acting on the character on screen. */
 export function createFileActions(ctx: AppContext, app: HTMLElement): FileActions {
   const updateHeaderButtonState = (): void => {
     if (ctx.currentSheet) {
@@ -47,13 +17,6 @@ export function createFileActions(ctx: AppContext, app: HTMLElement): FileAction
   };
 
   return {
-    handleLoadFromFile: () =>
-      runFileOp(
-        () => importCharacter(ctx),
-        "Error importing character:",
-        "fileOperations.importFailed"
-      ),
-
     handleExport: () =>
       runFileOp(
         () => ctx.exportManager.export(ctx.characterStore.get()),

@@ -3,7 +3,6 @@
     "title": "Numenera Charakterbogen"
   },
   "buttons": {
-    "import": "Importieren",
     "export": "Exportieren",
     "quickExport": "Schnellexport",
     "saveAs": "Speichern unter...",

@@ -236,13 +236,13 @@ import `main.ts`; rendering and version navigation call each other through
 | `renderCharacterSheet.ts`  | Shows a character on the sheet, which it creates on first use          |
 | `recordEdit.ts`            | Reports every edit to history and auto-save                            |
 | `conflictDetection.ts`     | Sets up multi-tab conflict detection: unrecorded edits can conflict    |
-| `versionBanner.ts`         | Old-version warning banner and read-only button state                  |
+| `versionBanner.ts`         | Old-version warning banner                                             |
 | `continuingNotice.ts`      | Notice that an edit continues from an old version                      |
 | `versionNavigation.ts`     | Version navigator and squash listener                                  |
 | `showVersion.ts`           | Shows a version moved to, or continues with a restored one             |
 | `undoRedo.ts`              | Undo/redo and their keyboard shortcuts                                 |
 | `compareViewController.ts` | Opens and closes the Comparison View                                   |
-| `fileActions.ts`           | Import, export, quick export and save-as handlers                      |
+| `fileActions.ts`           | Export, quick export and save-as handlers                              |
 | `appEvents.ts`             | What follows an edit or a replay in the character store                |
 | `saveFeedback.ts`          | Save indicator updates and storage-write-failure display               |
 | `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations          |
@@ -472,15 +472,14 @@ render, save, record history and tell conflict detection, and some forgot.
 
 ### How a Change Flows
 
-| Call                | Used for                                                                  | What follows                                                                                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `edit(change)`      | A change the user makes to the character                                  | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
-| `replay(character)` | Undo and redo within the edit history                                     | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
-| `show(character)`   | Another character takes the screen: page load, import, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
+| Call                | Used for                                                          | What follows                                                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edit(change)`      | A change the user makes to the character                          | `onEdit` listeners: `recordEdit` (version history, auto-save) and a re-render (`appEvents.ts`), and conflict detection checks whether another tab has saved a newer version (`conflictDetection.ts`) |
+| `replay(character)` | Undo and redo within the edit history                             | `onReplay` listeners: re-render, version navigator update and auto-save (`appEvents.ts`), and the same conflict check. It is not recorded as a new edit                                              |
+| `show(character)`   | Another character takes the screen: page load, version navigation | No listeners. `renderCharacterSheet()` calls it and renders                                                                                                                                          |
 
 `renderCharacterSheet()` also saves the character it shows, unless called with
-`skipImmediateSave`, as edits, replays and version navigation do. Import records
-its own history entry (`fileActions.ts`).
+`skipImmediateSave`, as edits, replays and version navigation do.
 
 ### Rules That Follow
 

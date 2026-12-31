@@ -12,9 +12,8 @@ Scenarios: `tests/e2e/features/multiple-characters.feature` and `character-files
 - The menu of a character in the list exports or deletes it; a tab that shows a character
   deleted elsewhere says so and opens another one
 - "Import file", at the foot of the list, adds a character, or asks what to do if I have one of
-  that name
+  that name; the header no longer imports
 
 ## To Come, One Pull Request Each
 
-1. Remove Import from the header, where it still replaces the open character
-2. Export all characters in one file
+1. Export all characters in one file

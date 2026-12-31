@@ -67,7 +67,7 @@ async function replaceEverywhere(id: string, character: Character): Promise<stri
   return storedId;
 }
 
-export function showImportWarnings(warnings: string[]): void {
+function showImportWarnings(warnings: string[]): void {
   if (warnings.length === 0) return;
   console.warn("Character import warnings:", warnings);
   alert(

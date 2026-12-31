@@ -162,12 +162,12 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     fileExport: new FileExportDsl(new PlaywrightFileExportDriver(page)),
     sectionColumns: new SectionColumnsDsl(new PlaywrightSectionColumnsDriver(page), setup),
     grid: new GridDsl(new PlaywrightGridDriver(page), setup, layout),
-    layoutImport: new LayoutImportDsl(new PlaywrightLayoutImportDriver(page, clock)),
+    layoutImport: new LayoutImportDsl(new PlaywrightLayoutImportDriver(page)),
     saveIndicator: new SaveIndicatorDsl(new PlaywrightSaveIndicatorDriver(page), character, clock),
     language,
     health: new HealthDsl(new PlaywrightHealthDriver(page)),
     characterImport: new CharacterImportDsl(
-      new PlaywrightCharacterImportDriver(page, clock),
+      new PlaywrightCharacterImportDriver(page),
       character,
       storageHelper
     ),

@@ -43,7 +43,7 @@ export class CharacterImportDsl {
   }
 
   async importsFileWithoutCharacterData(): Promise<void> {
-    this.alert = await this.imports.importFileExpectingAlert("broken.numenera", {
+    this.alert = await this.imports.tryToImportFile("broken.numenera", {
       version: "1.0",
     });
   }

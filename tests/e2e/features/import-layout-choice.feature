@@ -13,7 +13,6 @@ Feature: Choosing the layout when importing a character
         Then I should see a layout choice prompt
         And I should see options to "Keep current layout" or "Use imported layout"
         And the "Keep current layout" option should have focus
-        And the imported character should be shown
 
     Scenario: Keeping the current layout
         Given I have customized the layout

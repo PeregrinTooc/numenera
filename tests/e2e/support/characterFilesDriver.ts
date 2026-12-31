@@ -34,8 +34,7 @@ export class PlaywrightCharacterFilesDriver implements CharacterFilesDriver {
   }
 
   private async importFile(content: unknown): Promise<void> {
-    const button = this.list.getByTestId("import-button");
-    await chooseImportFile(this.page, button, "character.numenera", content);
+    await chooseImportFile(this.page, "character.numenera", content);
   }
 
   async importNewCharacter(content: unknown): Promise<void> {

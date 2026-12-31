@@ -3,7 +3,6 @@
     "title": "Numenera Character Sheet"
   },
   "buttons": {
-    "import": "Import",
     "export": "Export",
     "quickExport": "Quick Export",
     "saveAs": "Save As...",

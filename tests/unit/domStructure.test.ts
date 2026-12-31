@@ -18,7 +18,6 @@ describe("DOM Structure Tests", () => {
       render(header.render(), getContainer());
 
       expect(getContainer().querySelector('[data-testid="character-header"]')).toBeTruthy();
-      expect(getContainer().querySelector('[data-testid="import-button"]')).toBeTruthy();
       expect(getContainer().querySelector('[data-testid="export-button"]')).toBeTruthy();
       expect(getContainer().querySelector('[data-testid="settings-gear-button"]')).toBeTruthy();
     });
