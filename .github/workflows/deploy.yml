@@ -176,6 +176,24 @@ jobs:
         env:
           E2E_SHARD: ${{ matrix.shard }}/4
 
+  # The one check the ruleset on GitHub requires of this workflow, so that
+  # renaming or re-sharding a job never touches the ruleset. Skipped is fine:
+  # that is a job these inputs did not need. It must always run, because GitHub
+  # counts a skipped required check as passed.
+  verdict:
+    name: CI verdict
+    needs: [changes, build-test, e2e]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Fail unless every job passed or was not needed
+        if: >-
+          needs.changes.result != 'success'
+          || contains(needs.*.result, 'failure')
+          || contains(needs.*.result, 'cancelled')
+        run: exit 1
+
   # Marks these inputs as green, so the next run of the same content skips.
   record:
     name: Record the green inputs

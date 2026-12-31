@@ -1,50 +1,44 @@
 import { t } from "@/i18n/index";
 import { CHARACTER_DEFAULTS } from "@/data/characterDefaults";
+import { isRecord } from "@/utils/typeGuards";
 
-export function sanitizeString(
-  input: Record<string, unknown>,
+export const isText = (value: unknown): value is string => typeof value === "string";
+
+export function sanitizeString<Default>(
+  value: unknown,
   field: string,
-  defaultValue: string,
+  defaultValue: Default,
   warnings: string[]
-): string {
-  if (input[field] === undefined) {
+): string | Default {
+  if (value === undefined) {
     warnings.push(t("validation.sanitize.missingField", { field }));
     return defaultValue;
   }
-  if (typeof input[field] !== "string") {
+  if (!isText(value)) {
     warnings.push(t("validation.sanitize.wrongType", { field, expected: "string" }));
     return defaultValue;
   }
-  return input[field] as string;
+  return value;
 }
 
-export function sanitizeNumber(
-  input: Record<string, unknown>,
+export function sanitizeNumber<Default>(
+  value: unknown,
   field: string,
-  defaultValue: number,
+  defaultValue: Default,
   warnings: string[],
-  min?: number,
-  max?: number
-): number {
-  if (input[field] === undefined) {
+  min = -Infinity,
+  max = Infinity
+): number | Default {
+  if (value === undefined) {
     warnings.push(t("validation.sanitize.missingField", { field }));
     return defaultValue;
   }
-  if (typeof input[field] !== "number" || isNaN(input[field] as number)) {
+  // A file can hold Infinity (as 1e999), but an export would turn it into null
+  if (typeof value !== "number" || !Number.isFinite(value)) {
     warnings.push(t("validation.sanitize.wrongType", { field, expected: "number" }));
     return defaultValue;
   }
-
-  let value = input[field] as number;
-
-  if (min !== undefined && value < min) {
-    value = min;
-  }
-  if (max !== undefined && value > max) {
-    value = max;
-  }
-
-  return value;
+  return Math.min(max, Math.max(min, value));
 }
 
 /**
@@ -58,53 +52,70 @@ export function sanitizeXpField(
   warnings: string[]
 ): number {
   if (input[field] !== undefined) {
-    return sanitizeNumber(input, field, CHARACTER_DEFAULTS[field], warnings, 0);
+    return sanitizeNumber(input[field], field, CHARACTER_DEFAULTS[field], warnings, 0);
   }
   if (input.xp !== undefined) {
-    return sanitizeNumber(input, "xp", CHARACTER_DEFAULTS[field], warnings, 0);
+    return sanitizeNumber(input.xp, "xp", CHARACTER_DEFAULTS[field], warnings, 0);
   }
   warnings.push(t("validation.sanitize.missingField", { field }));
   return CHARACTER_DEFAULTS[field];
 }
 
-/**
- * Kind of item a collection holds.
- *
- * Most character collections are arrays of objects, but `oddities` is a plain
- * `string[]` (see src/types/character.ts), so "object" cannot be assumed for
- * every collection.
- */
-type ArrayItemKind = "object" | "string";
+/** Turns the untrusted `value` of `field` into a usable one, and warns when it was not. */
+export type Repair<T> = (value: unknown, field: string, warnings: string[]) => T;
 
-export function sanitizeArrayField<T>(
+/** A repair for every field of T, the optional ones included: a forgotten one does not compile. */
+export type RepairsOf<T> = { [Field in keyof T]-?: Repair<T[Field]> };
+
+/** A list without the entries that are not of the kind of `isItem`, and with the others repaired. */
+export function sanitizeArrayField<V, T>(
   input: Record<string, unknown>,
   field: string,
   warnings: string[],
-  itemKind: ArrayItemKind = "object"
+  isItem: (item: unknown) => item is V,
+  repairItem: (item: V, field: string, warnings: string[]) => T
 ): T[] {
-  if (input[field] === undefined) {
+  const list = input[field];
+  if (list === undefined) {
     warnings.push(t("validation.sanitize.missingField", { field }));
     return [];
   }
-  if (!Array.isArray(input[field])) {
+  if (!Array.isArray(list)) {
     warnings.push(t("validation.sanitize.wrongType", { field, expected: "array" }));
     return [];
   }
 
-  const arr = input[field] as unknown[];
-  const result: T[] = [];
+  return list.flatMap((item: unknown, index) => {
+    if (isItem(item)) return [repairItem(item, `${field}[${index}]`, warnings)];
+    warnings.push(t("validation.sanitize.invalidArrayItem", { field, index }));
+    return [];
+  });
+}
 
-  const isExpectedKind = (item: unknown): boolean =>
-    itemKind === "string" ? typeof item === "string" : item !== null && typeof item === "object";
+export function sanitizeItems<T extends object>(
+  input: Record<string, unknown>,
+  field: string,
+  warnings: string[],
+  repairs: RepairsOf<T>
+): T[] {
+  return sanitizeArrayField(input, field, warnings, isRecord, (item, path) =>
+    repairFields(item, path, warnings, repairs)
+  );
+}
 
-  for (let i = 0; i < arr.length; i++) {
-    const item = arr[i];
-    if (isExpectedKind(item)) {
-      result.push(item as T);
-    } else {
-      warnings.push(t("validation.sanitize.invalidArrayItem", { field, index: i }));
-    }
+/** Starts from the item as it is: a changed order or a lost unknown field would count as an edit. */
+function repairFields<T extends object>(
+  item: Record<string, unknown>,
+  path: string,
+  warnings: string[],
+  repairs: RepairsOf<T>
+): T {
+  const repaired = { ...item };
+  for (const field of Object.keys(repairs) as (keyof T & string)[]) {
+    const value = repairs[field](item[field], `${path}.${field}`, warnings);
+    if (value === undefined) delete repaired[field];
+    else repaired[field] = value;
   }
-
-  return result;
+  // RepairsOf<T> ensures a repaired value for each field of T
+  return repaired as T;
 }
