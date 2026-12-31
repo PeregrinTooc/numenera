@@ -117,6 +117,14 @@ export class CharactersDsl {
     await this.driver.downloadedCharacter();
   }
 
+  async goesOn(): Promise<void> {
+    await this.driver.goOn();
+  }
+
+  async expectToldOfExportAndDeletion(name: string): Promise<void> {
+    await this.driver.expectDeletionReport(name);
+  }
+
   /** Deletes a character that is not open; the list stays. */
   async deletes(name: string): Promise<void> {
     await this.asksToDelete(name);

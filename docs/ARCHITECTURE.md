@@ -560,8 +560,10 @@ page, so the open character never changes during the life of a page.**
   then tells the user. A running page only needs a reason to look: the message
   `character-deleted` on the character's tab channel makes it reload, and so it looks when it
   comes back from the back/forward cache.
-- The tab that deletes its own character has chosen the next one before that message, so it
-  has nothing to tell.
+- The tab that deletes its own character has chosen the next one before it sends that message,
+  so it has nothing to tell. It reloads at once, except after "Export, then delete": a
+  browser can still be asking whether to download the file, and a reload would cancel that.
+  A message then covers the page until the user goes on.
 
 ### Rationale
 

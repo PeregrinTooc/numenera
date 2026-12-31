@@ -4,76 +4,96 @@ import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 import { ModalBehavior } from "@/services/modalBehavior";
 
 interface DeleteCharacterModalConfig {
-  name: string;
-  onDelete: () => void;
-  onExportThenDelete: () => void;
-  onCancel: () => void;
+  testId: string;
+  title: string;
+  message: string;
+  buttons: TemplateResult;
+  /** What Escape and the backdrop do. */
+  onDismiss: () => void;
 }
 
-/** Asks before a character is deleted. Escape and the backdrop keep it, as Cancel does. */
+/** A dialog over the list, about deleting one of the characters in it. */
 export class DeleteCharacterModal extends ModalBehavior {
   constructor(private readonly config: DeleteCharacterModalConfig) {
-    super({ onConfirm: config.onDelete, onCancel: config.onCancel });
+    super({ onConfirm: config.onDismiss, onCancel: config.onDismiss });
   }
 
   protected handleKeyDown(e: KeyboardEvent): void {
     super.handleKeyDown(e);
     if (e.key === "Tab") {
-      FocusTrappingBehavior.handleTabKey(e, '[data-testid="delete-character-modal"]');
+      FocusTrappingBehavior.handleTabKey(e, `[data-testid="${this.config.testId}"]`);
     }
   }
 
   render(): TemplateResult {
+    const { testId, title, message, buttons } = this.config;
     return html`
       <div
         class="edit-modal-backdrop"
         @click=${this.handleBackdropClick}
         @keydown=${this.handleKeyDown}
-        data-testid="delete-character-modal-backdrop"
+        data-testid="${testId}-backdrop"
       >
         <div
           class="edit-modal-content choice-modal delete-character-modal"
-          data-testid="delete-character-modal"
+          data-testid=${testId}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-character-modal-title"
           aria-describedby="delete-character-modal-message"
         >
-          <h2 id="delete-character-modal-title" class="edit-modal-title">
-            ${t("characters.delete.title", { name: this.config.name })}
-          </h2>
-          <p id="delete-character-modal-message" class="choice-modal-message">
-            ${t("characters.delete.message")}
-          </p>
-          <div class="choice-modal-buttons">${this.renderButtons()}</div>
+          <h2 id="delete-character-modal-title" class="edit-modal-title">${title}</h2>
+          <p id="delete-character-modal-message" class="choice-modal-message">${message}</p>
+          <div class="choice-modal-buttons">${buttons}</div>
         </div>
       </div>
     `;
   }
+}
 
-  private renderButtons(): TemplateResult {
-    return html`
-      <button
-        class="edit-modal-button cancel"
-        data-testid="delete-confirm"
-        @click=${this.handleConfirm}
-      >
+interface DeletionAnswers {
+  onDelete: () => void;
+  onExportThenDelete: () => void;
+  onCancel: () => void;
+}
+
+/** Asks before the character is deleted. */
+export function deletionQuestion(name: string, answers: DeletionAnswers): DeleteCharacterModal {
+  const { onDelete, onExportThenDelete, onCancel } = answers;
+  return new DeleteCharacterModal({
+    testId: "delete-character-modal",
+    title: t("characters.delete.title", { name }),
+    message: t("characters.delete.message"),
+    buttons: html`
+      <button class="edit-modal-button cancel" data-testid="delete-confirm" @click=${onDelete}>
         ${t("characters.delete.confirm")}
       </button>
       <button
         class="edit-modal-button confirm"
         data-testid="delete-export"
-        @click=${this.config.onExportThenDelete}
+        @click=${onExportThenDelete}
       >
         ${t("characters.delete.exportFirst")}
       </button>
-      <button
-        class="edit-modal-button secondary"
-        data-testid="delete-cancel"
-        @click=${this.handleCancel}
-      >
+      <button class="edit-modal-button secondary" data-testid="delete-cancel" @click=${onCancel}>
         ${t("modal.edit.cancel")}
       </button>
-    `;
-  }
+    `,
+    onDismiss: onCancel,
+  });
+}
+
+/** Says that the open character was exported and deleted. */
+export function deletionReport(name: string, onContinue: () => void): DeleteCharacterModal {
+  return new DeleteCharacterModal({
+    testId: "character-deleted-modal",
+    title: t("characters.delete.exported", { name }),
+    message: t("characters.delete.waitForDownload"),
+    buttons: html`
+      <button class="edit-modal-button confirm" data-testid="deleted-continue" @click=${onContinue}>
+        ${t("characters.delete.continue")}
+      </button>
+    `,
+    onDismiss: onContinue,
+  });
 }

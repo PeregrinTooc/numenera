@@ -104,6 +104,10 @@ When("I choose to export and then delete the character", async function (this: C
   await this.characters.exportsThenDeletes();
 });
 
+When("I go on", async function (this: CustomWorld) {
+  await this.characters.goesOn();
+});
+
 When("{string} is deleted in the other tab", async function (this: CustomWorld, name: string) {
   await this.tabConflict.deletesInOtherTab(name);
 });
@@ -173,6 +177,13 @@ Then(
 Then("I am told that the character was not deleted", async function (this: CustomWorld) {
   await this.characters.expectToldNotDeleted();
 });
+
+Then(
+  "I am told that {string} was exported and deleted",
+  async function (this: CustomWorld, name: string) {
+    await this.characters.expectToldOfExportAndDeletion(name);
+  }
+);
 
 Then("I am told that {string} was deleted", async function (this: CustomWorld, name: string) {
   await this.characters.expectToldOfDeletion(name);

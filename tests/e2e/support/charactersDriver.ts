@@ -63,6 +63,8 @@ export interface CharactersDriver {
   answerDeletion(answer: "confirm" | "export" | "cancel"): Promise<void>;
   /** Waits for the download that `answerDeletion("export")` or `exportFromMenu` starts. */
   downloadedCharacter(): Promise<Record<string, unknown>>;
+  /** Leaves the character that was exported and deleted. */
+  goOn(): Promise<void>;
   failDeletions(): Promise<void>;
   /** Goes to another page in the same tab. */
   leaveApp(): Promise<void>;
@@ -71,6 +73,7 @@ export interface CharactersDriver {
   expectDeletionChoices(labels: string[]): Promise<void>;
   expectAlert(text: string): Promise<void>;
   expectDeletionNotice(name: string): Promise<void>;
+  expectDeletionReport(name: string): Promise<void>;
   expectNotListed(name: string): Promise<void>;
   expectNames(names: string[]): Promise<void>;
   expectOnlyOneMarkedOpen(name: string): Promise<void>;
@@ -163,6 +166,12 @@ export class PlaywrightCharactersDriver implements CharactersDriver {
     await expect(this.deletionQuestion).toHaveCount(0);
   }
 
+  async goOn(): Promise<void> {
+    await openingAnotherCharacter(this.page, () =>
+      this.page.getByTestId("deleted-continue").click()
+    );
+  }
+
   async failDeletions(): Promise<void> {
     this.page.on("dialog", (dialog) => {
       this.alerts.push(dialog.message());
@@ -214,6 +223,10 @@ export class PlaywrightCharactersDriver implements CharactersDriver {
 
   async expectDeletionNotice(name: string): Promise<void> {
     await expect(this.page.getByTestId("character-deleted-notice")).toContainText(name);
+  }
+
+  async expectDeletionReport(name: string): Promise<void> {
+    await expect(this.page.getByTestId("character-deleted-modal")).toContainText(name);
   }
 
   async expectNotListed(name: string): Promise<void> {

@@ -12,8 +12,8 @@ import {
   type ListedCharacter,
 } from "./CharactersModal";
 import { openCharacterId, openNextTime } from "./characterNames";
-import { DeleteCharacterModal } from "./DeleteCharacterModal";
-import { openAnotherNextTime, reloadPagesOf } from "./deletedOpenCharacter";
+import { deletionQuestion, deletionReport } from "./DeleteCharacterModal";
+import { openAnotherNextTime, reloadOtherPagesOf } from "./deletedOpenCharacter";
 import { addCharacter, deleteCharacter, listCharacters, loadLatest } from "./storedCharacters";
 
 /** Room for a dialog; closing it gives the focus back to where it came from. */
@@ -37,6 +37,20 @@ function tellExportFailed(error: unknown): void {
 
 function tellDeleteFailed(error: unknown): void {
   alertFailure(error, "Error deleting character:", "characters.delete.failed");
+}
+
+function reloadPage(): void {
+  window.location.reload();
+}
+
+/**
+ * Tell that the open character was exported and deleted. The user leaves the page when the download
+ * is safe: a browser can still be asking whether to start it, and reloading would cancel it.
+ */
+function reportDeletion(name: string): void {
+  const { container } = openContainer();
+  render(deletionReport(name, reloadPage).render(), container.getElement());
+  container.focusElement('[data-testid="deleted-continue"]');
 }
 
 /** The characters on this device: lists them, opens one of them, adds, exports or deletes one. */
@@ -84,14 +98,31 @@ export class Characters {
     await this.download(await loadLatest(character));
   }
 
-  private async delete(character: ListedCharacter): Promise<void> {
-    await deleteCharacter(character);
-    // Chosen before this page reloads, which then has nothing to tell the user. If that fails,
-    // the character is deleted all the same, and the page chooses again when it has reloaded.
+  /** Resolves to whether the character is deleted; if not, the user is told. */
+  private async delete(character: ListedCharacter): Promise<boolean> {
+    try {
+      await deleteCharacter(character);
+    } catch (error) {
+      tellDeleteFailed(error);
+      return false;
+    }
+    // Chosen before any page reloads, so that all of them find the same one. If that fails, the
+    // character is deleted all the same, and this page chooses again when it has reloaded.
     if (character.id === openCharacterId) {
       await openAnotherNextTime().catch(reportStorageWriteFailure);
     }
-    reloadPagesOf(character.id);
+    reloadOtherPagesOf(character.id);
+    return true;
+  }
+
+  private async exportThenDelete(character: ListedCharacter): Promise<boolean> {
+    try {
+      await this.export(character);
+    } catch (error) {
+      tellExportFailed(error);
+      return false;
+    }
+    return this.delete(character);
   }
 
   private async showList(): Promise<void> {
@@ -146,21 +177,32 @@ export class Characters {
     };
   }
 
-  private askToDelete(character: ListedCharacter, onAnswered: () => void): void {
+  private askToDelete(character: ListedCharacter, refreshList: () => void): void {
     const { container, close } = openContainer();
-    const answer = (action: () => Promise<void>) => (): void => {
-      close();
-      void action().then(onAnswered);
-    };
-    const deleteIt = (): Promise<void> => this.delete(character).catch(tellDeleteFailed);
+    const name = shownName(character.name);
+    let isAnswered = false;
+    // The question stays until `action` is done, so that nothing behind it can be used meanwhile.
+    const answer =
+      (action: () => Promise<boolean>, leavePage = reloadPage) =>
+      (): void => {
+        if (isAnswered) return;
+        isAnswered = true;
+        void action().then((isDeleted) => {
+          close();
+          refreshList();
+          if (isDeleted && character.id === openCharacterId) leavePage();
+        });
+      };
 
-    const modal = new DeleteCharacterModal({
-      name: shownName(character.name),
-      onDelete: answer(deleteIt),
-      onExportThenDelete: answer(() => this.export(character).then(deleteIt, tellExportFailed)),
-      onCancel: answer(() => Promise.resolve()),
+    const question = deletionQuestion(name, {
+      onDelete: answer(() => this.delete(character)),
+      onExportThenDelete: answer(
+        () => this.exportThenDelete(character),
+        () => reportDeletion(name)
+      ),
+      onCancel: answer(() => Promise.resolve(false)),
     });
-    render(modal.render(), container.getElement());
+    render(question.render(), container.getElement());
     container.focusElement('[data-testid="delete-cancel"]');
   }
 }

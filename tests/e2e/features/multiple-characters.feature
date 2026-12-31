@@ -138,6 +138,14 @@ Feature: Keeping several characters
         And I confirm deleting the character
         Then the character "Kael" should be displayed
 
+    Scenario: Exporting and deleting the open character
+        When I delete "Kael"
+        And I choose to export and then delete the character
+        Then a file named like "kael" should be downloaded
+        And I am told that "Kael" was exported and deleted
+        When I go on
+        Then the character "Mira" should be displayed
+
     Scenario: Deleting my last character leaves me a blank one
         Given I have deleted "Mira"
         When I delete "Kael"

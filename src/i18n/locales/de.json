@@ -23,7 +23,10 @@
       "confirm": "Löschen",
       "exportFirst": "Exportieren, dann löschen",
       "failed": "Der Charakter wurde nicht gelöscht: {{reason}}",
-      "inOtherTab": "„{{name}}“ wurde in einem anderen Tab gelöscht."
+      "inOtherTab": "„{{name}}“ wurde in einem anderen Tab gelöscht.",
+      "exported": "„{{name}}“ wurde exportiert und gelöscht",
+      "waitForDownload": "Fahren Sie fort, sobald der Download abgeschlossen ist.",
+      "continue": "Weiter"
     }
   },
   "settings": {

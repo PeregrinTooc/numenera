@@ -6,6 +6,7 @@ import { NEW_CHARACTER } from "@/data/mockCharacters";
 import { t } from "@/i18n/index";
 import { ModalContainer } from "@/services/modalContainer";
 import { loadDeletionMark, removeRemains } from "@/storage/storageFactory";
+import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { shownName } from "./CharactersModal";
 import { characterNames, namesOf, openNextTime } from "./characterNames";
 import { addCharacter, listCharacters } from "./storedCharacters";
@@ -16,10 +17,16 @@ const DELETED_MESSAGE = "character-deleted";
 /** In sessionStorage: the name to tell the user once the page has reloaded with another character. */
 const DELETED_NAME_KEY = "numenera-deleted-character";
 
-/** Reload every page that shows the character, this one included. */
-export function reloadPagesOf(id: string): void {
+/**
+ * Tells the messages of this page, which it hears itself, from those of others. Not a UUID: the
+ * browser offers those only on a secure origin, and without them the app has to start as well.
+ */
+const PAGE_ID = Math.random();
+
+/** Reload every other page that shows the character. */
+export function reloadOtherPagesOf(id: string): void {
   const channel = new window.BroadcastChannel(namesOf(id).tabChannel);
-  channel.postMessage({ type: DELETED_MESSAGE });
+  channel.postMessage({ type: DELETED_MESSAGE, pageId: PAGE_ID });
   channel.close();
 }
 
@@ -36,9 +43,9 @@ export async function openAnotherNextTime(): Promise<void> {
 export function leaveOnceDeleted(): Promise<boolean> {
   // Listening before looking, so that no deletion is missed in between
   const channel = new window.BroadcastChannel(characterNames.tabChannel);
-  channel.onmessage = ({ data }: { data: { type: string } }) => {
+  channel.onmessage = ({ data }: { data: { type: string; pageId: number } }) => {
     // Leaving is up to the page that loads: the reload can still save a waiting edit.
-    if (data.type === DELETED_MESSAGE) window.location.reload();
+    if (data.type === DELETED_MESSAGE && data.pageId !== PAGE_ID) window.location.reload();
   };
   window.addEventListener("pageshow", ({ persisted }) => {
     // Out of the back/forward cache, where no message arrived
@@ -52,8 +59,14 @@ async function leaveIfDeleted(): Promise<boolean> {
   if (!mark) return false;
 
   await removeRemains(characterNames);
-  await openAnotherNextTime();
-  window.sessionStorage.setItem(DELETED_NAME_KEY, mark.name);
+  try {
+    await openAnotherNextTime();
+    window.sessionStorage.setItem(DELETED_NAME_KEY, mark.name);
+  } catch (error) {
+    // Going on shows the example character, which is better than an empty page.
+    reportStorageWriteFailure(error);
+    return false;
+  }
   window.location.reload();
   return true;
 }

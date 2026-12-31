@@ -198,3 +198,69 @@ export function press(key: string, shiftKey = false): void {
     new KeyboardEvent("keydown", { key, shiftKey, bubbles: true })
   );
 }
+
+/** Counts the reloads of the page, which jsdom cannot do. */
+export function watchReloads(): () => void {
+  const reload = vi.fn();
+  vi.stubGlobal("location", { search: "", reload });
+  return reload;
+}
+
+export function blockSessionStorage(): void {
+  vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+    throw new DOMException("blocked", "SecurityError");
+  });
+}
+
+/** The rows of the list that `setupDeletions` starts with. */
+export const [KAEL, MIRA] = [0, 1];
+
+interface DeletionsFixture {
+  /** What the user was told in alerts. */
+  alerts: string[];
+  downloads: Character[];
+  loadPage: (saveOpenCharacter?: () => Promise<void>) => Promise<unknown>;
+  /** Deletes the character in this row, on a page that loads now. */
+  deleteRow: (row: number) => Promise<void>;
+  deleteOnPage: (row: number) => Promise<void>;
+}
+
+/** `setupCharacters` in a browser that has stored nothing else and where no other tab listens. */
+export function setupDeletions(): DeletionsFixture {
+  const alerts: string[] = [];
+  const downloads: Character[] = [];
+  setupCharacters();
+
+  beforeEach(async () => {
+    alerts.length = 0;
+    downloads.length = 0;
+    vi.stubGlobal("indexedDB", new IDBFactory());
+    vi.stubGlobal(
+      "BroadcastChannel",
+      class {
+        postMessage(): void {}
+        close(): void {}
+      }
+    );
+    await store({ current: named("Kael"), mira: named("Mira") });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(window, "alert").mockImplementation((message) => void alerts.push(String(message)));
+  });
+
+  const loadPage = (saveOpenCharacter?: () => Promise<void>): Promise<unknown> =>
+    loadCharactersPage(saveOpenCharacter, async (character) => void downloads.push(character));
+
+  async function deleteOnPage(row: number): Promise<void> {
+    await askToDelete(row);
+    const listedBefore = textsOf("character-row-name").length;
+    find("delete-confirm")!.click();
+    await vi.waitFor(() => expect(textsOf("character-row-name")).toHaveLength(listedBefore - 1));
+  }
+
+  async function deleteRow(row: number): Promise<void> {
+    await loadPage();
+    await deleteOnPage(row);
+  }
+  return { alerts, downloads, loadPage, deleteRow, deleteOnPage };
+}

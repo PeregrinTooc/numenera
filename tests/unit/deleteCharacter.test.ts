@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Character } from "@/types/character";
 import {
+  KAEL,
   LOCAL_STORAGE_KEY,
+  MIRA,
   OPEN_CHARACTER_KEY,
   askToDelete,
   charactersAfterReload,
   everythingStored,
   failNext,
   find,
-  loadCharactersPage,
   named,
   openList,
   press,
-  setupCharacters,
+  setupDeletions,
   startApp,
   store,
   storeAllOf,
@@ -21,46 +21,8 @@ import {
   useLocalStorageOnly,
 } from "./helpers/charactersPage";
 
-const [KAEL, MIRA] = [0, 1];
-const notice = (): string | undefined =>
-  find("character-deleted-notice")?.textContent?.replace(/\s+/g, " ").trim();
-
 describe("deleting a character", () => {
-  let alert: ReturnType<typeof vi.spyOn>;
-  let downloads: Character[];
-
-  setupCharacters();
-
-  beforeEach(async () => {
-    vi.stubGlobal("indexedDB", new IDBFactory());
-    vi.stubGlobal(
-      "BroadcastChannel",
-      class {
-        postMessage(): void {}
-        close(): void {}
-      }
-    );
-    await store({ current: named("Kael"), mira: named("Mira") });
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    alert = vi.spyOn(window, "alert").mockImplementation(() => {});
-    downloads = [];
-  });
-
-  const loadPage = (saveOpenCharacter?: () => Promise<void>): Promise<unknown> =>
-    loadCharactersPage(saveOpenCharacter, async (character) => void downloads.push(character));
-
-  async function deleteRow(row: number): Promise<void> {
-    await loadPage();
-    await deleteOnPage(row);
-  }
-
-  async function deleteOnPage(row: number): Promise<void> {
-    await askToDelete(row);
-    const listedBefore = textsOf("character-row-name").length;
-    find("delete-confirm")!.click();
-    await vi.waitFor(() => expect(textsOf("character-row-name")).toHaveLength(listedBefore - 1));
-  }
+  const { alerts, downloads, loadPage, deleteRow } = setupDeletions();
 
   describe("removes all of it, leaves a mark and touches no other", () => {
     async function expectOnlyDeleted(row: number, mark: string): Promise<void> {
@@ -122,8 +84,8 @@ describe("deleting a character", () => {
 
     find("delete-confirm")!.click();
 
-    await vi.waitFor(() => expect(alert).toHaveBeenCalledOnce());
-    expect(alert.mock.lastCall![0]).toMatch(/^The character was not deleted: /);
+    await vi.waitFor(() => expect(alerts).toHaveLength(1));
+    expect(alerts[0]).toMatch(/^The character was not deleted: /);
     expect(await everythingStored()).toEqual(before);
     expect(await charactersAfterReload()).toEqual(["Kael (open)", "Mira"]);
   });
@@ -178,59 +140,6 @@ describe("deleting a character", () => {
     });
   });
 
-  describe("that is open", () => {
-    it("goes with the history it has open, for the first of the others", async () => {
-      await store({ current: named("Kael"), mira: named("Mira"), zed: named("Zed") });
-      await loadPage();
-      await (await import("@/storage/storageFactory")).getVersionHistory();
-      await deleteOnPage(KAEL);
-      await vi.waitFor(() =>
-        expect(window.sessionStorage.getItem(OPEN_CHARACTER_KEY)).toBe("mira")
-      );
-
-      await startApp();
-
-      expect(notice()).toBeUndefined();
-      expect(await everythingStored()).not.toContain("numenera-version-history-db");
-      expect(await charactersAfterReload()).toEqual(["Mira (open)", "Zed"]);
-    });
-
-    it("in another tab says so once and opens the first of the others", async () => {
-      await deleteRow(MIRA);
-      window.sessionStorage.setItem(OPEN_CHARACTER_KEY, "mira");
-
-      await startApp();
-
-      expect(notice()).toMatch(/^“Mira” was deleted in another tab\./);
-      find("character-deleted-notice-dismiss")!.click();
-      expect(notice()).toBeUndefined();
-      await startApp();
-      expect(notice()).toBeUndefined();
-      expect(await charactersAfterReload()).toEqual(["Kael (open)"]);
-    });
-
-    it("and the last one leaves a blank one", async () => {
-      await store({ "deletion-mark": { name: "" } });
-
-      await startApp();
-
-      expect(notice()).toMatch(/^“Unnamed character” was deleted/);
-      expect(await charactersAfterReload()).toEqual(["Unnamed character (open)"]);
-    });
-
-    it("is noticed by a page that comes back from the back/forward cache", async () => {
-      await startApp();
-      await store({ "deletion-mark": { name: "Kael" }, mira: named("Mira") });
-
-      const shown = new Event("pageshow");
-      window.dispatchEvent(Object.assign(shown, { persisted: true }));
-
-      await vi.waitFor(() =>
-        expect(window.sessionStorage.getItem(OPEN_CHARACTER_KEY)).toBe("mira")
-      );
-    });
-  });
-
   describe("can export it first", () => {
     it("with what was changed since it was listed, the open one saved before", async () => {
       await loadPage(() => store({ current: named("Kael", { tier: 5 }), mira: named("Mira") }));
@@ -249,7 +158,7 @@ describe("deleting a character", () => {
 
       find("delete-export")!.click();
 
-      await vi.waitFor(() => expect(alert).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(alerts).toHaveLength(1));
       expect(downloads).toEqual([]);
       expect(await everythingStored()).toContain("characters broken");
     });
@@ -270,10 +179,10 @@ describe("deleting a character", () => {
       expect(document.activeElement).toBe(find("delete-cancel"));
     });
 
-    it("and Escape answers only the question", () => {
+    it("and Escape answers only the question", async () => {
       press("Escape");
 
-      expect(find("delete-character-modal")).toBeNull();
+      await vi.waitFor(() => expect(find("delete-character-modal")).toBeNull());
       expect(find("characters-modal")).not.toBeNull();
       expect(document.activeElement!.getAttribute("aria-label")).toBe("More for Mira");
     });

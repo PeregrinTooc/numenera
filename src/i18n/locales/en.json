@@ -23,7 +23,10 @@
       "confirm": "Delete",
       "exportFirst": "Export, then delete",
       "failed": "The character was not deleted: {{reason}}",
-      "inOtherTab": "“{{name}}” was deleted in another tab."
+      "inOtherTab": "“{{name}}” was deleted in another tab.",
+      "exported": "“{{name}}” was exported and deleted",
+      "waitForDownload": "Continue once the download has finished.",
+      "continue": "Continue"
     }
   },
   "settings": {
