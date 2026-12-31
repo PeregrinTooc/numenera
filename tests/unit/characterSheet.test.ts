@@ -60,7 +60,6 @@ describe("CharacterSheet - Version History Integration", () => {
     characterSheet = new CharacterSheet(
       mockCharacter,
       new ManualClock(),
-      vi.fn(), // onImport
       vi.fn(), // onExport
       vi.fn(), // edit
       vi.fn(), // onQuickExport
@@ -115,7 +114,6 @@ describe("CharacterSheet - Version History Integration", () => {
       const sheet = new CharacterSheet(
         mockCharacter,
         new ManualClock(),
-        vi.fn(),
         vi.fn(),
         vi.fn(),
         vi.fn(),

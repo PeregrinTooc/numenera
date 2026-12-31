@@ -43,7 +43,6 @@ export class CharacterSheet {
   constructor(
     private character: Character,
     clock: Clock,
-    private onImport: () => void,
     private onExport: () => void,
     private edit: EditCharacter,
     private onQuickExport?: () => void,
@@ -61,7 +60,6 @@ export class CharacterSheet {
     );
     // Create stateful components once to preserve their state across re-renders
     this.header = new Header(
-      this.onImport,
       this.onExport,
       this.onQuickExport,
       this.onSaveAs,

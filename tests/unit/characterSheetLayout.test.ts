@@ -38,7 +38,6 @@ describe("CharacterSheet layout persistence", () => {
       () => {},
       () => {},
       () => {},
-      () => {},
       () => {}
     );
 

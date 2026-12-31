@@ -106,15 +106,9 @@ function openSheet(character: Character): HTMLElement {
   const container = document.createElement("div");
   document.body.replaceChildren(container);
   const nothing = vi.fn();
-  new CharacterSheet(
-    character,
-    new ManualClock(),
-    nothing,
-    nothing,
-    nothing,
-    nothing,
-    nothing
-  ).mount(container);
+  new CharacterSheet(character, new ManualClock(), nothing, nothing, nothing, nothing).mount(
+    container
+  );
   return container;
 }
 

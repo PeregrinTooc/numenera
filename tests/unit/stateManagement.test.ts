@@ -235,13 +235,7 @@ describe("State Management Components", () => {
   describe("CharacterSheet Component", () => {
     it("should render all major sections", () => {
       const onFieldUpdate = vi.fn();
-      const sheet = new CharacterSheet(
-        mockCharacter,
-        new ManualClock(),
-        vi.fn(),
-        vi.fn(),
-        onFieldUpdate
-      );
+      const sheet = new CharacterSheet(mockCharacter, new ManualClock(), vi.fn(), onFieldUpdate);
       sheet.mount(container);
 
       const basicInfo = container.querySelector('[data-testid="basic-info"]');
