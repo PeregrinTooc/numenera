@@ -15,7 +15,16 @@
     "openNow": "Geöffnet",
     "new": "Neuer Charakter",
     "addExample": "Beispiel hinzufügen",
-    "readFailed": "Die Charaktere konnten nicht gelesen werden: {{reason}}"
+    "readFailed": "Die Charaktere konnten nicht gelesen werden: {{reason}}",
+    "menu": "Mehr zu {{name}}",
+    "delete": {
+      "title": "„{{name}}“ löschen?",
+      "message": "Der Charakter und sein Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Löschen",
+      "exportFirst": "Exportieren, dann löschen",
+      "failed": "Der Charakter wurde nicht gelöscht: {{reason}}",
+      "inOtherTab": "„{{name}}“ wurde in einem anderen Tab gelöscht."
+    }
   },
   "settings": {
     "title": "Einstellungen",

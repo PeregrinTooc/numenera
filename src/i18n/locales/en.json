@@ -15,7 +15,16 @@
     "openNow": "Open now",
     "new": "New character",
     "addExample": "Add example",
-    "readFailed": "Failed to read the characters: {{reason}}"
+    "readFailed": "Failed to read the characters: {{reason}}",
+    "menu": "More for {{name}}",
+    "delete": {
+      "title": "Delete “{{name}}”?",
+      "message": "The character and its history will be deleted. This cannot be undone.",
+      "confirm": "Delete",
+      "exportFirst": "Export, then delete",
+      "failed": "The character was not deleted: {{reason}}",
+      "inOtherTab": "“{{name}}” was deleted in another tab."
+    }
   },
   "settings": {
     "title": "Settings",

@@ -75,7 +75,10 @@ export function createAppContext(): AppContext {
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },
   };
   // From here on it answers the window event that asks for the list
-  new Characters(() => saveLatestCharacter(ctx));
+  new Characters(
+    () => saveLatestCharacter(ctx),
+    (character) => ctx.exportManager.downloadFile(character)
+  );
   return ctx;
 }
 

@@ -6,6 +6,11 @@ import {
   openingAnotherCharacter,
   waitForInitialVersionSaved,
 } from "./app-ready.js";
+import {
+  recordSavesAsTheBrowserWould,
+  savedFile,
+  type ExportedCharacterFile,
+} from "./exportCapture.js";
 import { BASE_URL } from "./serverUrl.js";
 
 // Spelled out instead of imported from the app: data it stored before must stay readable, so a
@@ -48,16 +53,33 @@ export interface CharactersDriver {
   openApp(): Promise<void>;
   /** Opens the app in a new tab, which knows only what the device remembers. */
   reopenApp(): Promise<void>;
+  /** Opens the list unless it is open. */
   openList(): Promise<void>;
   openCharacter(name: string): Promise<void>;
   /** Clicks the character without waiting for it to open. */
   tryToOpenCharacter(name: string): Promise<void>;
+  exportFromMenu(name: string): Promise<void>;
+  askToDelete(name: string): Promise<void>;
+  answerDeletion(answer: "confirm" | "export" | "cancel"): Promise<void>;
+  /** Waits for the download that `answerDeletion("export")` or `exportFromMenu` starts. */
+  downloadedCharacter(): Promise<Record<string, unknown>>;
+  failDeletions(): Promise<void>;
+  /** Goes to another page in the same tab. */
+  leaveApp(): Promise<void>;
+  goBackToApp(): Promise<void>;
+  hideOtherTabs(): Promise<void>;
+  expectDeletionChoices(labels: string[]): Promise<void>;
+  expectAlert(text: string): Promise<void>;
+  expectDeletionNotice(name: string): Promise<void>;
+  expectNotListed(name: string): Promise<void>;
   expectNames(names: string[]): Promise<void>;
   expectOnlyOneMarkedOpen(name: string): Promise<void>;
   expectDescribed(name: string, description: string): Promise<void>;
 }
 
 export class PlaywrightCharactersDriver implements CharactersDriver {
+  private readonly alerts: string[] = [];
+
   constructor(private page: Page) {}
 
   async replaceEverything(characters: StoredCharacter[]): Promise<void> {
@@ -104,6 +126,7 @@ export class PlaywrightCharactersDriver implements CharactersDriver {
   }
 
   async openList(): Promise<void> {
+    if (await this.list.isVisible()) return;
     await openCharactersList(this.page);
   }
 
@@ -113,6 +136,88 @@ export class PlaywrightCharactersDriver implements CharactersDriver {
 
   async tryToOpenCharacter(name: string): Promise<void> {
     await this.row(name).getByTestId("character-open").click();
+  }
+
+  private get deletionQuestion(): Locator {
+    return this.page.getByTestId("delete-character-modal");
+  }
+
+  private async chooseFromMenu(name: string, itemTestId: string): Promise<void> {
+    await this.row(name).getByTestId("character-menu").click();
+    await this.row(name).getByTestId(itemTestId).click();
+  }
+
+  async exportFromMenu(name: string): Promise<void> {
+    await recordSavesAsTheBrowserWould(this.page);
+    await this.chooseFromMenu(name, "character-export");
+  }
+
+  async askToDelete(name: string): Promise<void> {
+    await this.chooseFromMenu(name, "character-delete");
+    await expect(this.deletionQuestion).toBeVisible();
+  }
+
+  async answerDeletion(answer: "confirm" | "export" | "cancel"): Promise<void> {
+    await recordSavesAsTheBrowserWould(this.page);
+    await this.deletionQuestion.getByTestId(`delete-${answer}`).click();
+    await expect(this.deletionQuestion).toHaveCount(0);
+  }
+
+  async failDeletions(): Promise<void> {
+    this.page.on("dialog", (dialog) => {
+      this.alerts.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await this.page.evaluate(() => {
+      const original = window.IDBObjectStore.prototype.delete;
+      window.IDBObjectStore.prototype.delete = function (key) {
+        if (this.name === "characters") throw new DOMException("simulated failure", "UnknownError");
+        return original.call(this, key);
+      };
+    });
+  }
+
+  async leaveApp(): Promise<void> {
+    await this.page.goto(PAGE_WITHOUT_APP);
+  }
+
+  async goBackToApp(): Promise<void> {
+    await this.page.goBack();
+  }
+
+  // Playwright keeps every page visible, whichever tab is in front.
+  async hideOtherTabs(): Promise<void> {
+    const others = this.page
+      .context()
+      .pages()
+      .filter((page) => page !== this.page);
+    for (const other of others) {
+      await other.evaluate(() => {
+        Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+        document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+      });
+    }
+  }
+
+  async downloadedCharacter(): Promise<Record<string, unknown>> {
+    const { data } = await savedFile(this.page);
+    return (JSON.parse(data) as ExportedCharacterFile).character;
+  }
+
+  async expectDeletionChoices(labels: string[]): Promise<void> {
+    await expect(this.deletionQuestion.getByRole("button")).toHaveText(labels);
+  }
+
+  async expectAlert(text: string): Promise<void> {
+    await expect.poll(() => this.alerts).toEqual([expect.stringContaining(text)]);
+  }
+
+  async expectDeletionNotice(name: string): Promise<void> {
+    await expect(this.page.getByTestId("character-deleted-notice")).toContainText(name);
+  }
+
+  async expectNotListed(name: string): Promise<void> {
+    await expect(this.row(name)).toHaveCount(0);
   }
 
   async expectNames(names: string[]): Promise<void> {

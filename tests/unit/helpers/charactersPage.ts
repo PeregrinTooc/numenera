@@ -1,8 +1,12 @@
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import type { Characters } from "@/characters/Characters";
-import { openDatabase, transactionDone } from "@/storage/idb";
+import { openDatabase, runRequest, transactionDone } from "@/storage/idb";
 import type { Character } from "@/types/character";
 import { createTestCharacter } from "../../factories/character";
+import { createMockHandle } from "./exportManagerFixture";
+
+export const LOCAL_STORAGE_KEY = "numenera-character-state";
+export const OPEN_CHARACTER_KEY = "numenera-open-character";
 
 /** Leaves nothing but `records` in the character database. */
 export async function store(records: Record<string, unknown>): Promise<void> {
@@ -20,6 +24,36 @@ export async function store(records: Record<string, unknown>): Promise<void> {
   db.close();
 }
 
+const readKeys = (db: IDBDatabase, storeName: string): Promise<unknown[]> =>
+  runRequest(
+    db,
+    storeName,
+    "readonly",
+    (objectStore) => objectStore.getAllKeys(),
+    () => new Error(`Failed to read ${storeName}`)
+  );
+
+/** Every key under which something is stored for a character; a version history counts as one. */
+export async function everythingStored(): Promise<string[]> {
+  const found = Object.keys(localStorage).filter(
+    (key) => !["i18nextLng", OPEN_CHARACTER_KEY].includes(key)
+  );
+  for (const { name, version } of await indexedDB.databases()) {
+    const db = await openDatabase(
+      name!,
+      version!,
+      () => {},
+      (cause) => cause
+    );
+    for (const storeName of db.objectStoreNames) {
+      if (storeName === "versions") found.push(name!);
+      else found.push(...(await readKeys(db, storeName)).map((key) => `${storeName} ${key}`));
+    }
+    db.close();
+  }
+  return found.sort();
+}
+
 export const named = (name: string, details: Partial<Character> = {}): Character =>
   createTestCharacter({ name, ...details });
 
@@ -32,10 +66,12 @@ export function textsOf(testId: string, within = "body"): string[] {
   return Array.from(elements, (element) => element.textContent!.trim());
 }
 
-/** A page gone no longer answers when the list is asked for. */
+/** A page gone no longer answers when the list is asked for or a page is shown again. */
 function leavePage(): void {
   vi.mocked(window.addEventListener).mock.calls.forEach((listener) => {
-    if (listener[0] === "characters-requested") window.removeEventListener(...listener);
+    if (["characters-requested", "pageshow"].includes(listener[0])) {
+      window.removeEventListener(...listener);
+    }
   });
 }
 
@@ -58,13 +94,27 @@ export function setupCharacters(): void {
 
 /** A page that loads now, on the character this tab last opened. */
 export async function loadCharactersPage(
-  saveOpenCharacter: () => Promise<void> = async () => {}
+  saveOpenCharacter: () => Promise<void> = async () => {},
+  download: (character: Character) => Promise<void> = async () => {}
 ): Promise<Characters> {
   leavePage();
   vi.resetModules();
   await (await import("@/i18n/index")).initI18n();
   const page = await import("@/characters/Characters");
-  return new page.Characters(saveOpenCharacter);
+  return new page.Characters(saveOpenCharacter, download);
+}
+
+/** What the app does when it starts: a page that leaves a deleted character loads again. */
+export async function startApp(): Promise<void> {
+  document.body.innerHTML = "";
+  let page: typeof import("@/characters/deletedOpenCharacter");
+  do {
+    leavePage();
+    vi.resetModules();
+    await (await import("@/i18n/index")).initI18n();
+    page = await import("@/characters/deletedOpenCharacter");
+  } while (await page.leaveOnceDeleted());
+  page.tellOfDeletion();
 }
 
 export function askForList(): void {
@@ -88,4 +138,63 @@ export async function charactersAfterReload(): Promise<string[]> {
   const names = await listed();
   const [open] = textsOf("character-row-name", '[aria-current="true"]');
   return names.map((name) => (name === open ? `${name} (open)` : name));
+}
+
+/** Asks to delete the character in this row of the list, which gets opened. */
+export async function askToDelete(row: number): Promise<void> {
+  await openList();
+  document.querySelectorAll<HTMLElement>('[data-testid="character-menu"]')[row].click();
+  find("character-delete")!.click();
+}
+
+type Storage = typeof import("@/storage/storageFactory");
+
+/** The app's storage as a tab that has the character `id` open uses it. */
+export async function tabOn(id: string): Promise<Storage> {
+  window.sessionStorage.setItem(OPEN_CHARACTER_KEY, id);
+  vi.resetModules();
+  return import("@/storage/storageFactory");
+}
+
+/** Gives the character `id` everything the app can keep for it. */
+export async function storeAllOf(id: string): Promise<void> {
+  const { saveCorruptedCharacterBackup, getVersionHistory } = await tabOn(id);
+  await saveCorruptedCharacterBackup("garbled");
+  const history = await getVersionHistory();
+  await history.saveVersion(named(id), "Edited", 1);
+  history.close();
+  await (await import("@/storage/fileHandleStore")).persistFileHandle(createMockHandle());
+}
+
+/** Kael and Mira in a browser that has IndexedDB but cannot open anything in it. */
+export function useLocalStorageOnly(): void {
+  vi.stubGlobal("indexedDB", {
+    databases: async () => [],
+    open: () => ({
+      set onerror(report: () => void) {
+        void Promise.resolve().then(report);
+      },
+    }),
+  });
+  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(named("Kael")));
+  localStorage.setItem(`${LOCAL_STORAGE_KEY}:mira`, JSON.stringify(named("Mira")));
+}
+
+/** Aborts the transaction of the next such request, as a browser does on a full storage. */
+export function failNext(method: "put" | "delete"): void {
+  const original = IDBObjectStore.prototype[method] as (...args: unknown[]) => IDBRequest;
+  vi.spyOn(IDBObjectStore.prototype, method).mockImplementationOnce(function (
+    this: IDBObjectStore,
+    ...args: unknown[]
+  ) {
+    const request = original.apply(this, args);
+    this.transaction.abort();
+    return request;
+  });
+}
+
+export function press(key: string, shiftKey = false): void {
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent("keydown", { key, shiftKey, bubbles: true })
+  );
 }
