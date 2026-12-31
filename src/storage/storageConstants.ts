@@ -14,8 +14,6 @@ import { characterNames } from "@/characters/characterNames";
  * - Import attempts to sanitize data to current schema
  * - Missing fields get defaults, invalid types get corrected
  * - Warnings are shown for any corrections made
- *
- * See ARCHITECTURE.md for migration guidelines when adding breaking changes.
  */
 export const SCHEMA_VERSION = "1.0.0";
 

@@ -1,224 +1,48 @@
-# Architecture Decisions
+# Architecture
 
-This document explains key architectural decisions made for the Numenera Character Sheet project.
+How the app is designed, and why where the reason is known. The rules that new
+designs follow are in [rules/architecture.md](./rules/architecture.md).
 
 ## Table of Contents
 
-1. [Component Template Co-location](#1-component-template-co-location)
-2. [Class-Based Components vs Lit Element](#2-class-based-components-vs-lit-element)
-3. [Component Organization Strategy](#3-component-organization-strategy)
-4. [Modal System Architecture](#4-modal-system-architecture)
-5. [Container & Collection Patterns](#5-container--collection-patterns)
-6. [One Character Store](#6-one-character-store)
-7. [Several Characters](#7-several-characters)
+- [Components](#components)
+- [Application and Sheet Structure](#application-and-sheet-structure)
+- [Modals](#modals)
+- [Collections](#collections)
+- [Character State](#character-state)
+- [Storage](#storage)
+- [Version History](#version-history)
+- [Several Tabs](#several-tabs)
+- [Several Characters](#several-characters)
 
 ---
 
-## 1. Component Template Co-location
+## Components
 
-### Decision
+**Each component is a plain TypeScript class whose `render()` returns a
+`lit-html` template.** A component's markup and logic sit together, as a change
+usually touches both. TypeScript checks the expressions in a template, not its
+markup.
 
-**Templates (HTML) are co-located with component logic (TypeScript) using lit-html tagged template literals.**
+Rejected:
 
-```typescript
-// Example: src/components/StatPool.ts
-export class StatPool {
-  render(): TemplateResult {
-    return html`
-      <div class="stat-pool">
-        <h3>${this.name}</h3>
-        <div>Pool: ${this.pool}</div>
-      </div>
-    `;
-  }
-}
-```
-
-### Rationale
-
-1. **Industry Standard Pattern**
-   - React pioneered this with JSX (2013), now the dominant pattern
-   - Vue Single File Components co-locate template/script/style
-   - Svelte components keep everything together
-   - Angular recommends inline templates for small components
-   - **Our choice (lit-html) is designed for this pattern**
-
-2. **Component Cohesion Over File Type Separation**
-   - Modern view: "Separation of concerns" = separating by **component**, not file type
-   - A Button component should contain all Button-related code in one place
-   - Changes to a component typically require modifying both template and logic together
-
-3. **Type Safety & IDE Support**
-   - lit-html templates are **type-checked by TypeScript**
-   - Full IDE support: autocomplete, refactoring, error highlighting
-   - Template variables are validated at compile time
-
-4. **Excellent Tooling**
-   - IDEs (VSCode, WebStorm) provide syntax highlighting for lit-html
-   - Prettier formats templates
-   - ESLint can lint template expressions
-   - Works seamlessly with AI coding assistants
-
-5. **Simplicity**
-   - No template interpolation logic needed
-   - No build-time template compilation
-   - Direct mapping between code and output
-
-### Alternatives Considered
-
-#### A. External HTML Files with String Imports
-
-```typescript
-import templateHtml from "./StatPool.html?raw";
-// Would need custom interpolation logic
-```
-
-**Rejected because:**
-
-- Lose lit-html features (conditionals, loops, event handlers)
-- Need custom interpolation system
-- No type safety for template variables
-- Goes against framework design
-- More complex with no real benefit
-
-#### B. Lit Element Web Components
-
-```typescript
-@customElement("stat-pool")
-export class StatPool extends LitElement {
-  @property() name: string;
-  render() {
-    return html`...`;
-  }
-}
-```
-
-**Rejected because:**
-
-- Shadow DOM encapsulation broke E2E tests
-- Web component registration timing issues
-- Over-engineering for internal components
-- Added complexity without clear benefits
-- **Tested and reverted** (see Git history for details)
-
-#### C. JSX/TSX (React-style)
-
-```tsx
-export class StatPool {
-  render() {
-    return <div className="stat-pool">{this.name}</div>;
-  }
-}
-```
-
-**Rejected because:**
-
-- Would require switching to React/Preact
-- Major paradigm shift from current lit-html
-- Unnecessary dependency change
-- Not worth the migration effort
-
-### Conclusion
-
-Template co-location with lit-html is the right choice because:
-
-- ✅ Aligns with modern best practices
-- ✅ Leverages TypeScript type system
-- ✅ Excellent tooling support
-- ✅ Simple and maintainable
-- ✅ Works with the framework, not against it
+- **Lit Element web components**, which were tried and reverted: shadow DOM broke
+  the E2E tests, and the timing of element registration left the page blank.
+  Custom elements suit libraries shared between frameworks; the components of
+  one app gain nothing from them.
+- **HTML files imported as strings**: they lose `lit-html`'s conditions, loops
+  and event binding, and need an interpolation of their own.
+- **JSX**: it would mean moving to React or Preact for no gain.
 
 ---
 
-## 2. Class-Based Components vs Lit Element
+## Application and Sheet Structure
 
-### Decision
-
-**Use plain TypeScript classes with lit-html templates, NOT Lit Element web components.**
-
-```typescript
-// Our approach: Plain class with render() method
-export class StatPool {
-  constructor(
-    private name: string,
-    private pool: number
-  ) {}
-
-  render(): TemplateResult {
-    return html`<div>...</div>`;
-  }
-}
-```
-
-### Rationale
-
-1. **Simplicity**
-   - Just classes with `render()` methods
-   - No decorators, no lifecycle hooks (unless needed)
-   - Easy to understand and test
-
-2. **Flexibility**
-   - Not locked into web component lifecycle
-   - Can compose components however we want
-   - No shadow DOM complications
-
-3. **Testing**
-   - E2E tests can directly access elements
-   - No shadow root penetration needed
-   - Simpler test setup
-
-4. **Performance**
-   - No custom element registration overhead
-   - Immediate rendering (no web component connectedCallback delay)
-   - Lighter runtime
-
-5. **Pragmatic**
-   - Web components are great for **library authors** (cross-framework components)
-   - For **application code**, simpler is better
-   - Don't need custom element features
-
-### Alternatives Considered
-
-#### A. Lit Element Web Components
-
-```typescript
-@customElement("stat-pool")
-export class StatPool extends LitElement {
-  @property() name: string;
-  static styles = css`...`;
-  render() {
-    return html`...`;
-  }
-}
-```
-
-**Actually tried this (see Git history), then reverted because:**
-
-- ❌ E2E tests failed (shadow DOM encapsulation issues)
-- ❌ Page rendered blank (registration timing problems)
-- ❌ Added complexity without clear benefits
-- ❌ Fighting framework instead of working with it
-- ❌ Over-engineered for our use case
-
-Key learning: Web components are for **reusable library components**, not **internal app components**.
-
-### Conclusion
-
-Plain classes + lit-html is better than Lit Element because:
-
-- ✅ Simpler architecture
-- ✅ Tests work reliably
-- ✅ No unnecessary abstraction
-- ✅ Easier to maintain
-- ✅ Sufficient for our needs
-
----
-
-## 3. Component Organization Strategy
-
-### Decision
-
-**Hierarchical component structure with clear separation of concerns.**
+`src/` is divided mostly by kind of code (`app/`, `components/`, `services/`,
+`storage/`, `utils/`, `types/`). `characters/` is divided by subject: which
+character is open, and the list of [several characters](#several-characters).
+Folders per feature were otherwise rejected as more structure than the app calls
+for.
 
 ### Application Bootstrap (`src/app/`)
 
@@ -226,13 +50,13 @@ Plain classes + lit-html is better than Lit Element because:
 character store, `VersionState`, services, navigator, banner, compare view) and
 wires the modules together. The modules take the context as a parameter and never
 import `main.ts`; rendering and version navigation call each other through
-`ctx.actions`, so there is no import cycle.
+`ctx.actions`, so that neither imports the other.
 
 | Module                     | Responsibility                                                         |
 | -------------------------- | ---------------------------------------------------------------------- |
 | `appContext.ts`            | `AppContext` / `AppActions` types and `createAppContext()`             |
 | `bootstrap.ts`             | Boot sequence on `DOMContentLoaded`                                    |
-| `characterStore.ts`        | Owns the character on screen (see [section 6](#6-one-character-store)) |
+| `characterStore.ts`        | Owns the character on screen (see [Character State](#character-state)) |
 | `renderCharacterSheet.ts`  | Shows a character on the sheet, which it creates on first use          |
 | `recordEdit.ts`            | Reports every edit to history and auto-save                            |
 | `conflictDetection.ts`     | Sets up multi-tab conflict detection: unrecorded edits can conflict    |
@@ -246,21 +70,22 @@ import `main.ts`; rendering and version navigation call each other through
 | `appEvents.ts`             | What follows an edit or a replay in the character store                |
 | `saveFeedback.ts`          | Save indicator updates and storage-write-failure display               |
 | `testHooks.ts`             | `window.__test*` E2E hooks and the `Window` type declarations          |
+| `bodyContainer.ts`         | The elements under `<body>` that banners and notices render into       |
+| `unreadableCharacter.ts`   | Keeps a copy of stored data that cannot be read and asks what to do    |
+| `updatePrompt.ts`          | Registers the service worker and offers a newer version                |
 
 ### Component Hierarchy
 
 ```
 Character sheet
-├── Header: sheet-wide actions (files, settings)
+├── Header: sheet-wide actions (files, characters, settings)
 ├── Sections, arranged and reordered by the user
 │   ├── Field sections: single values edited in place
 │   │   └── Fields (a value, a pool, a track, free text)
 │   └── Collection sections: lists the user adds to and reorders
 │       └── Cards: one entry each, edited in a card editor
-└── Overlays: modals, version navigation, comparison view
+└── Overlays: modals, version navigation, comparison view, banners and notices
 ```
-
-### Component Types
 
 1. **Fields** render one value of the character (a stat pool, a damage track,
    free text), edit it in place and report each change upward.
@@ -270,159 +95,55 @@ Character sheet
    The user arranges sections in the sheet's layout.
 4. **The sheet** composes the header and the sections and owns their layout and
    the dragging of whole sections.
-5. **Overlays** (modals, version navigation, comparison view) sit above the
-   sheet and are driven by the app layer.
+5. **Overlays** sit above the sheet, outside its template.
 6. **Behaviours** (`components/helpers/`) hold logic several components share,
    such as card editing, collection reordering and section dragging.
 
-### Benefits of This Structure
-
-1. **Single responsibility**: each kind of component has one job, so a change to
-   how cards are edited touches the card editing behaviour, not every collection.
-2. **Reuse**: all collections share one section, reordering and editing
-   implementation; a new collection is a new card type.
-3. **Testability**: components are plain classes rendering `lit-html`
-   templates, unit-tested in jsdom; E2E scenarios cover the composed sheet.
-
-### Alternatives Considered
-
-#### A. Monolithic main.ts (Original Approach)
-
-- All HTML templates in one 365-line file
-- **Rejected**: Hard to maintain, poor organization
-
-#### B. Flat Component Structure
-
-- All components at same level (no hierarchy)
-- **Rejected**: Harder to understand relationships, no clear composition pattern
-
-#### C. Feature-Based Folders
-
-```
-src/
-├── stats/
-│   ├── Stats.ts
-│   └── StatPool.ts
-├── items/
-│   ├── Cyphers.ts
-│   └── CypherItem.ts
-```
-
-- **Rejected**: Unnecessary complexity for current size, prefer simplicity
-
-### Refactoring Impact
-
-**Before refactoring:**
-
-- `main.ts`: 365 lines
-- All logic and templates in one file
-- Hard to navigate and maintain
-
-**After refactoring:**
-
-- `main.ts`: 48 lines (87% reduction!)
-- 13 focused component files
-- Clear separation of concerns
-- Same functionality, better organization
-
-### Conclusion
-
-Hierarchical component organization provides:
-
-- ✅ Clear structure and relationships
-- ✅ High reusability
-- ✅ Easy maintenance
-- ✅ Good scalability
-- ✅ Excellent code quality
+Each kind has one job, so a change to how cards are edited touches the card
+editing behaviour and not every collection, and a new collection is a new card
+type.
 
 ---
 
----
+## Modals
 
-## 4. Modal System Architecture
+**Modals share their behaviour in small pieces that each one picks from**, so
+that they act alike and a fix is made once.
 
-### Decision
-
-**Shared modal behavior for confirming, cancelling, keyboard shortcuts and focus trapping, in small pieces a modal picks from.**
-
-```typescript
-// Base class: confirm, cancel, backdrop click, Escape
-export class ModalBehavior {
-  protected handleConfirm(): void;
-  protected handleCancel(): void;
-  protected handleBackdropClick(e: Event): void;
-  protected handleKeyDown(e: KeyboardEvent): void;
-}
-
-// Keeps Tab and Shift+Tab inside the modal the selector finds
-export class FocusTrappingBehavior {
-  static handleTabKey(e: KeyboardEvent, modalSelector: string): void;
-}
-
-// The cancel and confirm icon buttons
-export function renderModalButtons(config: {
-  onConfirm: () => void;
-  onCancel: () => void;
-  confirmDisabled?: boolean;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  confirmTestId?: string;
-  cancelTestId?: string;
-}): TemplateResult;
-
-// The element in document.body that a modal is rendered into
-export class ModalContainer {
-  getElement(): HTMLElement;
-  remove(): void;
-  focusElement(selector: string, select?: boolean): void;
-}
-```
-
-### Rationale
-
-1. **Consistent user experience**: every modal that extends `ModalBehavior` treats
-   Escape and a click on the backdrop as cancelling, and keeps Tab inside.
-2. **Maintainability**: a fix to this behavior is made once.
-3. **Reusability**: a new modal supplies its content and says what confirming and
-   cancelling mean.
-
-### Components Using Modal System
+| Piece                   | Responsibility                                             |
+| ----------------------- | ---------------------------------------------------------- |
+| `ModalBehavior`         | Base class: confirm, cancel, click on the backdrop, Escape |
+| `FocusTrappingBehavior` | Keeps Tab and Shift+Tab inside the modal                   |
+| `renderModalButtons()`  | The cancel and confirm icon buttons                        |
+| `ModalContainer`        | The element under `<body>` that a modal is rendered into   |
 
 These extend `ModalBehavior` and use `FocusTrappingBehavior`:
 
-| Component                  | Purpose                                                 | Buttons                | Opened by                                     |
-| -------------------------- | ------------------------------------------------------- | ---------------------- | --------------------------------------------- |
-| `EditFieldModal`           | Edits and validates one field                           | `renderModalButtons()` | `ModalService.openEditModal()`                |
-| `CardEditModal`            | Wraps the edit form of a card                           | `renderModalButtons()` | `openCardEditModal()` (`CardEditModal.ts`)    |
-| `LayoutChoiceModal`        | Asks whether an imported layout replaces the current    | Its own                | `ModalService.openLayoutChoiceModal()`        |
-| `UnreadableCharacterModal` | Offers the kept copy of a character that cannot be read | Its own                | `ModalService.openUnreadableCharacterModal()` |
+| Component                  | Purpose                                                 | Buttons                |
+| -------------------------- | ------------------------------------------------------- | ---------------------- |
+| `EditFieldModal`           | Edits and validates one field                           | `renderModalButtons()` |
+| `CardEditModal`            | Wraps the edit form of a card                           | `renderModalButtons()` |
+| `LayoutChoiceModal`        | Asks whether an imported layout replaces the current    | Its own                |
+| `UnreadableCharacterModal` | Offers the kept copy of a character that cannot be read | Its own                |
+| `CharactersModal`          | Lists the characters                                    | Its own                |
+| `DeleteCharacterModal`     | Asks before a character is deleted, and reports it      | Its own                |
 
-Two dialogs do not extend `ModalBehavior`:
+Two dialogs do not extend it:
 
-- `PortraitDisplayModal` shows the enlarged portrait. `ModalService` opens it in a
-  `ModalContainer`; it handles Escape and backdrop clicks itself.
+- `PortraitDisplayModal` shows the enlarged portrait and handles Escape and
+  backdrop clicks itself.
 - `ConflictWarningModal` asks which version to keep when another tab has saved
   one. It uses none of the shared pieces: Escape loads the other tab's version,
   and a click on the backdrop does nothing.
 
-### Modal Behavior Features
-
-1. **Backdrop click**: cancels, but only when the backdrop itself was clicked, not
-   something inside the modal.
-2. **Keyboard**
-   - Escape: cancels
-   - Tab and Shift+Tab: move through the modal's controls and wrap around
-   - Enter: confirms (`EditFieldModal` only)
-3. **Focus**: the opening function moves focus into the modal. Closing does not
-   return it to the element that opened the modal.
-4. **Lifecycle**: the opening function creates a `ModalContainer`, renders the modal
-   into it, and removes it once a choice has been made.
+The function that opens a modal creates its container, moves the focus into it
+and removes it once a choice has been made. The character dialogs then give the
+focus back to where it came from; the others do not. A click cancels only on the
+backdrop itself, and Enter confirms only in `EditFieldModal`.
 
 ---
 
-## 5. Container & Collection Patterns
-
-### Decision
+## Collections
 
 **Every collection of cards (abilities, special abilities, attacks, cyphers,
 equipment, artifacts, oddities) is added to, edited, deleted from and reordered
@@ -447,25 +168,28 @@ this.cyphers = new CollectionSection(character, edit, {
 });
 ```
 
-`ItemsBox` holds three such sections, the other collection components one each.
+`ItemsBox` holds one such section each for equipment, artifacts and oddities.
 
-### Rationale
+### Why
 
 - A change to how collections behave is made in one place.
 - A new collection needs a card class and a configuration.
 - Card classes only render and edit one entry; they receive `onUpdate` and
   `onDelete` callbacks and know nothing about the character.
 
+### Card Transitions and Reordering
+
+The drag preview sets CSS `order` on the cards and the drop clears it. Cards stay
+in the DOM and take on their new content, so a card's transition must leave
+`order` out: `transition: all` would animate it back from the preview and show a
+wrong order after the drop.
+
 ---
 
-## 6. One Character Store
-
-### Decision
+## Character State
 
 **`CharacterStore` (`src/app/characterStore.ts`) owns the character on screen.
 Everything that has to follow a change subscribes to it.**
-
-### Rationale
 
 Without an owner, every call site that changed the character had to remember to
 render, save, record history and tell conflict detection, and some forgot.
@@ -482,24 +206,70 @@ render, save, record history and tell conflict detection, and some forgot.
 `skipImmediateSave`, as edits, replays and version navigation do. Import records
 its own history entry (`fileActions.ts`).
 
-### Rules That Follow
+### What Follows for the Sheet
 
-- **A character is never mutated.** A change returns a new object; the previous
-  one stays intact for history.
-- **The sheet's components change the character only through `edit`.** They are
-  handed an `EditCharacter` function and neither save nor record it themselves.
+- **The sheet's components are handed an `EditCharacter` function**, their one way
+  to change the character.
 - **One `CharacterSheet` lives for the whole session**, so layout edit mode and
   header state survive a change of character. `showCharacter()` rebuilds the
-  section components for a new character object.
+  section components for a new character object. Layout edit mode stays open
+  until the user closes it, also across edits, undo and version navigation.
 - **The sheet is one lit-html root.** Every section is part of its template.
 - **Text being typed** in Background and Notes stays in the text area and is
   applied with `edit` on blur. lit-html writes `.value` only when it differs from
   the value it wrote last, so a re-render in between does not overwrite it.
-- **`VersionState` holds the version list, the position and the latest
-  character, not the displayed one.** While an old version is on screen,
-  auto-save writes the latest character.
 
-### Behaviour Decisions
+---
+
+## Storage
+
+**Character data goes through `storageFactory`**, which stores it in IndexedDB,
+or in localStorage where IndexedDB is unavailable or fails to start. Both are
+behind `ICharacterStorage`, so the rest of the app does not know which one it is.
+
+- **A database is deleted only when it holds nothing.** One without its object
+  store is recreated; one that fails to load is left as it is, as the character
+  may still be there.
+- **A copy in localStorage moves to IndexedDB** once that works, but only if
+  IndexedDB has nothing for the character, so that a stale copy cannot replace
+  newer data.
+- **Edits are saved shortly after the last one**, and at once when the page is
+  hidden or left. An IndexedDB write is committed immediately, so that a save
+  issued while the page unloads still lands.
+- **A failed write is shown to the user** by the save indicator, so that nobody
+  believes something was saved that was not.
+- **A stored character is read back as `unknown`** until the sanitizer has made a character of
+  it. Data that cannot become one is copied aside before the default character
+  takes its place, and offered for download until the user takes or discards it.
+
+Preferences are not character data and have modules of their own in `storage/`:
+the layout, the column choices and whether the comparison view is on. The handle
+of the last export file is kept in IndexedDB, as it cannot be put in
+localStorage.
+
+An exported file carries a schema version and the layout. An import goes through
+the same sanitizer and tells the user what it had to adjust. A file with another
+schema version is warned about, not refused.
+
+---
+
+## Version History
+
+**Edits are collected in memory and recorded as one version once the user
+pauses.** Until then each can be undone on its own; after that, undo steps back
+through the versions. Every character has a history of its own, which drops its
+oldest version when full.
+
+- **Versions leave the portrait out.** The current one is shown with them, so
+  restoring a version does not lose it.
+- **Versions are sanitized before they are shown**, as they can be older than the
+  current shape of `Character`.
+- **Waiting edits are not recorded while the page unloads**: recording takes
+  several steps, and WebKit ends the page first. The auto-save has stored the character, so the
+  next start records the version that is missing.
+- **`VersionState` holds the version list, the position and the latest character,
+  not the displayed one.** While an old version is on screen, auto-save writes
+  the latest character.
 
 **Editing an old version continues from it.** The edited copy becomes the latest
 character and stays on screen, a notice names the version it came from, and
@@ -507,25 +277,31 @@ undoing that first edit returns to the old version. Read-only old versions and a
 confirmation dialog were rejected: Ctrl+Z steps from recent edits into older
 versions without a break, so either would interrupt undoing and carrying on.
 
-**Restoring a version records waiting edits first.** An edit waits a few seconds
-before it is recorded. A restore records it right away, so that it is kept and
+**Restoring a version records waiting edits first**, so that they are kept and
 the restored version comes last.
 
-**Layout edit mode stays open until the user closes it**, also across edits, undo
-and version navigation.
-
-### Card Transitions and Reordering
-
-The drag preview sets CSS `order` on the cards and the drop clears it. Cards stay
-in the DOM and take on their new content, so a card's transition must leave
-`order` out: `transition: all` would animate it back from the preview and show a
-wrong order after the drop.
+The comparison view shows two versions side by side. It is opt-in and not offered
+on a phone. It draws its own read-only sheet, as the sheet's components need an
+edit function and some look elements up in the whole document. Each side holds on
+to its version by id, because a full history shifts the positions.
 
 ---
 
-## 7. Several Characters
+## Several Tabs
 
-### Decision
+**Tabs showing the same character tell each other when they record edits as a
+version**,
+over a `BroadcastChannel` of that character. They compare versions by a hash of
+the character without its portrait.
+
+- A tab with edits not yet recorded asks which to keep. Loading the other one
+  reloads the page.
+- A tab without any says that a newer version exists and offers to reload. If the
+  user edits it instead, it asks then.
+
+---
+
+## Several Characters
 
 **`src/characters/` knows which character is open. Opening another one reloads the
 page, so the open character never changes during the life of a page.**
@@ -565,26 +341,10 @@ page, so the open character never changes during the life of a page.**
   browser can still be asking whether to download the file, and a reload would cancel that.
   A message then covers the page until the user goes on.
 
-### Rationale
+### Why
 
 Swapping the character in a running page was tried. Everything that holds state for it
 (timers, the undo buffer, version state, open dialogs, conflict detection) had to be
 told, and what was forgotten mixed two characters. A page load starts all of that afresh,
 and what it needs already exists: an edit not yet in the version history is recovered
 as after any reload.
-
----
-
-## Summary
-
-These seven architectural decisions work together to create a maintainable, testable, and scalable architecture:
-
-1. **Co-located templates** = Modern best practice, excellent tooling
-2. **Class-based components** = Simple, flexible, testable
-3. **Hierarchical organization** = Clear structure, high reusability
-4. **Modal system** = Shared behavior, consistent UX
-5. **Collection patterns** = Generic helpers, DRY principle, type safety
-6. **One character store** = Every change is rendered, saved and recorded in one place
-7. **Several characters** = Opening another one is a page load, so no state is carried over
-
-The result: Clean, maintainable code that follows industry standards while remaining pragmatic and fit-for-purpose.

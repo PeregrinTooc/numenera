@@ -1,7 +1,7 @@
 # Current Feature: Several Characters
 
 Keep several characters, switch between them and store them in one file.
-How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#7-several-characters).
+How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#several-characters).
 Scenarios: `tests/e2e/features/multiple-characters.feature`.
 
 ## Done
