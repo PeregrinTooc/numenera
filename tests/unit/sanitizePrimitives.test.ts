@@ -39,11 +39,12 @@ describe("sanitizePrimitives", () => {
       });
 
       it("should drop non-object items from object collections and warn", () => {
-        const input = { cyphers: ["not an object", { name: "Detonation" }] };
+        const detonation = { name: "Detonation", level: "1d6+2", effect: "Explodes" };
+        const input = { cyphers: ["not an object", detonation] };
 
         const result = sanitizeCharacter(input);
 
-        expect(result.character.cyphers).toEqual([{ name: "Detonation" }]);
+        expect(result.character.cyphers).toEqual([detonation]);
         expect(result.warnings.filter((w) => w.includes("cyphers"))).toHaveLength(1);
       });
 
