@@ -1,6 +1,7 @@
 import type { ICharacterStorage } from "./ICharacterStorage.js";
 import { STORAGE_KEY, CHARACTER_DB_NAME } from "./storageConstants.js";
 import { openDatabase, requireDatabase, runRequest, transactionDone } from "./idb.js";
+import { characterNames } from "@/characters/characterNames";
 import type { Character } from "@/types/character";
 import { logger } from "@/utils/logger";
 import type { Clock } from "@/services/clock";
@@ -8,8 +9,8 @@ import type { Clock } from "@/services/clock";
 const DB_NAME = CHARACTER_DB_NAME;
 const STORE_NAME = "characters";
 const DB_VERSION = 1;
-const CHARACTER_KEY = "current";
-const UNREADABLE_BACKUP_KEY = "unreadable-backup";
+const CHARACTER_KEY = characterNames.recordKey;
+const UNREADABLE_BACKUP_KEY = characterNames.unreadableBackupRecordKey;
 const AVAILABILITY_TIMEOUT_MS = 1000;
 
 export class IndexedDBStorageImpl implements ICharacterStorage {
