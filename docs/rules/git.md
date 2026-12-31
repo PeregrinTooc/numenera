@@ -37,7 +37,7 @@ See "Multiple `-m` Flags" below for why this shape is required.
 ### Pre-Commit Checklist:
 
 ```
-□ All tests passing (unit + E2E)
+□ All unit tests and every new or changed E2E scenario passing
 □ Linter passes (no errors or warnings)
 □ TypeScript strict mode compliance, no `any` types, explicit return types on exports
 □ All text using i18n (t() function), no hardcoded user-facing strings
@@ -185,8 +185,13 @@ input, so a forgotten rule costs a test run, never a skipped one.
 
 ### Pre-push (Automatically runs):
 
-- Build the production bundle and run the E2E tests against it
-- Block push if tests fail
+- Build the production bundle
+- Type-check tests and run the unit tests
+- Block push if any fail
+
+The E2E suite is not part of it: CI runs it on every device for each pull request
+and is the gate before a merge. Run every new or changed scenario yourself before
+you push it.
 
 The hook skips the run when every pushed commit has the same input fingerprint
 as the last green run (recorded in `.git/verified-inputs`, shared by all
@@ -205,9 +210,9 @@ that is what the tests actually ran on.
 # Start new feature
 git checkout -b feature/new-feature
 
-# Make changes, run tests
+# Make changes, run the unit tests and every new or changed scenario
 npm run test:unit
-npm run test:e2e:all
+npm run test:e2e -- tests/e2e/features/some.feature
 
 # Stage and commit (simple)
 git add -A && git commit -m "feat(scope): description" && git push
@@ -294,8 +299,8 @@ git commit -m "feat: thing" -m "Body"
 
 ### "Push rejected"
 
-**Causes:** E2E tests failing (pre-push hook), or the remote branch has
-changes you don't have.
+**Causes:** build, type check or unit tests failing (pre-push hook), or the
+remote branch has changes you don't have.
 
 **Solution:**
 

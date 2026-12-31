@@ -8,7 +8,7 @@
 //   node scripts/change-inputs.js staged-inert
 //       exits 0 when every staged change is inert
 //   node scripts/change-inputs.js pre-push
-//       the pre-push hook: runs the E2E suite unless every pushed commit has
+//       the pre-push hook: runs the fast tests unless every pushed commit has
 //       the fingerprint of the last green run, which it then records
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -24,7 +24,7 @@ function stagedInert() {
   return paths(git("diff", "--cached", "--name-only", "-z")).every(isInert);
 }
 
-/** The E2E suite runs on the working tree, which is HEAD only if nothing that matters differs. */
+/** The tests run on the working tree, which is HEAD only if nothing that matters differs. */
 function workingTreeIsHead() {
   const changed = paths(git("diff", "--name-only", "-z", "HEAD"));
   const untracked = paths(git("ls-files", "--others", "--exclude-standard", "-z"));
@@ -42,11 +42,13 @@ function prePush() {
 
   const pushed = pushedRevisions(readFileSync(0, "utf8"));
   if (pushed.every((revision) => inputsOf(revision) === verified)) {
-    console.log("✅ Nothing but inert files changed since the last green E2E run; skipping it.");
+    console.log("✅ Nothing but inert files changed since the last green run; skipping it.");
     return 0;
   }
 
-  const { status } = spawnSync("npm run test:e2e:prod", { stdio: "inherit", shell: true });
+  // The E2E suite is left to CI, which runs it for every pull request
+  const fastTests = "npm run build && npm run typecheck:tests && npm run test:unit";
+  const { status } = spawnSync(fastTests, { stdio: "inherit", shell: true });
   if (status !== 0) return status ?? 1;
   if (workingTreeIsHead()) writeFileSync(verifiedFile, `${inputsOf("HEAD")}\n`);
   return 0;

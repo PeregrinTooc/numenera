@@ -87,7 +87,7 @@ See [docs/FEATURES.md](docs/FEATURES.md) for implemented features and [docs/TODO
 Husky enforces code quality:
 
 - **Pre-commit**: Runs linter, formatter, and unit tests
-- **Pre-push**: Runs E2E tests
+- **Pre-push**: Builds the app and runs the type checks and unit tests; CI runs the E2E tests
 
 ## Deployment
 

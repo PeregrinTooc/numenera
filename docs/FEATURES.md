@@ -255,7 +255,7 @@ All features listed below have full BDD test coverage and are verified working.
 - **No Reruns for Unchanged Inputs** ([DEPLOYMENT.md](./DEPLOYMENT.md))
   - A content fingerprint that leaves out documentation decides whether
     anything needs testing: docs-only commits skip the pre-commit tests, the
-    pre-push E2E run and every CI job
+    pre-push tests and every CI job
   - A second fingerprint that also leaves out tests and tooling skips the
     redeploy when the app itself did not change
 
