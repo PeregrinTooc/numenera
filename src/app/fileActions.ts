@@ -1,6 +1,6 @@
+import { showImportWarnings } from "@/characters/importCharacter";
 import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
 import { ModalService } from "@/services/modalService";
-import { t } from "@/i18n/index";
 import { alertFailure } from "@/utils/alertFailure";
 import { activeHistoryService, type AppContext } from "./appContext";
 
@@ -28,16 +28,6 @@ async function importCharacter(ctx: AppContext): Promise<void> {
     showImportWarnings(result.warnings);
     if (result.hasLayoutDifference) offerImportedLayout(ctx, result);
   }, IMPORT_FEEDBACK_DELAY_MS);
-}
-
-function showImportWarnings(warnings: string[]): void {
-  if (warnings.length === 0) return;
-  console.warn("Character import warnings:", warnings);
-  alert(
-    warnings.length === 1
-      ? t("fileOperations.importNote", { warning: warnings[0] })
-      : t("fileOperations.importAdjustments", { count: warnings.length })
-  );
 }
 
 function offerImportedLayout(ctx: AppContext, result: ImportResult): void {

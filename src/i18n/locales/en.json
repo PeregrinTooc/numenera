@@ -14,6 +14,7 @@
     "unnamed": "Unnamed character",
     "openNow": "Open now",
     "new": "New character",
+    "import": "Import file",
     "addExample": "Add example",
     "readFailed": "Failed to read the characters: {{reason}}",
     "menu": "More for {{name}}",
@@ -431,9 +432,16 @@
     "discard": "Discard",
     "later": "Ask me later"
   },
+  "importChoice": {
+    "title": "You already have a character named {{name}}",
+    "message": "The file holds: {{summary}}",
+    "replace": "Replace {{name}}",
+    "addCopy": "Add as a copy",
+    "cancel": "Cancel import"
+  },
   "layoutChoice": {
     "title": "Use the imported layout?",
-    "message": "The imported file arranges the sections differently from your sheet. The character has been imported either way.",
+    "message": "The imported file arranges the sections differently from your sheet. The character will be imported either way.",
     "keep": "Keep current layout",
     "useImported": "Use imported layout"
   },

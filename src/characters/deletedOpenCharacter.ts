@@ -1,4 +1,4 @@
-/** What happens to a page when the character it shows is deleted, there or in another tab. */
+/** What happens to a page when the character it shows is deleted or, in another tab, replaced. */
 
 import { render } from "lit-html";
 import { renderNotice } from "@/components/ContinuingNotice";
@@ -11,8 +11,11 @@ import { shownName } from "./CharactersModal";
 import { characterNames, namesOf, openNextTime } from "./characterNames";
 import { addCharacter, listCharacters } from "./storedCharacters";
 
-/** Sent on the tab channel of the character, next to the messages about its versions. */
-const DELETED_MESSAGE = "character-deleted";
+/**
+ * Sent on the tab channel of the character, next to the messages about its versions. The text stays
+ * as it is, because a tab can still run an older version of the app that knows no other.
+ */
+const RELOAD_MESSAGE = "character-deleted";
 
 /** In sessionStorage: the name to tell the user once the page has reloaded with another character. */
 const DELETED_NAME_KEY = "numenera-deleted-character";
@@ -26,7 +29,7 @@ const PAGE_ID = Math.random();
 /** Reload every other page that shows the character. */
 export function reloadOtherPagesOf(id: string): void {
   const channel = new window.BroadcastChannel(namesOf(id).tabChannel);
-  channel.postMessage({ type: DELETED_MESSAGE, pageId: PAGE_ID });
+  channel.postMessage({ type: RELOAD_MESSAGE, pageId: PAGE_ID });
   channel.close();
 }
 
@@ -45,7 +48,7 @@ export function leaveOnceDeleted(): Promise<boolean> {
   const channel = new window.BroadcastChannel(characterNames.tabChannel);
   channel.onmessage = ({ data }: { data: { type: string; pageId: number } }) => {
     // Leaving is up to the page that loads: the reload can still save a waiting edit.
-    if (data.type === DELETED_MESSAGE && data.pageId !== PAGE_ID) window.location.reload();
+    if (data.type === RELOAD_MESSAGE && data.pageId !== PAGE_ID) window.location.reload();
   };
   window.addEventListener("pageshow", ({ persisted }) => {
     // Out of the back/forward cache, where no message arrived

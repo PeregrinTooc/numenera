@@ -14,13 +14,14 @@ export interface CharactersModalConfig {
   onExport: (character: ListedCharacter) => void;
   onDelete: (character: ListedCharacter) => void;
   onNew: () => void;
+  onImport: () => void;
   onAddExample: () => void;
   onClose: () => void;
 }
 
 /**
  * The list of all characters: a click on one opens it, its menu exports or deletes it, the footer
- * adds another.
+ * adds others.
  */
 export class CharactersModal extends ModalBehavior {
   private characters: ListedCharacter[] = [];
@@ -110,12 +111,13 @@ export class CharactersModal extends ModalBehavior {
   }
 
   private renderFooter(): TemplateResult {
-    const { onNew, onAddExample } = this.config;
+    const { onNew, onImport, onAddExample } = this.config;
     return html`
       <div class="characters-modal-footer">
         <button class="characters-primary" data-testid="new-button" @click=${onNew}>
           ${t("characters.new")}
         </button>
+        <button data-testid="import-button" @click=${onImport}>${t("characters.import")}</button>
         <button data-testid="load-button" @click=${onAddExample}>
           ${t("characters.addExample")}
         </button>
@@ -223,7 +225,7 @@ function renderIntroduction(character: Character, isOpen: boolean): TemplateResu
 }
 
 /** The sentence on top of the sheet, shortened to what is filled in. */
-function summarize({ tier, descriptor, type, focus }: Character): string {
+export function summarize({ tier, descriptor, type, focus }: Character): string {
   const whatItIs = [descriptor.trim(), type.trim()].filter(Boolean);
   const intro = [t("character.tier"), tier, ...whatItIs].join(" ");
   if (!focus.trim()) return intro;

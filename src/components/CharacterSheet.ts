@@ -5,6 +5,7 @@ import { SheetSections } from "@/components/helpers/SheetSections";
 import { changeLanguage } from "@/i18n/index";
 import { Layout, LayoutItem, SectionId } from "@/types/layout";
 import {
+  adoptLayout,
   loadLayout,
   saveLayout,
   resetLayout,
@@ -16,7 +17,6 @@ import {
   SectionColumns,
   columnsFor,
   isCardSection,
-  withColumnChoices,
   withColumns,
 } from "@/types/sectionColumns";
 import type { Clock } from "@/services/clock";
@@ -161,19 +161,11 @@ export class CharacterSheet {
     this.rerender();
   }
 
-  /**
-   * Use an imported file's arrangement and column choices, each where the
-   * file has one: a file without column choices keeps the current ones.
-   */
+  /** Use and show an imported file's arrangement and column choices. */
   useLayout(layout: Layout | undefined, columns: SectionColumns | undefined): void {
-    if (layout) {
-      this.layout = layout;
-      saveLayout(this.layout);
-    }
-    if (columns) {
-      this.sectionColumns = withColumnChoices(this.sectionColumns, columns);
-      saveSectionColumns(this.sectionColumns);
-    }
+    adoptLayout(layout, columns);
+    this.layout = loadLayout();
+    this.sectionColumns = loadSectionColumns();
     this.rerender();
   }
 

@@ -538,10 +538,24 @@ page, so the open character never changes during the life of a page.**
   the tab, so that another tab can show a different character.
 - Storage, version history, the remembered export file and the tab channel take their
   names from it and need not know that there are several characters.
-- `Characters.ts` lists, opens, adds, exports and deletes characters. The header only dispatches
+- `Characters.ts` lists, opens, adds, imports, exports and deletes characters. The header only dispatches
   `characters-requested`. To open one it saves the current character, remembers the
   choice and reloads. If saving fails, the page stays and the save indicator says so.
+- Before the page leaves a character, its waiting edits are recorded in its history. A later
+  import may replace the stored state, and then they would be nowhere else.
 - The section layout belongs to the user, not to a character.
+
+### Importing
+
+- `importCharacter.ts` asks and tells the user everything about a file first: which character
+  it replaces if its name exists, what was repaired, whose layout to use. Only then is the
+  character stored, then the layout, and the page reloads with it. So a cancelled or failed
+  import has nothing to undo.
+- Replacing stores the imported state under the names of the existing character. Its history is
+  not touched: when the page starts, `reconcileVersionHistory` adds a version, as for any
+  stored state that is newer than the history.
+- Another tab that shows the replaced character would store its own state over the imported one
+  with its next edit, so it is told to reload, by the message that also follows a deletion.
 
 ### Deleting
 
