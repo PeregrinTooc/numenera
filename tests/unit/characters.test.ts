@@ -216,7 +216,7 @@ describe("the characters", () => {
       expect(document.activeElement).toBe(find("characters-modal"));
 
       press("Tab", true);
-      expect(document.activeElement!.textContent).toContain("Mira");
+      expect(document.activeElement!.textContent).toContain("Add example");
       press("Tab");
       expect(document.activeElement).toBe(find("characters-close"));
     });

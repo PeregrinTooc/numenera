@@ -25,7 +25,7 @@
   box-shadow: 0 1px 2px rgba(45, 36, 22, 0.3);
 }
 
-/* The Characters list. Its title stays in view; the rows below it scroll. */
+/* The Characters list. Title and footer stay in view; the rows in between scroll. */
 .characters-modal {
   display: flex;
   flex-direction: column;
@@ -193,9 +193,52 @@
   text-transform: uppercase;
 }
 
+.characters-modal-footer {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px;
+  border-top: 2px solid #c9b48c;
+  background: #efe5d3;
+}
+
+.characters-modal-footer button {
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 2px solid #8b6914;
+  border-radius: 8px;
+  background: #f5f1e8;
+  color: #2c1810;
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.characters-modal-footer button:hover {
+  background: #e5d4be;
+}
+
+.characters-modal-footer .characters-primary {
+  border-color: #5c2d0c;
+  background: #8b4513;
+  color: white;
+}
+
+.characters-modal-footer .characters-primary:hover {
+  background: #5c2d0c;
+}
+
 /* A phone held sideways: leave the height to the rows */
 @media (max-height: 480px) and (orientation: landscape) {
   .characters-modal-header {
     padding-block: 2px 0;
+  }
+
+  .characters-modal-footer {
+    padding-block: 8px;
   }
 }

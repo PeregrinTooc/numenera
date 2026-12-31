@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { waitForCharacterSheetReady } from "./app-ready.js";
+import { openCharactersList, waitForCharacterSheetReady } from "./app-ready.js";
 import { BASE_URL } from "./serverUrl.js";
 
 export const TRANSLATED_ELEMENTS = [
@@ -31,6 +31,9 @@ export type TranslatedElement = (typeof TRANSLATED_ELEMENTS)[number];
 
 // A level badge also shows the level itself, so only its start is translated text.
 const LEADING_TEXT: TranslatedElement[] = ["cypher level", "artifact level"];
+
+// Part of the page only while the list of characters is open.
+const IN_CHARACTERS_LIST: TranslatedElement[] = ["load button", "new button"];
 
 /** The translated text the sheet shows and the language it declares. */
 export interface LanguageDriver {
@@ -100,8 +103,11 @@ export class PlaywrightLanguageDriver implements LanguageDriver {
   }
 
   async expectText(element: TranslatedElement, text: string): Promise<void> {
+    const isInList = IN_CHARACTERS_LIST.includes(element);
+    if (isInList) await openCharactersList(this.page);
     const shown = expect(this.locatorFor(element));
     await (LEADING_TEXT.includes(element) ? shown.toContainText(text) : shown.toHaveText(text));
+    if (isInList) await this.page.getByTestId("characters-close").click();
   }
 
   async expectDeclaredLanguage(language: string): Promise<void> {

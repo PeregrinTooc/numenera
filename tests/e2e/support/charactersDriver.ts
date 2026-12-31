@@ -1,7 +1,11 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { Character } from "@/types/character";
 import { generateETag } from "@/utils/etag";
-import { openingAnotherCharacter, waitForInitialVersionSaved } from "./app-ready.js";
+import {
+  openCharactersList,
+  openingAnotherCharacter,
+  waitForInitialVersionSaved,
+} from "./app-ready.js";
 import { BASE_URL } from "./serverUrl.js";
 
 // Spelled out instead of imported from the app: data it stored before must stay readable, so a
@@ -100,8 +104,7 @@ export class PlaywrightCharactersDriver implements CharactersDriver {
   }
 
   async openList(): Promise<void> {
-    await this.page.getByTestId("characters-button").click();
-    await expect(this.list).toBeVisible();
+    await openCharactersList(this.page);
   }
 
   async openCharacter(name: string): Promise<void> {

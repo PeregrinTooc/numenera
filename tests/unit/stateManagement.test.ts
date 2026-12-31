@@ -240,8 +240,6 @@ describe("State Management Components", () => {
         new ManualClock(),
         vi.fn(),
         vi.fn(),
-        vi.fn(),
-        vi.fn(),
         onFieldUpdate
       );
       sheet.mount(container);

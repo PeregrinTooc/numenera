@@ -1,4 +1,4 @@
-import { Given, When, Then } from "@cucumber/cucumber";
+import { Given, Then } from "@cucumber/cucumber";
 import type { CustomWorld } from "../support/world.js";
 
 Given("a character is currently displayed", async function (this: CustomWorld) {
@@ -20,10 +20,6 @@ Given("the character sheet is empty", async function (this: CustomWorld) {
 Given("I have loaded the sample character", async function (this: CustomWorld) {
   await this.character.loadsSampleCharacter();
   await this.character.expectSampleCharacterDisplayed();
-});
-
-When('I click the "Load" button', async function (this: CustomWorld) {
-  await this.character.loadsSampleCharacter();
 });
 
 Then(
