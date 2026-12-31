@@ -38,6 +38,12 @@ export async function waitForCharacterSheetReady(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__bootComplete === true);
 }
 
+/** Opens the list of characters. */
+export async function openCharactersList(page: Page): Promise<void> {
+  await page.getByTestId("characters-button").click();
+  await page.getByTestId("characters-modal").waitFor();
+}
+
 /** Runs `action`, which opens another character, and waits for the page that then shows it. */
 export async function openingAnotherCharacter(
   page: Page,

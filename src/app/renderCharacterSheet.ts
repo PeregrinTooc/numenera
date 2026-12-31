@@ -3,7 +3,6 @@ import { render } from "lit-html";
 import { saveCharacterState } from "@/storage/storageFactory";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import { CharacterSheet } from "@/components/CharacterSheet";
-import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
 import { createFileActions } from "./fileActions";
 import { syncVersionWarning } from "./versionBanner";
 import { hideContinuingNotice } from "./continuingNotice";
@@ -15,8 +14,6 @@ function createSheet(ctx: AppContext, character: Character, app: HTMLElement): C
   return new CharacterSheet(
     character,
     ctx.clock,
-    () => ctx.characters.add(FULL_CHARACTER),
-    () => ctx.characters.add(NEW_CHARACTER),
     fileActions.handleLoadFromFile,
     fileActions.handleExport,
     (change) => ctx.characterStore.edit(change),

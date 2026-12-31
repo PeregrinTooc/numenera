@@ -12,10 +12,12 @@ interface CharactersModalConfig {
   characters: ListedCharacter[];
   openId: string;
   onOpen: (id: string) => void;
+  onNew: () => void;
+  onAddExample: () => void;
   onClose: () => void;
 }
 
-/** The list of all characters; a click on one opens it. */
+/** The list of all characters: a click on one opens it, the footer adds another. */
 export class CharactersModal extends ModalBehavior {
   constructor(private readonly config: CharactersModalConfig) {
     super({ onConfirm: config.onClose, onCancel: config.onClose });
@@ -58,7 +60,22 @@ export class CharactersModal extends ModalBehavior {
           <ul class="characters-list">
             ${this.config.characters.map((character) => this.renderRow(character))}
           </ul>
+          ${this.renderFooter()}
         </div>
+      </div>
+    `;
+  }
+
+  private renderFooter(): TemplateResult {
+    const { onNew, onAddExample } = this.config;
+    return html`
+      <div class="characters-modal-footer">
+        <button class="characters-primary" data-testid="new-button" @click=${onNew}>
+          ${t("characters.new")}
+        </button>
+        <button data-testid="load-button" @click=${onAddExample}>
+          ${t("characters.addExample")}
+        </button>
       </div>
     `;
   }

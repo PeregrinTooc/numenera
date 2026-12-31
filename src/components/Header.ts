@@ -12,8 +12,6 @@ export class Header {
   private settingsGear: SettingsGear;
 
   constructor(
-    private onLoad: () => void,
-    private onNew: () => void,
     private onImport: () => void,
     private onExport: () => void,
     private onQuickExport?: () => void,
@@ -61,9 +59,6 @@ export class Header {
           >
             ${t("characters.title")}
           </button>
-          <button data-testid="load-button" @click=${this.onLoad} class="btn-load">
-            ${t("buttons.load")}
-          </button>
           <button
             data-testid="import-button"
             @click=${this.onImport}
@@ -73,9 +68,6 @@ export class Header {
             ${t("buttons.import")}
           </button>
           ${this.renderExportButtons()}
-          <button data-testid="new-button" @click=${this.onNew} class="btn-new">
-            ${t("buttons.new")}
-          </button>
         </div>
       </div>
     `;

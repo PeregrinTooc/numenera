@@ -8,11 +8,11 @@ Scenarios: `tests/e2e/features/multiple-characters.feature`.
 
 - The names of a character's data are in one place
 - The list of characters, opened from the header; a click opens one
-- "New" and "Load Example" add a character instead of replacing the open one
+- "New character" and "Add example", at the foot of the list, add a character and open it
 
 ## To Come, One Pull Request Each
 
-1. Move New, Load Example and Import from the header into the list
-2. Delete a character
-3. Let an import add a character or replace the open one
-4. Export all characters in one file
+1. Delete a character
+2. Move Import from the header into the list, and let it add a character or replace the
+   open one
+3. Export all characters in one file

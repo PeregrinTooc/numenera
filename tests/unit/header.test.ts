@@ -10,16 +10,7 @@ describe("Header", () => {
     // State must flow in through setHasRememberedLocation, not through a window
     // listener that nothing would ever remove.
     const container = getContainer();
-    const header = new Header(
-      vi.fn(),
-      vi.fn(),
-      vi.fn(),
-      vi.fn(),
-      vi.fn(),
-      vi.fn(),
-      vi.fn(),
-      vi.fn()
-    );
+    const header = new Header(vi.fn(), vi.fn(), vi.fn(), vi.fn(), vi.fn(), vi.fn());
     render(header.render(), container);
     const before = container.innerHTML;
 

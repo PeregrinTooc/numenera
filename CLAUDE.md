@@ -82,7 +82,7 @@ npm run test:e2e:prod -- --name "some scenario"
 ```
 src/
 ├── app/          # bootstrap, rendering, version navigation (main.ts stays thin)
-├── characters/   # names under which the character's own data is stored
+├── characters/   # which character is open, what its data is called, the list
 ├── types/        # TypeScript interfaces & types
 ├── storage/      # persistence layer (adapters, factory, import/export)
 ├── services/     # cross-cutting services (auto-save, version history, modals)

@@ -43,7 +43,6 @@ export interface AppContext {
   readonly clock: Clock;
   readonly autoSaveService: AutoSaveService;
   readonly saveIndicator: SaveIndicator;
-  readonly characters: Characters;
   actions: AppActions;
 }
 
@@ -73,9 +72,10 @@ export function createAppContext(): AppContext {
     clock,
     autoSaveService: new AutoSaveService(() => saveLatestCharacter(ctx), clock),
     saveIndicator: new SaveIndicator(),
-    characters: new Characters(() => saveLatestCharacter(ctx)),
     actions: { renderCharacterSheet: notWired, updateVersionNavigator: notWired },
   };
+  // From here on it answers the window event that asks for the list
+  new Characters(() => saveLatestCharacter(ctx));
   return ctx;
 }
 

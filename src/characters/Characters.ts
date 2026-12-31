@@ -1,5 +1,6 @@
 import { render } from "lit-html";
 import { CHARACTERS_REQUESTED_EVENT } from "@/components/Header";
+import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
 import { t } from "@/i18n/index";
 import { ModalContainer } from "@/services/modalContainer";
 import { loadRawCharacterStates, saveCharacterUnder } from "@/storage/storageFactory";
@@ -80,6 +81,12 @@ export class Characters {
       if (opener instanceof HTMLElement) opener.focus();
     };
 
+    // Closed first: the save indicator, which says so when adding fails, is behind the list.
+    const closeAndAdd = (character: Character): void => {
+      close();
+      void this.add(character);
+    };
+
     const modal = new CharactersModal({
       characters,
       openId: openCharacterId,
@@ -87,6 +94,8 @@ export class Characters {
         close();
         if (id !== openCharacterId) void this.leaveFor(id);
       },
+      onNew: () => closeAndAdd(NEW_CHARACTER),
+      onAddExample: () => closeAndAdd(FULL_CHARACTER),
       onClose: close,
     });
     render(modal.render(), container.getElement());
