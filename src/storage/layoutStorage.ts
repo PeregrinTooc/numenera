@@ -1,5 +1,5 @@
 import { Layout, DEFAULT_LAYOUT, isValidLayout, cloneLayout } from "@/types/layout";
-import { SectionColumns, knownSectionColumns } from "@/types/sectionColumns";
+import { SectionColumns, knownSectionColumns, withColumnChoices } from "@/types/sectionColumns";
 import { LAYOUT_STORAGE_KEY, SECTION_COLUMNS_STORAGE_KEY } from "./storageConstants.js";
 
 /** Write `value` as JSON; on failure log and continue, with `failureMessage`. */
@@ -100,4 +100,13 @@ export function loadSectionColumns(): SectionColumns {
     invalid: "Invalid section columns in storage, using defaults",
     failed: "Failed to load section columns:",
   });
+}
+
+/**
+ * Store the arrangement and column choices of an imported file, each where the
+ * file has one: a file without column choices keeps the current ones.
+ */
+export function adoptLayout(layout: Layout | undefined, columns: SectionColumns | undefined): void {
+  if (layout) saveLayout(layout);
+  if (columns) saveSectionColumns(withColumnChoices(loadSectionColumns(), columns));
 }

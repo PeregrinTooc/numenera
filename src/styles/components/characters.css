@@ -264,6 +264,7 @@
 }
 
 .characters-modal-footer .characters-primary {
+  grid-column: 1 / -1;
   border-color: #5c2d0c;
   background: #8b4513;
   color: white;
@@ -273,24 +274,34 @@
   background: #5c2d0c;
 }
 
-.delete-character-modal {
+.character-dialog {
   max-height: 100%;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
 
+.import-choice-replace {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.import-choice-summary {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
 /* A phone held sideways: leave the height to the rows, and put the answers next to each other */
 @media (max-height: 480px) and (orientation: landscape) {
-  .choice-modal.delete-character-modal {
+  .choice-modal.character-dialog {
     max-width: min(640px, 92vw);
   }
 
-  .delete-character-modal .choice-modal-buttons {
-    flex-direction: row;
+  .character-dialog .choice-modal-buttons {
+    flex-flow: row wrap;
   }
 
-  .delete-character-modal .edit-modal-button {
-    flex: 1;
+  .character-dialog .edit-modal-button {
+    flex: 1 1 170px;
   }
 
   .characters-modal-header {
@@ -298,6 +309,11 @@
   }
 
   .characters-modal-footer {
+    grid-template-columns: repeat(3, 1fr);
     padding-block: 8px;
+  }
+
+  .characters-modal-footer .characters-primary {
+    grid-column: auto;
   }
 }

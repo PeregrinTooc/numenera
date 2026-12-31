@@ -5,13 +5,9 @@ import { SettingsGear } from "./SettingsGear.js";
 /** Window event dispatched when the user asks for the list of characters. */
 export const CHARACTERS_REQUESTED_EVENT = "characters-requested";
 
-/** Window event dispatched when the user asks to import a character. */
-export const IMPORT_REQUESTED_EVENT = "import-requested";
-
 export class Header {
   private hasRememberedLocation: boolean = false;
   private supportsFileSystemAccess: boolean = false;
-  private isViewingOldVersion: boolean = false;
   private settingsGear: SettingsGear;
 
   constructor(
@@ -39,10 +35,6 @@ export class Header {
     this.hasRememberedLocation = hasLocation;
   }
 
-  setIsViewingOldVersion(isViewing: boolean): void {
-    this.isViewingOldVersion = isViewing;
-  }
-
   render(): TemplateResult {
     return html`
       <div data-testid="character-header" class="character-header">
@@ -60,14 +52,6 @@ export class Header {
             class="btn-characters"
           >
             ${t("characters.title")}
-          </button>
-          <button
-            data-testid="import-button"
-            @click=${() => window.dispatchEvent(new CustomEvent(IMPORT_REQUESTED_EVENT))}
-            class="btn-import"
-            ?disabled=${this.isViewingOldVersion}
-          >
-            ${t("buttons.import")}
           </button>
           ${this.renderExportButtons()}
         </div>

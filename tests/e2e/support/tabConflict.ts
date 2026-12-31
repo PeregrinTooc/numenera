@@ -53,6 +53,10 @@ export class TabConflictDsl {
     await this.otherTab().characters.expectDownloaded({ name, tier });
   }
 
+  async expectTierInOtherTab(tier: number): Promise<void> {
+    await this.otherTab().character.expectBasicInfoShows("tier", tier);
+  }
+
   async expectWarned(): Promise<void> {
     await this.driver.expectConflictWarning(true);
   }

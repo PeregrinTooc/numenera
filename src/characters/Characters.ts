@@ -1,10 +1,10 @@
 import { render } from "lit-html";
 import { CHARACTERS_REQUESTED_EVENT } from "@/components/Header";
 import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
-import { ModalContainer } from "@/services/modalContainer";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import type { Character } from "@/types/character";
 import { alertFailure } from "@/utils/alertFailure";
+import { openContainer } from "./CharacterDialog";
 import {
   CharactersModal,
   shownName,
@@ -14,18 +14,8 @@ import {
 import { openCharacterId, openNextTime } from "./characterNames";
 import { deletionQuestion, deletionReport } from "./DeleteCharacterModal";
 import { openAnotherNextTime, reloadOtherPagesOf } from "./deletedOpenCharacter";
+import { prepareImport } from "./importCharacter";
 import { addCharacter, deleteCharacter, listCharacters, loadLatest } from "./storedCharacters";
-
-/** Room for a dialog; closing it gives the focus back to where it came from. */
-function openContainer(): { container: ModalContainer; close: () => void } {
-  const opener = document.activeElement;
-  const container = new ModalContainer();
-  const close = (): void => {
-    container.remove();
-    if (opener instanceof HTMLElement) opener.focus();
-  };
-  return { container, close };
-}
 
 function tellReadFailed(error: unknown): void {
   alertFailure(error, "Error reading the characters:", "characters.readFailed");
@@ -33,6 +23,10 @@ function tellReadFailed(error: unknown): void {
 
 function tellExportFailed(error: unknown): void {
   alertFailure(error, "Error exporting character:", "fileOperations.exportFailed");
+}
+
+function tellImportFailed(error: unknown): void {
+  alertFailure(error, "Error importing character:", "fileOperations.importFailed");
 }
 
 function tellDeleteFailed(error: unknown): void {
@@ -53,11 +47,13 @@ function reportDeletion(name: string): void {
   container.focusElement('[data-testid="deleted-continue"]');
 }
 
-/** The characters on this device: lists them, opens one of them, adds, exports or deletes one. */
+/** The characters on this device: lists them, opens one of them, adds, imports, exports or deletes one. */
 export class Characters {
   private isLeaving = false;
   /** From the moment the list is asked for, as loading it takes a while. */
   private isListOpen = false;
+  /** From the click until the last question about the file is answered. */
+  private isImporting = false;
 
   /**
    * @param saveOpenCharacter Stores the latest state of the open character; rejects if it cannot.
@@ -73,6 +69,21 @@ export class Characters {
   /** Add a character to the others and open it. */
   async add(character: Character): Promise<void> {
     await this.leaveFor(() => addCharacter(character));
+  }
+
+  private async import(closeList: () => void): Promise<void> {
+    if (this.isImporting) return;
+    this.isImporting = true;
+    try {
+      const storeImport = await prepareImport();
+      if (!storeImport) return;
+      closeList();
+      await this.leaveFor(storeImport);
+    } catch (error) {
+      tellImportFailed(error);
+    } finally {
+      this.isImporting = false;
+    }
   }
 
   /**
@@ -172,6 +183,7 @@ export class Characters {
       onExport: (character) => void this.export(character).catch(tellExportFailed),
       onDelete: (character) => this.askToDelete(character, refresh),
       onNew: () => closeAndAdd(NEW_CHARACTER),
+      onImport: () => void this.import(close),
       onAddExample: () => closeAndAdd(FULL_CHARACTER),
       onClose: close,
     };

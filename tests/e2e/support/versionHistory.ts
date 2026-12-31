@@ -81,10 +81,6 @@ export class VersionHistoryDsl {
     await this.driver.expectNavigatorHidden();
   }
 
-  async expectImportAvailable(available: boolean): Promise<void> {
-    await this.driver.expectImportAvailable(available);
-  }
-
   async expectNameBeforeEdits(): Promise<void> {
     await this.character.expectBasicInfoShows("name", this.seed.nameOfLatestVersion());
   }

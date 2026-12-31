@@ -3,7 +3,12 @@ import { CharacterSheet } from "@/components/CharacterSheet";
 import { HOLD_MS } from "@/components/helpers/LongPressDrag";
 import { t } from "@/i18n/index";
 import { SECTION_COLUMNS_STORAGE_KEY } from "@/storage/storageConstants";
-import { getDefaultLayout, loadLayout, loadSectionColumns } from "@/storage/layoutStorage";
+import {
+  adoptLayout,
+  getDefaultLayout,
+  loadLayout,
+  loadSectionColumns,
+} from "@/storage/layoutStorage";
 import type { Layout } from "@/types/layout";
 import { createCharacterWithItems } from "../factories/character.js";
 import { ManualClock } from "@/services/manualClock";
@@ -167,9 +172,9 @@ describe("CharacterSheet section columns", () => {
       );
 
     it("shows and saves its arrangement and the column choices it names", () => {
-      const sheet = mountSheet();
+      adoptLayout(itemsFirst(), { cyphers: 1 });
 
-      sheet.useLayout(itemsFirst(), { cyphers: 1 });
+      mountSheet();
 
       expect(sectionOrder()[0]).toBe("items");
       expect(columnsWrapper("cyphers")?.dataset.columns).toBe("1");
@@ -179,18 +184,19 @@ describe("CharacterSheet section columns", () => {
 
     it("keeps the current column choices when it names none", () => {
       localStorage.setItem(SECTION_COLUMNS_STORAGE_KEY, '{"cyphers":1}');
-      const sheet = mountSheet();
+      adoptLayout(itemsFirst(), undefined);
 
-      sheet.useLayout(itemsFirst(), undefined);
+      mountSheet();
 
       expect(columnsWrapper("cyphers")?.dataset.columns).toBe("1");
     });
 
     it("keeps the current arrangement when it has none", () => {
-      const sheet = mountSheet();
+      mountSheet();
       const before = sectionOrder();
+      adoptLayout(undefined, { cyphers: 1 });
 
-      sheet.useLayout(undefined, { cyphers: 1 });
+      mountSheet();
 
       expect(sectionOrder()).toEqual(before);
       expect(columnsWrapper("cyphers")?.dataset.columns).toBe("1");

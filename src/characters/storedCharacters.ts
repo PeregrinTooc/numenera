@@ -31,6 +31,14 @@ export async function addCharacter(character: Character): Promise<string> {
   return id;
 }
 
+/** Store `character` as the one with this id, which keeps its history, and return its id. */
+export async function replaceCharacter(id: string, character: Character): Promise<string> {
+  // Another tab may have deleted it; whatever is stored under its names then counts as deleted too.
+  if (!(await loadRawCharacterStates()).has(id)) return addCharacter(character);
+  await saveCharacterUnder(namesOf(id), character);
+  return id;
+}
+
 /** The character with what other tabs have changed since it was listed. */
 export async function loadLatest({ id, ...listed }: ListedCharacter): Promise<Character> {
   // Another tab may also have deleted it; then what is on screen is all there is.

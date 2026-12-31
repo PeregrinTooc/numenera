@@ -5,6 +5,8 @@ import { SetupDsl } from "./setup.js";
 import { CharacterDsl } from "./character.js";
 import { CharactersDsl } from "./characters.js";
 import { PlaywrightCharactersDriver } from "./charactersDriver.js";
+import { CharacterFilesDsl } from "./characterFiles.js";
+import { PlaywrightCharacterFilesDriver } from "./characterFilesDriver.js";
 import { PlaywrightSheetDriver } from "./sheetDriver.js";
 import { CardEditorDsl } from "./cardEditor.js";
 import { PlaywrightCardEditorDriver } from "./cardEditorDriver.js";
@@ -69,6 +71,7 @@ export interface Dsls {
   setup: SetupDsl;
   character: CharacterDsl;
   characters: CharactersDsl;
+  characterFiles: CharacterFilesDsl;
   valueEditor: ValueEditorDsl;
   additionalFields: AdditionalFieldsDsl;
   cardEditor: CardEditorDsl;
@@ -114,6 +117,7 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     valueEditorDriver,
     inlineFieldsDriver
   );
+  const characters = new CharactersDsl(new PlaywrightCharactersDriver(page), character);
   const additionalFields = new AdditionalFieldsDsl(inlineFieldsDriver);
   const historySeed = new HistorySeedDsl(historyDriver, setup);
   const history = new VersionHistoryDsl(
@@ -140,7 +144,8 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     clock,
     setup,
     character,
-    characters: new CharactersDsl(new PlaywrightCharactersDriver(page), character),
+    characters,
+    characterFiles: new CharacterFilesDsl(new PlaywrightCharacterFilesDriver(page), characters),
     valueEditor: new ValueEditorDsl(valueEditorDriver),
     additionalFields,
     cardEditor: new CardEditorDsl(new PlaywrightCardEditorDriver(page)),
@@ -157,12 +162,12 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     fileExport: new FileExportDsl(new PlaywrightFileExportDriver(page)),
     sectionColumns: new SectionColumnsDsl(new PlaywrightSectionColumnsDriver(page), setup),
     grid: new GridDsl(new PlaywrightGridDriver(page), setup, layout),
-    layoutImport: new LayoutImportDsl(new PlaywrightLayoutImportDriver(page, clock)),
+    layoutImport: new LayoutImportDsl(new PlaywrightLayoutImportDriver(page)),
     saveIndicator: new SaveIndicatorDsl(new PlaywrightSaveIndicatorDriver(page), character, clock),
     language,
     health: new HealthDsl(new PlaywrightHealthDriver(page)),
     characterImport: new CharacterImportDsl(
-      new PlaywrightCharacterImportDriver(page, clock),
+      new PlaywrightCharacterImportDriver(page),
       character,
       storageHelper
     ),
