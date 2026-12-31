@@ -27,8 +27,8 @@ the `pages: write` / `id-token: write` permissions it needs, scoped to the
    tests and the production build. Runs unless the inputs are verified and the
    app is deployed.
 3. **`e2e` jobs**: every device profile in four shards, each running
-   `npm run test:e2e:prod`, the same command the local pre-push hook runs.
-   Skipped when the inputs are verified.
+   `npm run test:e2e:prod`. Only CI runs the whole suite; the local pre-push
+   hook runs the fast tests. Skipped when the inputs are verified.
 4. **`record` job**: saves the `verified-` marker once all the above are green.
 5. **`deploy` job** (`main` only, never on pull requests): publishes the
    `dist/` build to GitHub Pages and saves the `deployed-` marker. Skipped when
