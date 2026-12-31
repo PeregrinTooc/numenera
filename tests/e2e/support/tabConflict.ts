@@ -33,6 +33,26 @@ export class TabConflictDsl {
     await this.otherTab().history.editsHaveSettled();
   }
 
+  async deletesInOtherTab(name: string): Promise<void> {
+    await this.otherTab().characters.comesToFront();
+    await this.otherTab().characters.deletes(name);
+  }
+
+  /** Both windows are visible, so this one has no occasion to save first. */
+  async deletesInOtherWindow(name: string): Promise<void> {
+    await this.otherTab().characters.deletes(name);
+  }
+
+  async exportsThenDeletesInOtherTab(name: string): Promise<void> {
+    await this.otherTab().characters.comesToFront();
+    await this.otherTab().characters.asksToDelete(name);
+    await this.otherTab().characters.exportsThenDeletes();
+  }
+
+  async expectDownloadedInOtherTab(name: string, tier: number): Promise<void> {
+    await this.otherTab().characters.expectDownloaded({ name, tier });
+  }
+
   async expectWarned(): Promise<void> {
     await this.driver.expectConflictWarning(true);
   }

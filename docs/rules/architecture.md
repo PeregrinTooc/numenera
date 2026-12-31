@@ -28,6 +28,11 @@ version history, export file handle, tab channel) live in
 `src/characters/characterNames.ts`. The adapters use those of the open character, or the
 ones given to their constructor.
 
+A deleted character leaves a mark `{ name }`, whose names are there too: the record
+`deletion-mark` (with `:<id>` for every character but the first) in the character database,
+or `numenera-character-deletion-mark` (likewise) in localStorage. Whoever lists or opens
+characters treats a marked id as gone, even if there is data for it.
+
 `src/storage/ICharacterStorage.ts` defines the contract:
 
 ```typescript
@@ -36,6 +41,8 @@ interface ICharacterStorage {
   save(character: Character): Promise<void>;
   load(): Promise<Character | null>;
   clear(): Promise<void>;
+  delete(mark: DeletionMark): Promise<void>;
+  loadDeletionMark(): Promise<DeletionMark | null>;
   isAvailable(): Promise<boolean>;
 }
 ```

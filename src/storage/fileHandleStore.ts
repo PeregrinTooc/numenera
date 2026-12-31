@@ -37,12 +37,12 @@ export async function persistFileHandle(handle: FileSystemFileHandle): Promise<v
   }
 }
 
-/** Remove the persisted export file handle. Rejects if IndexedDB fails. */
-export async function deleteFileHandle(): Promise<void> {
+/** Remove the export file handle persisted under `key`. Rejects if IndexedDB fails. */
+export async function deleteFileHandle(key: string = HANDLE_STORAGE_KEY): Promise<void> {
   const db = await openHandleDB();
   const tx = db.transaction(HANDLES_STORE_NAME, "readwrite");
   const store = tx.objectStore(HANDLES_STORE_NAME);
-  store.delete(HANDLE_STORAGE_KEY);
+  store.delete(key);
   await transactionDone(tx);
 }
 

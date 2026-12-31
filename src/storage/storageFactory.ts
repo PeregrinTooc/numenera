@@ -1,10 +1,11 @@
 import { ICharacterStorage } from "./ICharacterStorage.js";
-import type { CharacterNames } from "@/characters/characterNames";
+import type { CharacterNames, DeletionMark } from "@/characters/characterNames";
 import type { Character } from "@/types/character";
 import { IndexedDBStorageImpl } from "./indexedDBStorageImpl.js";
 import { LocalStorageImpl } from "./localStorageImpl.js";
 import { VersionHistoryManager } from "./versionHistory.js";
-import { CHARACTER_DB_NAME } from "./storageConstants.js";
+import { deleteFileHandle } from "./fileHandleStore";
+import { CHARACTER_DB_NAME, VERSION_HISTORY_DB_NAME } from "./storageConstants.js";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { logger } from "@/utils/logger";
 import { SystemClock } from "@/services/clock";
@@ -12,21 +13,20 @@ import { SystemClock } from "@/services/clock";
 let storageInstance: ICharacterStorage | null = null;
 let versionHistoryPromise: Promise<VersionHistoryManager> | null = null;
 
-const DB_NAME = CHARACTER_DB_NAME;
-
-async function deleteEmptyIndexedDB(): Promise<void> {
+/** Does not wait for a tab that has the database open: it goes once that tab closes it. */
+async function deleteDatabase(name: string): Promise<void> {
   return new Promise((resolve) => {
-    const request = indexedDB.deleteDatabase(DB_NAME);
+    const request = indexedDB.deleteDatabase(name);
     request.onsuccess = () => {
-      logger.info("Deleted IndexedDB without object store, will recreate fresh");
+      logger.info(`Deleted the database ${name}`);
       resolve();
     };
     request.onerror = () => {
-      console.warn("Failed to delete IndexedDB without object store");
+      console.warn(`Failed to delete the database ${name}:`, request.error);
       resolve();
     };
     request.onblocked = () => {
-      console.warn("IndexedDB deletion blocked, will use localStorage");
+      console.warn(`The database ${name} is still open, so it is not deleted yet`);
       resolve();
     };
   });
@@ -44,7 +44,7 @@ async function openVerifiedIndexedDB(): Promise<IndexedDBStorageImpl> {
   if (!(await storage.hasObjectStore())) {
     console.warn("IndexedDB has no object store, recreating it");
     await storage.close();
-    await deleteEmptyIndexedDB();
+    await deleteDatabase(CHARACTER_DB_NAME);
 
     storage = new IndexedDBStorageImpl(new SystemClock());
     await storage.init();
@@ -119,14 +119,29 @@ export async function loadRawCharacterState(): Promise<unknown> {
   return storage.load();
 }
 
-/** The stored data of every character, by id and exactly as stored. */
+/** The stored data of every character that was not deleted, by id and exactly as stored. */
 export async function loadRawCharacterStates(): Promise<Map<string, unknown>> {
   const storage = await getStorage();
   // One left behind from a time when IndexedDB did not work moves there once it is opened.
   const inLocalStorage = await LocalStorageImpl.loadAll();
-  return storage instanceof IndexedDBStorageImpl
-    ? new Map([...inLocalStorage, ...(await storage.loadAll())])
-    : inLocalStorage;
+  if (!(storage instanceof IndexedDBStorageImpl)) return inLocalStorage;
+
+  const characters = new Map([...inLocalStorage, ...(await storage.loadAll())]);
+  // Read last, so that a deletion in between counts
+  for (const id of await storage.loadDeletedIds()) characters.delete(id);
+  return characters;
+}
+
+/** Run `action` on the storage of the character with these names, which need not be the open one. */
+async function withStorageOf(
+  names: CharacterNames,
+  action: (storage: ICharacterStorage) => Promise<void>
+): Promise<void> {
+  if ((await getStorage()) instanceof LocalStorageImpl) return action(new LocalStorageImpl(names));
+
+  const storage = new IndexedDBStorageImpl(new SystemClock(), names);
+  await storage.init();
+  await action(storage).finally(() => storage.close());
 }
 
 /** Store a character that is not the open one, under `names`. */
@@ -134,12 +149,46 @@ export async function saveCharacterUnder(
   names: CharacterNames,
   character: Character
 ): Promise<void> {
-  if ((await getStorage()) instanceof LocalStorageImpl) {
-    return new LocalStorageImpl(names).save(character);
+  await withStorageOf(names, (storage) => storage.save(character));
+}
+
+/** Delete the character with these names; what else is kept for it goes with `removeRemains`. */
+export async function deleteCharacterUnder(
+  names: CharacterNames,
+  mark: DeletionMark
+): Promise<void> {
+  await withStorageOf(names, (storage) => storage.delete(mark));
+}
+
+/** The mark of the open character if it was deleted, else null. */
+export async function loadDeletionMark(): Promise<DeletionMark | null> {
+  const storage = await getStorage();
+  return storage.loadDeletionMark();
+}
+
+/** Remove whatever is still stored for a deleted character. */
+export async function removeRemains(names: CharacterNames): Promise<void> {
+  const inLocalStorage = new LocalStorageImpl(names);
+  const removals = await Promise.allSettled([
+    withStorageOf(names, (storage) => storage.clear()),
+    withStorageOf(names, (storage) => storage.clearCorruptedBackup()),
+    inLocalStorage.clear(),
+    inLocalStorage.clearCorruptedBackup(),
+    deleteFileHandle(names.exportFileHandleKey),
+    deleteVersionHistory(names.versionHistoryDatabase),
+  ]);
+  for (const removal of removals) {
+    // Continuing is fine: the character is marked as deleted, so nothing reads what is left.
+    if (removal.status === "rejected") {
+      console.warn("Failed to remove a part of a deleted character:", removal.reason);
+    }
   }
-  const storage = new IndexedDBStorageImpl(new SystemClock(), names);
-  await storage.init();
-  await storage.save(character).finally(() => storage.close());
+}
+
+async function deleteVersionHistory(database: string): Promise<void> {
+  // This page would block the deletion of a history it has open itself
+  if (database === VERSION_HISTORY_DB_NAME) await (await versionHistoryPromise)?.close();
+  await deleteDatabase(database);
 }
 
 /** Keep a copy of unreadable stored data; a later copy replaces an earlier one. */

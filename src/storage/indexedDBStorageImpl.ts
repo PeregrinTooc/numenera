@@ -8,7 +8,14 @@ import {
   runRequest,
   transactionDone,
 } from "./idb.js";
-import { characterNames, idOfRecord, type CharacterNames } from "@/characters/characterNames";
+import {
+  characterNames,
+  deletionMarkNamesOf,
+  idOfDeletionMark,
+  idOfRecord,
+  type CharacterNames,
+  type DeletionMark,
+} from "@/characters/characterNames";
 import type { Character } from "@/types/character";
 import { logger } from "@/utils/logger";
 import type { Clock } from "@/services/clock";
@@ -88,7 +95,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
     return result || null;
   }
 
-  /** The raw stored data of every character, by id. */
+  /** The raw stored data of every character, by id, also of one saved after it was deleted. */
   async loadAll(): Promise<Map<string, unknown>> {
     const store = (await this.requireStore())
       .transaction([STORE_NAME], "readonly")
@@ -105,6 +112,30 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
       if (id !== null) characters.set(id, values[position]);
     });
     return characters;
+  }
+
+  async delete(mark: DeletionMark): Promise<void> {
+    const transaction = (await this.requireStore()).transaction([STORE_NAME], "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+    store.delete(this.names.recordKey);
+    store.put(mark, deletionMarkNamesOf(this.names).recordKey);
+    await transactionDone(transaction);
+  }
+
+  async loadDeletionMark(): Promise<DeletionMark | null> {
+    const mark = await this.getInternal(deletionMarkNamesOf(this.names).recordKey);
+    return mark as DeletionMark | null;
+  }
+
+  async loadDeletedIds(): Promise<string[]> {
+    const keys = await runRequest(
+      await this.requireStore(),
+      STORE_NAME,
+      "readonly",
+      (store) => store.getAllKeys(),
+      () => new Error("Failed to load the deletion marks")
+    );
+    return keys.map((key) => idOfDeletionMark(String(key))).filter((id) => id !== null);
   }
 
   async saveCorruptedBackup(raw: unknown): Promise<void> {
@@ -194,7 +225,8 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
       }
 
       const stored = localStorage.getItem(this.names.localStorageKey);
-      if (!stored) {
+      const mark = localStorage.getItem(deletionMarkNamesOf(this.names).localStorageKey);
+      if (!stored || mark !== null) {
         return;
       }
 

@@ -17,6 +17,7 @@ import {
   keepUnreadableCharacter,
   offerUnreadableBackup,
 } from "./unreadableCharacter";
+import { leaveOnceDeleted, tellOfDeletion } from "@/characters/deletedOpenCharacter";
 import { VersionState } from "@/services/versionState";
 import { VersionHistoryService } from "@/services/versionHistoryService";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
@@ -34,6 +35,7 @@ import type { Character } from "@/types/character";
  * Flush a pending debounced save on unload so a last-moment edit is not lost.
  * Best effort: the save is initiated synchronously, but unload cannot await it.
  * pagehide covers mobile Safari / bfcache; a second flush is a no-op.
+ * A hidden page flushes too, so that another tab finds the latest state in storage.
  */
 function registerUnloadFlush(ctx: AppContext): void {
   const flushAutoSaveOnUnload = (): void => {
@@ -41,6 +43,9 @@ function registerUnloadFlush(ctx: AppContext): void {
   };
   window.addEventListener("beforeunload", flushAutoSaveOnUnload);
   window.addEventListener("pagehide", flushAutoSaveOnUnload);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushAutoSaveOnUnload();
+  });
 }
 
 /** Re-render the sheet from storage (or the default character) when the language changes. */
@@ -133,8 +138,10 @@ async function initVersionHistory(
 export async function bootstrap(ctx: AppContext): Promise<void> {
   installTestHooks(ctx);
   registerUnloadFlush(ctx);
+  if (await leaveOnceDeleted()) return;
 
   await initI18n();
+  tellOfDeletion();
   registerLanguageChangeRender(ctx);
 
   const { character: initialCharacter, stored } = await loadInitialCharacter();

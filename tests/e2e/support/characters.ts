@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
 import type { Character } from "@/types/character";
 import type { CharacterDsl } from "./character.js";
@@ -21,7 +22,7 @@ function stored(name: string, versionCount = 1): StoredCharacter {
 }
 
 /**
- * My characters: those a scenario starts with, the list of them, switching and adding.
+ * My characters: those a scenario starts with, the list of them, switching, adding and deleting.
  * Each step that says what I start with stores them all again and opens the app on the first,
  * so these steps belong before any other change to the app's storage.
  */
@@ -35,6 +36,11 @@ export class CharactersDsl {
 
   async has(names: string[]): Promise<void> {
     this.mine = names.map((name) => stored(name));
+    await this.storeAndOpen();
+  }
+
+  async alsoHas(name: string): Promise<void> {
+    this.mine.push(stored(name));
     await this.storeAndOpen();
   }
 
@@ -85,6 +91,78 @@ export class CharactersDsl {
 
   async addsExample(): Promise<void> {
     await this.character.loadsSampleCharacter();
+  }
+
+  async exportsFromList(name: string): Promise<void> {
+    await this.driver.openList();
+    await this.driver.exportFromMenu(name);
+    await this.driver.downloadedCharacter();
+  }
+
+  async asksToDelete(name: string): Promise<void> {
+    await this.driver.openList();
+    await this.driver.askToDelete(name);
+  }
+
+  async confirmsDeleting(): Promise<void> {
+    await this.driver.answerDeletion("confirm");
+  }
+
+  async decidesAgainstDeleting(): Promise<void> {
+    await this.driver.answerDeletion("cancel");
+  }
+
+  async exportsThenDeletes(): Promise<void> {
+    await this.driver.answerDeletion("export");
+    await this.driver.downloadedCharacter();
+  }
+
+  async goesOn(): Promise<void> {
+    await this.driver.goOn();
+  }
+
+  async expectToldOfExportAndDeletion(name: string): Promise<void> {
+    await this.driver.expectDeletionReport(name);
+  }
+
+  /** Deletes a character that is not open; the list stays. */
+  async deletes(name: string): Promise<void> {
+    await this.asksToDelete(name);
+    await this.confirmsDeleting();
+    await this.driver.expectNotListed(name);
+  }
+
+  async cannotBeDeleted(): Promise<void> {
+    await this.driver.failDeletions();
+  }
+
+  async leavesApp(): Promise<void> {
+    await this.driver.leaveApp();
+  }
+
+  async goesBackToApp(): Promise<void> {
+    await this.driver.goBackToApp();
+  }
+
+  /** My other tabs are no longer in front. */
+  async comesToFront(): Promise<void> {
+    await this.driver.hideOtherTabs();
+  }
+
+  async expectDeletionChoices(labels: string[]): Promise<void> {
+    await this.driver.expectDeletionChoices(labels);
+  }
+
+  async expectToldNotDeleted(): Promise<void> {
+    await this.driver.expectAlert("The character was not deleted");
+  }
+
+  async expectToldOfDeletion(name: string): Promise<void> {
+    await this.driver.expectDeletionNotice(name);
+  }
+
+  async expectDownloaded(details: Partial<Character>): Promise<void> {
+    expect(await this.driver.downloadedCharacter()).toMatchObject(details);
   }
 
   async expectOpen(name: string): Promise<void> {

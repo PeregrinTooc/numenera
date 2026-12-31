@@ -8,33 +8,76 @@ export interface ListedCharacter extends Character {
   id: string;
 }
 
-interface CharactersModalConfig {
-  characters: ListedCharacter[];
+export interface CharactersModalConfig {
   openId: string;
   onOpen: (id: string) => void;
+  onExport: (character: ListedCharacter) => void;
+  onDelete: (character: ListedCharacter) => void;
   onNew: () => void;
   onAddExample: () => void;
   onClose: () => void;
 }
 
-/** The list of all characters: a click on one opens it, the footer adds another. */
+/**
+ * The list of all characters: a click on one opens it, its menu exports or deletes it, the footer
+ * adds another.
+ */
 export class CharactersModal extends ModalBehavior {
-  constructor(private readonly config: CharactersModalConfig) {
+  private characters: ListedCharacter[] = [];
+  /** The character whose menu is open. */
+  private menuId: string | null = null;
+
+  /** @param draw Puts the list on screen, now and whenever it changes. */
+  constructor(
+    private readonly config: CharactersModalConfig,
+    private readonly draw: (content: TemplateResult) => void
+  ) {
     super({ onConfirm: config.onClose, onCancel: config.onClose });
   }
 
+  showCharacters(characters: ListedCharacter[]): void {
+    this.characters = characters;
+    this.showMenuOf(null);
+  }
+
+  private showMenuOf(id: string | null): void {
+    this.menuId = id;
+    this.draw(this.render());
+  }
+
+  /** Takes the focus back to the button, as the item that has it goes away. */
+  private closeMenu(id: string): void {
+    document.getElementById(menuButtonId(id))?.focus();
+    this.showMenuOf(null);
+  }
+
+  /** While a menu is open, a click next to it closes the menu and does nothing else. */
+  private handleClick(e: Event): void {
+    if (this.menuId === null) {
+      this.handleBackdropClick(e);
+    } else if (!(e.target as Element).closest(".character-row-actions")) {
+      e.stopPropagation();
+      this.showMenuOf(null);
+    }
+  }
+
   protected handleKeyDown(e: KeyboardEvent): void {
+    if (e.key === "Escape" && this.menuId !== null) {
+      e.preventDefault();
+      this.closeMenu(this.menuId);
+      return;
+    }
     super.handleKeyDown(e);
     if (e.key === "Tab") {
       FocusTrappingBehavior.handleTabKey(e, '[data-testid="characters-modal"]');
     }
   }
 
-  render(): TemplateResult {
+  private render(): TemplateResult {
     return html`
       <div
         class="card-edit-modal-backdrop"
-        @click=${this.handleBackdropClick}
+        @click=${{ handleEvent: (e: Event) => this.handleClick(e), capture: true }}
         @keydown=${this.handleKeyDown}
         data-testid="characters-modal-backdrop"
       >
@@ -58,7 +101,7 @@ export class CharactersModal extends ModalBehavior {
             </button>
           </div>
           <ul class="characters-list">
-            ${this.config.characters.map((character) => this.renderRow(character))}
+            ${this.characters.map((character) => this.renderRow(character))}
           </ul>
           ${this.renderFooter()}
         </div>
@@ -96,9 +139,55 @@ export class CharactersModal extends ModalBehavior {
         >
           ${renderPortrait(character)} ${renderIntroduction(character, isOpen)}
         </button>
+        ${this.renderActions(character)}
       </li>
     `;
   }
+
+  private renderActions(character: ListedCharacter): TemplateResult {
+    const { id, name } = character;
+    const isMenuOpen = id === this.menuId;
+    return html`
+      <div class="character-row-actions">
+        <button
+          id=${menuButtonId(id)}
+          class="characters-icon-button"
+          data-testid="character-menu"
+          aria-label=${t("characters.menu", { name: shownName(name) })}
+          aria-expanded=${isMenuOpen}
+          @click=${() => this.showMenuOf(isMenuOpen ? null : id)}
+        >
+          <span aria-hidden="true">⋮</span>
+        </button>
+        ${isMenuOpen ? this.renderMenu(character) : nothing}
+      </div>
+    `;
+  }
+
+  private renderMenu(character: ListedCharacter): TemplateResult {
+    const choose = (action: (character: ListedCharacter) => void) => (): void => {
+      this.closeMenu(character.id);
+      action(character);
+    };
+    return html`
+      <div class="character-row-menu">
+        <button data-testid="character-export" @click=${choose(this.config.onExport)}>
+          ${t("buttons.export")}
+        </button>
+        <button data-testid="character-delete" @click=${choose(this.config.onDelete)}>
+          ${t("characters.delete.confirm")}
+        </button>
+      </div>
+    `;
+  }
+}
+
+function menuButtonId(id: string): string {
+  return `character-menu-${id}`;
+}
+
+export function shownName(name: string): string {
+  return name.trim() || t("characters.unnamed");
 }
 
 function renderPortrait({ portrait, name }: Character): TemplateResult {
@@ -111,13 +200,13 @@ function renderPortrait({ portrait, name }: Character): TemplateResult {
 }
 
 function renderIntroduction(character: Character, isOpen: boolean): TemplateResult {
-  const name = character.name.trim();
+  const isUnnamed = !character.name.trim();
   return html`
     <span class="character-row-text">
       <span
-        class="character-row-name ${name ? "" : "character-row-unnamed"}"
+        class="character-row-name ${isUnnamed ? "character-row-unnamed" : ""}"
         data-testid="character-row-name"
-        >${name || t("characters.unnamed")}</span
+        >${shownName(character.name)}</span
       >
       <span class="character-row-summary" data-testid="character-row-summary"
         >${summarize(character)}</span

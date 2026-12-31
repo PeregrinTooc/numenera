@@ -104,6 +104,67 @@ Feature: Keeping several characters
         When I open my characters
         Then my characters are listed as "Kael", "Kael the Wanderer" and "Mira"
 
+    # Deleting
+
+    Scenario: Deleting a character takes it off the list
+        When I delete "Mira"
+        And I confirm deleting the character
+        Then my only character is "Kael"
+        When I reload the page
+        And I open my characters
+        Then my only character is "Kael"
+
+    Scenario: Thinking better of deleting keeps the character
+        When I delete "Mira"
+        And I decide against deleting the character
+        Then my characters are listed as "Kael" and "Mira"
+
+    Scenario: Exporting and deleting in one go
+        When I delete "Mira"
+        Then I can choose between "Delete", "Export, then delete" and "Cancel"
+        When I choose to export and then delete the character
+        Then a file named like "mira" should be downloaded
+        And my only character is "Kael"
+
+    Scenario: Exporting a character that is not open
+        When I export "Mira" from the list
+        Then a file named like "mira" should be downloaded
+        And my characters are listed as "Kael" and "Mira"
+
+    Scenario: Deleting the open character opens the first in the list
+        Given I also have the character "Zed"
+        When I switch to "Mira"
+        And I delete "Mira"
+        And I confirm deleting the character
+        Then the character "Kael" should be displayed
+
+    Scenario: Exporting and deleting the open character
+        When I delete "Kael"
+        And I choose to export and then delete the character
+        Then a file named like "kael" should be downloaded
+        And I am told that "Kael" was exported and deleted
+        When I go on
+        Then the character "Mira" should be displayed
+
+    Scenario: Deleting my last character leaves me a blank one
+        Given I have deleted "Mira"
+        When I delete "Kael"
+        And I confirm deleting the character
+        Then the character sheet should show empty states
+
+    Scenario: A character that cannot be deleted stays as it was
+        Given "Kael" has a history of 3 versions
+        And the browser cannot delete characters
+        When I change my tier to 4
+        And I delete "Kael"
+        And I confirm deleting the character
+        Then I am told that the character was not deleted
+        And the character "Kael" should be displayed
+        When I switch to "Mira"
+        And I switch to "Kael"
+        Then my character sheet shows my tier as 4
+        And the navigator shows version 4 of 4
+
     # Two tabs
 
     Scenario: Two tabs can show different characters
@@ -117,3 +178,31 @@ Feature: Keeping several characters
         And a name change to "Mira Voss" is recorded in the other tab
         Then I am not warned about conflicting changes
         And I am not offered a newer version
+
+    Scenario: A character deleted in another tab leaves this one
+        Given "Mira" is open in another tab
+        When "Kael" is deleted in the other tab
+        Then I am told that "Kael" was deleted
+        And the character "Mira" should be displayed
+
+    Scenario: A change not saved yet does not bring back a character deleted in another window
+        Given "Mira" is open in another tab
+        When I change my tier to 4
+        And "Kael" is deleted in a window next to this one
+        Then I am told that "Kael" was deleted
+        When I open my characters
+        Then my only character is "Mira"
+
+    Scenario: Going back to a page whose character was deleted meanwhile
+        Given "Mira" is open in another tab
+        When I leave the app for another page
+        And "Kael" is deleted in the other tab
+        And I go back to the app
+        Then I am told that "Kael" was deleted
+        And the character "Mira" should be displayed
+
+    Scenario: Exporting and deleting in another tab includes what I just changed here
+        Given "Mira" is open in another tab
+        When I change my tier to 4
+        And "Kael" is exported and then deleted in the other tab
+        Then the file downloaded there holds "Kael" with tier 4

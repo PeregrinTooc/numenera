@@ -1,3 +1,4 @@
+import type { DeletionMark } from "@/characters/characterNames";
 import type { Character } from "@/types/character";
 
 /**
@@ -25,6 +26,15 @@ export interface ICharacterStorage {
    * @throws Error if clear operation fails
    */
   clear(): Promise<void>;
+
+  /**
+   * Remove the character for good: `mark` stays in its place.
+   * @throws Error if that fails; then the character is still there
+   */
+  delete(mark: DeletionMark): Promise<void>;
+
+  /** @returns The mark of the character if it was deleted, else null */
+  loadDeletionMark(): Promise<DeletionMark | null>;
 
   /**
    * Keep a copy of stored data the app could not read, exactly as it was stored

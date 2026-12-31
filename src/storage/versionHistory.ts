@@ -179,8 +179,8 @@ export class VersionHistoryManager {
     );
   }
 
-  close(): void {
-    void this.connection?.close();
+  async close(): Promise<void> {
+    await this.connection?.close();
     this.connection = null;
   }
 }

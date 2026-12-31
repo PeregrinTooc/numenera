@@ -126,7 +126,8 @@ export class ExportManager {
     await writable.close();
   }
 
-  private async downloadFile(character: Character): Promise<void> {
+  /** Download the character without asking for a location. */
+  async downloadFile(character: Character): Promise<void> {
     const filename = this.generateFilename(character);
     downloadTextFile(filename, this.serialize(character), "application/json", this.clock);
   }

@@ -538,10 +538,32 @@ page, so the open character never changes during the life of a page.**
   the tab, so that another tab can show a different character.
 - Storage, version history, the remembered export file and the tab channel take their
   names from it and need not know that there are several characters.
-- `Characters.ts` lists, opens and adds characters. The header only dispatches
+- `Characters.ts` lists, opens, adds, exports and deletes characters. The header only dispatches
   `characters-requested`. To open one it saves the current character, remembers the
   choice and reloads. If saving fails, the page stays and the save indicator says so.
 - The section layout belongs to the user, not to a character.
+
+### Deleting
+
+- One transaction removes the character's record and leaves a **mark** that the id is
+  deleted. If it fails, nothing has changed. The version history, the unreadable copy, the
+  export file handle and a copy in localStorage are removed afterwards, each on its own: the
+  mark hides whatever cannot be removed.
+- The mark is there because another tab can still save the character afterwards. It cannot
+  look first: a save on unload has to be issued and committed at once. So it may write, and
+  whoever lists or opens characters treats a marked id as gone. Ids are never reused, so
+  marks stay.
+- The mark is kept where the character was deleted. One in localStorage, from a time when
+  IndexedDB did not work, does not hide a record in IndexedDB, which may be another state.
+- `deletedOpenCharacter.ts` is the one place where a page leaves a deleted character: when it
+  starts, it removes what a late save has left, chooses the first of the others, reloads and
+  then tells the user. A running page only needs a reason to look: the message
+  `character-deleted` on the character's tab channel makes it reload, and so it looks when it
+  comes back from the back/forward cache.
+- The tab that deletes its own character has chosen the next one before it sends that message,
+  so it has nothing to tell. It reloads at once, except after "Export, then delete": a
+  browser can still be asking whether to download the file, and a reload would cancel that.
+  A message then covers the page until the user goes on.
 
 ### Rationale
 
