@@ -1,4 +1,4 @@
-import { When, Then } from "@cucumber/cucumber";
+import { Given, When, Then } from "@cucumber/cucumber";
 import { CustomWorld } from "../support/world.js";
 
 When(
@@ -27,5 +27,19 @@ Then(
   "the tier should have been adjusted to {string}",
   async function (this: CustomWorld, tier: string) {
     await this.character.expectBasicInfoShows("tier", tier);
+  }
+);
+
+When(
+  "I import a file of {string} in which an attack has no modifier",
+  async function (this: CustomWorld, name: string) {
+    await this.characterImport.importsCharacterWithDamagedAttack(name);
+  }
+);
+
+Given(
+  "my saved character {string} has an attack without a modifier",
+  async function (this: CustomWorld, name: string) {
+    await this.characterImport.hasSavedCharacterWithDamagedAttack(name);
   }
 );

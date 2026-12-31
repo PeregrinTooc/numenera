@@ -81,3 +81,12 @@ export const IMPORTABLE_CHARACTERS: Record<string, Character> = {
     },
   },
 };
+
+/** Its only attack lacks the modifier. */
+export function characterWithDamagedAttack(name: string): Record<string, unknown> {
+  return {
+    ...IMPORTABLE_CHARACTERS["test-hero.numenera"],
+    name,
+    attacks: [{ name: "Test Attack", damage: 4, range: "Immediate" }],
+  };
+}
