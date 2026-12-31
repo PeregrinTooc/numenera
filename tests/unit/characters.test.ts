@@ -1,30 +1,21 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { openDatabase, transactionDone } from "@/storage/idb";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Characters } from "@/characters/Characters";
 import { STORAGE_WRITE_FAILED_EVENT } from "@/storage/storageWriteFailure";
-import type { Character } from "@/types/character";
-import { createTestCharacter } from "../factories/character";
 import { abortWriteTransactions } from "./helpers/abortingTransaction";
+import {
+  askForList,
+  charactersAfterReload,
+  find,
+  listed,
+  loadCharactersPage,
+  named,
+  openList,
+  setupCharacters,
+  store,
+  textsOf,
+} from "./helpers/charactersPage";
 
 const LOCAL_STORAGE_KEY = "numenera-character-state";
-
-/** Leaves nothing but `records` in the character database. */
-async function store(records: Record<string, unknown>): Promise<void> {
-  const db = await openDatabase(
-    "numenera-character-db",
-    1,
-    (database) => database.createObjectStore("characters"),
-    (cause) => cause
-  );
-  const transaction = db.transaction("characters", "readwrite");
-  const characters = transaction.objectStore("characters");
-  characters.clear();
-  for (const [key, value] of Object.entries(records)) characters.put(value, key);
-  await transactionDone(transaction);
-  db.close();
-}
-
-const named = (name: string, details: Partial<Character> = {}): Character =>
-  createTestCharacter({ name, ...details });
 
 /** A browser that has IndexedDB but cannot open anything in it. */
 function breakIndexedDB(): void {
@@ -37,63 +28,16 @@ function breakIndexedDB(): void {
   });
 }
 
-function find(testId: string): HTMLElement | null {
-  return document.querySelector(`[data-testid="${testId}"]`);
-}
-
-function textsOf(testId: string, within = "body"): string[] {
-  const elements = document.querySelectorAll(`${within} [data-testid="${testId}"]`);
-  return Array.from(elements, (element) => element.textContent!.trim());
-}
-
 describe("the characters", () => {
   let saveOpenCharacter: () => Promise<void>;
 
-  beforeEach(async () => {
-    localStorage.clear();
-    window.sessionStorage.clear();
-    await store({ current: named("Kael"), mira: named("Mira") });
+  setupCharacters();
+
+  beforeEach(() => {
     saveOpenCharacter = async () => {};
-    vi.spyOn(window, "addEventListener");
   });
 
-  /** A page gone no longer answers when the list is asked for. */
-  function leavePage(): void {
-    vi.mocked(window.addEventListener).mock.calls.forEach((listener) => {
-      if (listener[0] === "characters-requested") window.removeEventListener(...listener);
-    });
-  }
-
-  afterEach(() => {
-    leavePage();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-    document.body.innerHTML = "";
-  });
-
-  /** A page that loads now, on the character this tab last opened. */
-  async function loadPage(): Promise<import("@/characters/Characters").Characters> {
-    leavePage();
-    vi.resetModules();
-    await (await import("@/i18n/index")).initI18n();
-    const { Characters } = await import("@/characters/Characters");
-    return new Characters(() => saveOpenCharacter());
-  }
-
-  function askForList(): void {
-    window.dispatchEvent(new CustomEvent("characters-requested"));
-  }
-
-  async function openList(): Promise<void> {
-    askForList();
-    await vi.waitFor(() => expect(find("characters-modal")).not.toBeNull());
-  }
-
-  async function listed(testId = "character-row-name"): Promise<string[]> {
-    await loadPage();
-    await openList();
-    return textsOf(testId);
-  }
+  const loadPage = (): Promise<Characters> => loadCharactersPage(() => saveOpenCharacter());
 
   describe("in the list", () => {
     it("come sorted by name, those without one last", async () => {
@@ -193,14 +137,6 @@ describe("the characters", () => {
       failures = [];
       window.addEventListener(STORAGE_WRITE_FAILED_EVENT, recordFailure);
     });
-
-    /** What the list shows once the page has reloaded; the open character is marked. */
-    async function charactersAfterReload(): Promise<string[]> {
-      document.body.innerHTML = "";
-      const names = await listed();
-      const [open] = textsOf("character-row-name", '[aria-current="true"]');
-      return names.map((name) => (name === open ? `${name} (open)` : name));
-    }
 
     it("saves the open character before it opens the one clicked", async () => {
       let savedWhileOpen: string | null = null;
