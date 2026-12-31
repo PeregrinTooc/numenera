@@ -42,13 +42,15 @@ A pull request runs the full suite, so it's fully validated before merge, but
 the `changes` job only sets `deploy` for `refs/heads/main`, so a PR can never
 publish to production, even from a fork.
 
-If branch protection ever requires the E2E checks: a skipped matrix job reports
-one check with the unexpanded name `E2E (${{ matrix.device }}, …)`, so required
-checks naming each device would wait forever on a docs-only PR. Require a
-non-matrix job instead.
+The ruleset on GitHub requires the **`CI verdict`** job, not the jobs above: it
+fails if any of them failed or was cancelled, and passes when the rest were
+skipped as not needed. Require no matrix job by name: a skipped one reports a
+single check with the unexpanded name `E2E (${{ matrix.device }}, …)`. A new job
+belongs in the verdict's `needs`.
 
 A second workflow, `pull-request-size.yml`, fails a pull request with more than 30
-changed files unless it has the label `large change` (Rule #1).
+changed files unless it has the label `large change` (Rule #1). The ruleset
+requires its check, `At most 30 changed files`, as well.
 
 ## Where it's published
 
