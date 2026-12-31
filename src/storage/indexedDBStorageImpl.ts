@@ -1,6 +1,7 @@
 import type { ICharacterStorage } from "./ICharacterStorage.js";
 import { CHARACTER_DB_NAME } from "./storageConstants.js";
 import {
+  DatabaseConnection,
   openDatabase,
   requestToPromise,
   requireDatabase,
@@ -18,7 +19,7 @@ const DB_VERSION = 1;
 const AVAILABILITY_TIMEOUT_MS = 1000;
 
 export class IndexedDBStorageImpl implements ICharacterStorage {
-  private db: IDBDatabase | null = null;
+  private connection: DatabaseConnection | null = null;
 
   /**
    * @param clock Times the wait in isAvailable() for the probe database to open
@@ -30,16 +31,19 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
   ) {}
 
   async init(): Promise<void> {
-    this.db = await openDatabase(
-      DB_NAME,
-      DB_VERSION,
-      (db) => {
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
-        }
-      },
-      () => new Error("Failed to open IndexedDB")
+    this.connection = new DatabaseConnection(() =>
+      openDatabase(
+        DB_NAME,
+        DB_VERSION,
+        (db) => {
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        },
+        () => new Error("Failed to open IndexedDB")
+      )
     );
+    await this.connection.get();
   }
 
   async save(character: Character): Promise<void> {
@@ -51,7 +55,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
   }
 
   private async putInternal(key: string, value: unknown): Promise<void> {
-    const transaction = this.requireStore().transaction([STORE_NAME], "readwrite");
+    const transaction = (await this.requireStore()).transaction([STORE_NAME], "readwrite");
     const request = transaction.objectStore(STORE_NAME).put(value, key);
     const done = transactionDone(
       transaction,
@@ -75,7 +79,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
 
   private async getInternal(key: string): Promise<unknown> {
     const result = await runRequest(
-      this.requireStore(),
+      await this.requireStore(),
       STORE_NAME,
       "readonly",
       (store) => store.get(key),
@@ -86,7 +90,9 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
 
   /** The raw stored data of every character, by id. */
   async loadAll(): Promise<Map<string, unknown>> {
-    const store = this.requireStore().transaction([STORE_NAME], "readonly").objectStore(STORE_NAME);
+    const store = (await this.requireStore())
+      .transaction([STORE_NAME], "readonly")
+      .objectStore(STORE_NAME);
     const failure = (): Error => new Error("Failed to load the characters");
     const [keys, values] = await Promise.all([
       requestToPromise(store.getAllKeys(), failure),
@@ -119,7 +125,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
 
   private async deleteInternal(key: string): Promise<void> {
     await runRequest(
-      this.requireStore(),
+      await this.requireStore(),
       STORE_NAME,
       "readwrite",
       (store) => store.delete(key),
@@ -127,26 +133,25 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
     );
   }
 
-  hasObjectStore(): boolean {
-    return this.requireOpen().objectStoreNames.contains(STORE_NAME);
+  async hasObjectStore(): Promise<boolean> {
+    return (await this.requireOpen()).objectStoreNames.contains(STORE_NAME);
   }
 
-  private requireOpen(): IDBDatabase {
-    return requireDatabase(this.db, "IndexedDB not initialized");
+  private requireOpen(): Promise<IDBDatabase> {
+    return requireDatabase(this.connection, "IndexedDB not initialized");
   }
 
-  private requireStore(): IDBDatabase {
-    if (!this.hasObjectStore()) {
+  private async requireStore(): Promise<IDBDatabase> {
+    const db = await this.requireOpen();
+    if (!db.objectStoreNames.contains(STORE_NAME)) {
       throw new Error(`Object store '${STORE_NAME}' not found in database`);
     }
-    return this.requireOpen();
+    return db;
   }
 
-  close(): void {
-    if (this.db) {
-      this.db.close();
-      this.db = null;
-    }
+  async close(): Promise<void> {
+    await this.connection?.close();
+    this.connection = null;
   }
 
   async isAvailable(): Promise<boolean> {
@@ -183,7 +188,7 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
 
   async migrateFromLocalStorage(): Promise<void> {
     try {
-      if (!this.db || !this.db.objectStoreNames.contains(STORE_NAME)) {
+      if (!(await this.hasObjectStore())) {
         console.warn("IndexedDB not ready for migration, skipping localStorage migration");
         return;
       }
