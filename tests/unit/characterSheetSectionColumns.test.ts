@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CharacterSheet } from "@/components/CharacterSheet";
+import { HOLD_MS } from "@/components/helpers/LongPressDrag";
 import { t } from "@/i18n/index";
 import { SECTION_COLUMNS_STORAGE_KEY } from "@/storage/storageConstants";
 import { getDefaultLayout, loadLayout, loadSectionColumns } from "@/storage/layoutStorage";
@@ -7,11 +8,11 @@ import type { Layout } from "@/types/layout";
 import { createCharacterWithItems } from "../factories/character.js";
 import { ManualClock } from "@/services/manualClock";
 
-function mountSheet(): CharacterSheet {
+function mountSheet(clock: ManualClock = new ManualClock()): CharacterSheet {
   document.body.innerHTML = '<div id="app"></div>';
   const sheet = new CharacterSheet(
     createCharacterWithItems(),
-    new ManualClock(),
+    clock,
     vi.fn(),
     vi.fn(),
     vi.fn(),
@@ -126,27 +127,23 @@ describe("CharacterSheet section columns", () => {
   });
 
   it("pressing the switch does not start a section drag", () => {
-    vi.useFakeTimers();
-    try {
-      const sheet = mountSheet();
-      sheet.toggleLayoutEditMode();
-      const button = switchIn("cyphers") as HTMLButtonElement;
+    const clock = new ManualClock();
+    const sheet = mountSheet(clock);
+    sheet.toggleLayoutEditMode();
+    const button = switchIn("cyphers") as HTMLButtonElement;
 
-      const press = new TouchEvent("touchstart", { bubbles: true, cancelable: true });
-      Object.defineProperty(press, "touches", { value: [{ clientX: 10, clientY: 10 }] });
-      button.dispatchEvent(press);
-      vi.advanceTimersByTime(1000);
+    const press = new TouchEvent("touchstart", { bubbles: true, cancelable: true });
+    Object.defineProperty(press, "touches", { value: [{ clientX: 10, clientY: 10 }] });
+    button.dispatchEvent(press);
+    clock.advance(HOLD_MS);
 
-      expect(document.querySelector(".dragging")).toBeNull();
+    expect(document.querySelector(".dragging")).toBeNull();
 
-      button.dispatchEvent(new TouchEvent("touchend", { bubbles: true }));
-      button.click();
+    button.dispatchEvent(new TouchEvent("touchend", { bubbles: true }));
+    button.click();
 
-      expect(document.querySelector(".dragging")).toBeNull();
-      expect(columnsWrapper("cyphers")?.dataset.columns).toBe("1");
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(document.querySelector(".dragging")).toBeNull();
+    expect(columnsWrapper("cyphers")?.dataset.columns).toBe("1");
   });
 
   it("Reset Layout restores the default columns", () => {
