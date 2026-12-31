@@ -3,6 +3,8 @@ import type { DeviceProfile } from "./device.js";
 import { TestStorageHelper } from "./testStorageHelper.js";
 import { SetupDsl } from "./setup.js";
 import { CharacterDsl } from "./character.js";
+import { CharactersDsl } from "./characters.js";
+import { PlaywrightCharactersDriver } from "./charactersDriver.js";
 import { PlaywrightSheetDriver } from "./sheetDriver.js";
 import { CardEditorDsl } from "./cardEditor.js";
 import { PlaywrightCardEditorDriver } from "./cardEditorDriver.js";
@@ -66,6 +68,7 @@ export interface Dsls {
   clock: ClockDriver;
   setup: SetupDsl;
   character: CharacterDsl;
+  characters: CharactersDsl;
   valueEditor: ValueEditorDsl;
   additionalFields: AdditionalFieldsDsl;
   cardEditor: CardEditorDsl;
@@ -137,6 +140,7 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     clock,
     setup,
     character,
+    characters: new CharactersDsl(new PlaywrightCharactersDriver(page), character),
     valueEditor: new ValueEditorDsl(valueEditorDriver),
     additionalFields,
     cardEditor: new CardEditorDsl(new PlaywrightCardEditorDriver(page)),

@@ -15,14 +15,8 @@ function createSheet(ctx: AppContext, character: Character, app: HTMLElement): C
   return new CharacterSheet(
     character,
     ctx.clock,
-    async () => {
-      void renderCharacterSheet(ctx, FULL_CHARACTER);
-      await saveCharacterState(FULL_CHARACTER);
-    },
-    async () => {
-      void renderCharacterSheet(ctx, NEW_CHARACTER);
-      await saveCharacterState(NEW_CHARACTER);
-    },
+    () => ctx.characters.add(FULL_CHARACTER),
+    () => ctx.characters.add(NEW_CHARACTER),
     fileActions.handleLoadFromFile,
     fileActions.handleExport,
     (change) => ctx.characterStore.edit(change),

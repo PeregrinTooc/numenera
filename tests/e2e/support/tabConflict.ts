@@ -1,11 +1,13 @@
 import type { Page } from "@playwright/test";
 import type { CharacterDsl } from "./character.js";
+import type { CharactersDsl } from "./characters.js";
 import type { TabConflictDriver } from "./tabConflictDriver.js";
 import type { VersionHistoryDsl } from "./versionHistory.js";
 
 /** The DSLs that act on the other tab. */
 export interface OtherTab {
   character: CharacterDsl;
+  characters: CharactersDsl;
   history: VersionHistoryDsl;
 }
 
@@ -21,10 +23,14 @@ export class TabConflictDsl {
     this.other = this.dslsFor(await this.driver.openOtherTab());
   }
 
+  async opensInOtherTab(name: string): Promise<void> {
+    await this.opensOtherTab();
+    await this.otherTab().characters.switchesTo(name);
+  }
+
   async recordsNameChangeInOtherTab(name: string): Promise<void> {
-    if (!this.other) throw new Error("No other tab is open");
-    await this.other.character.changeBasicInfo("name", name);
-    await this.other.history.editsHaveSettled();
+    await this.otherTab().character.changeBasicInfo("name", name);
+    await this.otherTab().history.editsHaveSettled();
   }
 
   async expectWarned(): Promise<void> {
@@ -36,6 +42,15 @@ export class TabConflictDsl {
   }
 
   async expectNewerVersionOffered(): Promise<void> {
-    await this.driver.expectNewerVersionOffered();
+    await this.driver.expectNewerVersionOffered(true);
+  }
+
+  async expectNoNewerVersionOffered(): Promise<void> {
+    await this.driver.expectNewerVersionOffered(false);
+  }
+
+  private otherTab(): OtherTab {
+    if (!this.other) throw new Error("No other tab is open");
+    return this.other;
   }
 }
