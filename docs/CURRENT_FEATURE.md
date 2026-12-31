@@ -13,6 +13,8 @@ Scenarios: `tests/e2e/features/multiple-characters.feature` and `character-files
   deleted elsewhere says so and opens another one
 - "Import file", at the foot of the list, adds a character, or asks what to do if I have one of
   that name; the header no longer imports
+- "Import file" also reads a file with several characters: it adds all of them and asks about each
+  name I have
 
 ## To Come, One Pull Request Each
 

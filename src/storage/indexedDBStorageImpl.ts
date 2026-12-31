@@ -57,19 +57,28 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
     await this.saveInternal(character);
   }
 
+  async saveAll(characters: [CharacterNames, Character][]): Promise<void> {
+    await this.putAll(characters.map(([{ recordKey }, character]) => [recordKey, character]));
+  }
+
   private async saveInternal(character: unknown): Promise<void> {
     return this.putInternal(this.names.recordKey, character);
   }
 
   private async putInternal(key: string, value: unknown): Promise<void> {
+    return this.putAll([[key, value]]);
+  }
+
+  private async putAll(records: [key: string, value: unknown][]): Promise<void> {
     const transaction = (await this.requireStore()).transaction([STORE_NAME], "readwrite");
-    const request = transaction.objectStore(STORE_NAME).put(value, key);
+    const store = transaction.objectStore(STORE_NAME);
+    const requests = records.map(([key, value]) => store.put(value, key));
     const done = transactionDone(
       transaction,
-      () => request.error ?? new Error("Failed to save character")
+      () => requests.find(({ error }) => error)?.error ?? new Error("Failed to save character")
     );
 
-    // Commit as soon as the request is queued instead of waiting for the implicit
+    // Commit as soon as the requests are queued instead of waiting for the implicit
     // auto-commit. A save issued from an unload handler otherwise commits too late:
     // the reloaded page can read the previous value and overwrite the edit.
     transaction.commit();

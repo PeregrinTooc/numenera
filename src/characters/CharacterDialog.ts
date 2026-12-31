@@ -5,6 +5,8 @@ import { ModalContainer } from "@/services/modalContainer";
 
 interface CharacterDialogConfig {
   testId: string;
+  /** Where this question stands among several. */
+  progress?: string;
   title: string;
   message: string;
   buttons: TemplateResult;
@@ -23,6 +25,17 @@ export function openContainer(): { container: ModalContainer; close: () => void 
   return { container, close };
 }
 
+/**
+ * One dialog can follow another at the click of a button. The second click of a double click is
+ * then not an answer to the one that has just appeared.
+ */
+const ignoreDoubleClick = {
+  handleEvent: (e: MouseEvent): void => {
+    if (e.detail > 1) e.stopPropagation();
+  },
+  capture: true,
+};
+
 /** A dialog over the list, about one of the characters. */
 export class CharacterDialog extends ModalBehavior {
   constructor(private readonly config: CharacterDialogConfig) {
@@ -37,7 +50,7 @@ export class CharacterDialog extends ModalBehavior {
   }
 
   render(): TemplateResult {
-    const { testId, title, message, buttons } = this.config;
+    const { testId, progress, title, message, buttons } = this.config;
     return html`
       <div
         class="edit-modal-backdrop"
@@ -47,12 +60,19 @@ export class CharacterDialog extends ModalBehavior {
       >
         <div
           class="edit-modal-content choice-modal character-dialog"
+          @click=${ignoreDoubleClick}
           data-testid=${testId}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="character-dialog-title"
-          aria-describedby="character-dialog-message"
+          aria-describedby="character-dialog-progress character-dialog-message"
         >
+          ${
+            progress &&
+            html`<p id="character-dialog-progress" class="character-dialog-progress">
+              ${progress}
+            </p>`
+          }
           <h2 id="character-dialog-title" class="edit-modal-title">${title}</h2>
           <p id="character-dialog-message" class="choice-modal-message">${message}</p>
           <div class="choice-modal-buttons">${buttons}</div>

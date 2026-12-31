@@ -49,6 +49,25 @@ export class LocalStorageImpl implements ICharacterStorage {
     }
   }
 
+  async saveAll(characters: [CharacterNames, Character][]): Promise<void> {
+    const before = characters.map(([{ localStorageKey: key }]) => ({
+      key,
+      stored: localStorage.getItem(key),
+    }));
+    try {
+      for (const [names, character] of characters) {
+        new LocalStorageImpl(names).saveInternal(character);
+      }
+    } catch (error) {
+      // With all of them removed first, what was there is sure to fit again
+      for (const { key } of before) localStorage.removeItem(key);
+      for (const { key, stored } of before) {
+        if (stored !== null) localStorage.setItem(key, stored);
+      }
+      throw error;
+    }
+  }
+
   private saveInternal(character: unknown): void {
     const serialized = JSON.stringify(character);
     localStorage.setItem(this.names.localStorageKey, serialized);

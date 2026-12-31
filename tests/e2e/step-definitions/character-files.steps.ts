@@ -8,6 +8,13 @@ Given(
   }
 );
 
+Given(
+  "I have a file holding the characters {string} and {string}",
+  function (this: CustomWorld, first: string, second: string) {
+    this.characterFiles.hasFileHolding([first, second]);
+  }
+);
+
 When("I import a character file for {string}", async function (this: CustomWorld, name: string) {
   await this.characterFiles.imports(name);
 });
@@ -18,6 +25,10 @@ When(
     await this.characterFiles.importsNameIHave(name, tier);
   }
 );
+
+When("I import that file", async function (this: CustomWorld) {
+  await this.characterFiles.importsFileWithNameIHave();
+});
 
 When("I choose to replace {string}", async function (this: CustomWorld, name: string) {
   await this.characterFiles.replaces(name);

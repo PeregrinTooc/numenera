@@ -4,6 +4,12 @@ import type { Character } from "@/types/character";
 import { CharacterDialog } from "./CharacterDialog";
 import { summarize, type ListedCharacter } from "./CharactersModal";
 
+/** Which of the questions about a file this is. */
+export interface ImportProgress {
+  current: number;
+  total: number;
+}
+
 interface ImportAnswers {
   onReplace: (id: string) => void;
   onAddCopy: () => void;
@@ -30,10 +36,12 @@ function renderReplace(
 export function importQuestion(
   imported: Character,
   existing: ListedCharacter[],
+  progress: ImportProgress,
   { onReplace, onAddCopy, onCancel }: ImportAnswers
 ): CharacterDialog {
   return new CharacterDialog({
     testId: "import-choice-modal",
+    progress: progress.total > 1 ? t("importChoice.progress", { ...progress }) : undefined,
     title: t("importChoice.title", { name: imported.name.trim() }),
     message: t("importChoice.message", { summary: summarize(imported) }),
     buttons: html`

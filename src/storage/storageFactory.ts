@@ -144,12 +144,12 @@ async function withStorageOf(
   await action(storage).finally(() => storage.close());
 }
 
-/** Store a character that is not the open one, under `names`. */
-export async function saveCharacterUnder(
-  names: CharacterNames,
-  character: Character
+/** Store characters under their names, which need not be those of the open one: all of them or none. */
+export async function saveCharactersUnder(
+  characters: [CharacterNames, Character][]
 ): Promise<void> {
-  await withStorageOf(names, (storage) => storage.save(character));
+  const storage = await getStorage();
+  await storage.saveAll(characters);
 }
 
 /** Delete the character with these names; what else is kept for it goes with `removeRemains`. */
