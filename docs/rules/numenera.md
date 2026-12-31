@@ -234,6 +234,6 @@ Characters are described as **"I am a [adjective] [noun] who [verbs]"**:
 
 ## Related Rules
 
-- **Architecture:** See `architecture.md` for data model details
+- **Data model:** `src/types/character.ts`
 - **Testing:** See `testing.md` for test data creation
 - **i18n:** See `i18n.md` for translating game terms

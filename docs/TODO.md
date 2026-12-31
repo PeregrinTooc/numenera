@@ -73,7 +73,7 @@ checked template class names, not the look. Needs its own design (Rule 2).
 
 **Overview**  
 The character has a single store (see
-[ARCHITECTURE.md](./ARCHITECTURE.md#6-one-character-store)). What remains is
+[ARCHITECTURE.md](./ARCHITECTURE.md#character-state)). What remains is
 hand-built infrastructure that is growing into a framework of its own:
 
 - **A dialog system.** `ModalService`, `ModalContainer`, `ModalBehavior` and

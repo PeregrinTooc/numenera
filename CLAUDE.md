@@ -173,7 +173,7 @@ enforces the first two; CI runs the whole E2E suite before a merge.
 
 Desktop Chrome, Pixel 5, iPhone 12, iPad Pro — run per profile via `DEVICE`
 (see `docs/rules/testing.md`). Features must work on all of them.
-→ `docs/rules/testing.md`
+→ `docs/rules/testing.md`, `docs/rules/styling.md`
 
 ### 10. One test at a time
 
@@ -248,16 +248,17 @@ Starting a task?
 
 ## Detailed Rules
 
-| Topic                                     | File                         |
-| ----------------------------------------- | ---------------------------- |
-| BDD/TDD process, refactoring, commits     | `docs/rules/workflow.md`     |
-| TypeScript, linting, errors, organisation | `docs/rules/code-quality.md` |
-| Translation keys and the pre-commit hook  | `docs/rules/i18n.md`         |
-| Commit format, branches, Husky hooks      | `docs/rules/git.md`          |
-| Test structure, viewports, mocking        | `docs/rules/testing.md`      |
-| Storage, styling, components, data model  | `docs/rules/architecture.md` |
-| Numenera game mechanics and validation    | `docs/rules/numenera.md`     |
-| Design smells and the review checklist    | `docs/rules/design.md`       |
+| Topic                                        | File                         |
+| -------------------------------------------- | ---------------------------- |
+| BDD/TDD process, refactoring, commits        | `docs/rules/workflow.md`     |
+| TypeScript, linting, errors, organisation    | `docs/rules/code-quality.md` |
+| Translation keys and the pre-commit hook     | `docs/rules/i18n.md`         |
+| Commit format, branches, Husky hooks         | `docs/rules/git.md`          |
+| Test structure, viewports, mocking           | `docs/rules/testing.md`      |
+| Boundaries, storage, state, components, time | `docs/rules/architecture.md` |
+| Mobile first, touch targets, theme, CSS      | `docs/rules/styling.md`      |
+| Numenera game mechanics and validation       | `docs/rules/numenera.md`     |
+| Design smells and the review checklist       | `docs/rules/design.md`       |
 
 Project documentation (not rules): `docs/ARCHITECTURE.md`, `docs/FEATURES.md`,
 `docs/TODO.md`, `docs/CURRENT_FEATURE.md`, `docs/I18N.md`,

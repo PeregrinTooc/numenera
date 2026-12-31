@@ -1,383 +1,63 @@
 # Architecture Rules
 
-**Context:** Design patterns and system architecture detail supporting Rule
-#11 in `CLAUDE.md` (storage through adapters only), plus the component and
-styling patterns the rest of the codebase follows.
+**Context:** The rules that guide how we design, including Rule #11 in
+`CLAUDE.md`. How the app is built today, and why, is in `docs/ARCHITECTURE.md`.
+Where the code breaks a rule, `docs/RULE_VIOLATIONS.md` lists it.
+
+---
+
+## Boundaries and Dependencies
+
+- **Imports point inward and never form a circle.** The UI (`main.ts`, `app/`,
+  `components/` and whatever shows something in `characters/`) uses logic and
+  storage, never the reverse, so that these can change and be tested without it.
+- **Undecided? Draw a boundary.** An open question stays behind a module
+  boundary, without either option being built, so that changing our mind stays
+  cheap.
+- **External data is untrusted until verified.** Files, stored data and messages
+  can be damaged, outdated or edited by hand.
+- **Keep dependencies few, small and focused.** Each one adds to the bundle and
+  has to be kept up to date.
 
 ---
 
 ## Rule #11 — Storage Through Adapters Only
 
-### The Layers:
+- **Components never touch browser storage; character data goes through
+  `storageFactory`.** One place decides where the character lives, so the storage
+  can change without touching components. The contract of an adapter is
+  `src/storage/ICharacterStorage.ts`.
 
-```
-component / service
-        │
-        ▼
-storageFactory.ts          saveCharacterState / loadCharacterState / clearCharacterState
-        │
-        ▼
-ICharacterStorage          the adapter interface
-        │
-        ├── IndexedDBStorageImpl    (preferred; db "numenera-character-db")
-        └── LocalStorageImpl        (fallback when IndexedDB is unavailable)
-```
+---
 
-The names under which a character's own data is stored (records, localStorage keys,
-version history, export file handle, tab channel) live in
-`src/characters/characterNames.ts`. The adapters use those of the open character, or the
-ones given to their constructor.
+## Character State
 
-A deleted character leaves a mark `{ name }`, whose names are there too: the record
-`deletion-mark` (with `:<id>` for every character but the first) in the character database,
-or `numenera-character-deletion-mark` (likewise) in localStorage. Whoever lists or opens
-characters treats a marked id as gone, even if there is data for it.
+- **`CharacterStore` owns the character on screen; components change it only
+  through the `edit` function they are given, and neither save nor record it.**
+  Rendering, saving, version history and conflict detection then follow from
+  every change. UI state, such as an open editor or a drag in progress, stays in
+  the component.
+- **A character is never mutated; a change returns a new object.** Version
+  history and undo keep the earlier ones.
+- **No global state library.** The store already owns the state that is shared.
 
-`src/storage/ICharacterStorage.ts` defines the contract:
+---
 
-```typescript
-interface ICharacterStorage {
-  init(): Promise<void>;
-  save(character: Character): Promise<void>;
-  load(): Promise<Character | null>;
-  clear(): Promise<void>;
-  delete(mark: DeletionMark): Promise<void>;
-  loadDeletionMark(): Promise<DeletionMark | null>;
-  isAvailable(): Promise<boolean>;
-}
-```
+## Components
 
-### Implementation:
-
-```typescript
-// ✅ GOOD - Through the factory
-import { saveCharacterState } from "@/storage/storageFactory";
-
-async function persist(character: Character): Promise<void> {
-  await saveCharacterState(character);
-}
-
-// ❌ BAD - Direct localStorage access
-localStorage.setItem("character", JSON.stringify(character));
-```
-
-### Why This Matters:
-
-- One source of truth for where the character lives
-- IndexedDB today, cloud adapters later, without touching components
-- Easy to swap implementations and to fake in tests
+- **A component is a plain class whose `render()` returns a lit-html template.**
+  No LitElement and no shadow DOM: both were tried and reverted.
+- **Components declare their markup; they never build it by hand.** No
+  `innerHTML` or `createElement`, and event handlers are bound in the template,
+  so that rendering keeps the DOM and its handlers in step with the data.
+- **A component does one thing, hides its state and is used only through its
+  public methods.** It can then change without its users changing.
 
 ---
 
 ## Time
 
-All time goes through the injected `Clock` (`@/services/clock`): `now()`,
-`setTimeout()` and `clearTimeout()`. The app creates one clock in
-`createAppContext` and passes it to whatever needs it. Tests use `ManualClock`
-(`@/services/manualClock`) and move time with `advance(ms)`.
-
-ESLint enforces this in `src/`: direct `setTimeout`, `clearTimeout`,
-`setInterval`, `clearInterval` (also via `window`, `globalThis`, `self`),
-`Date.now()` and zero-argument `new Date()` are errors. Only
-`src/services/clock.ts` is exempt. `new Date(timestamp)` and `Date.UTC()` are
-fine.
-
-## Mobile-First Design & Tailwind CSS
-
-### Approach:
-
-1. Design for mobile viewport first (320px+)
-2. Add complexity for larger screens with `md:`/`lg:`/`xl:` utilities
-3. Test on actual devices when possible
-
-### Touch Targets:
-
-- Minimum 44x44px for all interactive elements
-- Adequate spacing between tap targets
-- No hover-only interactions
-
-### Theme Values:
-
-Breakpoints and colors are declared in the `@theme` block of
-`src/styles/main.css` as `--breakpoint-*` and `--color-*` custom properties.
-That block is the **single source of truth** for the theme — Tailwind v4 reads
-it directly, and the project has no `tailwind.config.js`. Don't restate theme
-values as prose elsewhere; read the block itself, since a second copy drifts
-out of sync with the code (this has happened twice — see
-`docs/RULE_VIOLATIONS.md`'s "Fixed" table).
-
-### Example:
-
-```typescript
-// ✅ GOOD - Mobile-first, theme colors via utility classes
-html`<div class="text-sm md:text-base lg:text-lg">
-  <button class="bg-numenera-primary text-white">...</button>
-</div>`;
-
-// ❌ BAD - Desktop-first, hardcoded colors
-html`<div class="text-lg md:text-base sm:text-sm">
-  <button class="bg-blue-600 text-white">...</button>
-</div>`;
-```
-
-### Custom Styles Organization:
-
-```
-src/styles/
-├── main.css              # Global styles, @theme block, imports
-├── components/           # Component-specific styles
-│   ├── stat-pool.css
-│   ├── damage-track.css
-│   └── ...
-└── utilities/            # Custom utility classes
-    └── animations.css
-```
-
-Use Tailwind utilities where possible; custom CSS only when necessary, kept in
-component-specific files.
-
----
-
-## State Management
-
-- `CharacterStore` (`src/app/characterStore.ts`) owns the character on screen
-- Components change it only through the `edit` function they are given; rendering,
-  saving, version history and conflict detection follow from that
-- A character is never mutated: a change returns a new object
-- IndexedDB (localStorage fallback) for persistence, behind the storage adapter
-- No global state library
-
-```typescript
-this.edit((character) => ({ ...character, currentXp: character.currentXp + 1 }));
-```
-
-Why, and how a change flows: see "One Character Store" in `docs/ARCHITECTURE.md`.
-
----
-
-## Component Architecture
-
-Each component is a plain class that renders via a `render()` method returning a
-lit-html `TemplateResult` and handles its own events. It may keep UI state (an
-open editor, a drag in progress), but the character belongs to the store, and it
-neither saves nor records changes. It does **not** own a container element
-and does **not** write `innerHTML`; the parent composes child templates and a
-single `render()` call patches the DOM.
-
-```typescript
-import { html, TemplateResult } from "lit-html";
-import { t } from "@/i18n/index";
-
-export class StatPool {
-  constructor(
-    private name: string,
-    private stats: StatPoolData,
-    private onFieldUpdate: (field: string, value: number) => void
-  ) {}
-
-  render(): TemplateResult {
-    return html`
-      <div class="stat-pool" data-testid="stat-pool-${this.name}">
-        <h3>${t(`stats.${this.name}`)}</h3>
-        <div class="pool">${this.stats.pool}</div>
-        <div class="edge">${this.stats.edge}</div>
-        <div
-          class="current editable-field"
-          @click=${() => this.openEditModal()}
-          role="button"
-          tabindex="0"
-        >
-          ${this.stats.current}
-        </div>
-      </div>
-    `;
-  }
-}
-```
-
-Event handlers are bound declaratively in the template (`@click=${...}`), not
-attached imperatively after render. See `docs/ARCHITECTURE.md` for why
-LitElement and shadow DOM were tried and reverted.
-
-### Principles:
-
-- Single Responsibility: each component does one thing
-- Encapsulation: internal state is private
-- Clear API: public methods are well-defined
-- Self-contained: component manages its own DOM
-
----
-
-## Performance Considerations
-
-The canonical copy of this guidance — `code-quality.md` points here instead
-of repeating it.
-
-### Rules:
-
-- Lazy load heavy components
-- Debounce user input handlers
-- Optimize images (WebP, compression)
-- Code split routes (when routing added)
-- Monitor bundle size
-
-### Debouncing Example:
-
-```typescript
-// ✅ GOOD - Debounced auto-save
-class CharacterSheet {
-  private autoSave = debounce(() => {
-    this.saveCharacter();
-  }, 1000);
-
-  onFieldChange(): void {
-    this.autoSave();
-  }
-}
-
-// ❌ BAD - Save on every keystroke
-class CharacterSheet {
-  onFieldChange(): void {
-    this.saveCharacter(); // Too frequent!
-  }
-}
-```
-
-### Image Optimization:
-
-```html
-<!-- ✅ GOOD - Optimized images -->
-<picture>
-  <source srcset="portrait.webp" type="image/webp" />
-  <img
-    src="portrait.jpg"
-    alt="${t('character.portrait')}"
-    loading="lazy"
-    width="200"
-    height="200"
-  />
-</picture>
-
-<!-- ❌ BAD - Large unoptimized image -->
-<img src="portrait.png" alt="Portrait" />
-```
-
----
-
-## Directory Structure
-
-The canonical layout — see `CLAUDE.md`'s top-level Layout section for the
-full tree. Within a feature, prefer:
-
-```
-# Good structure for new feature
-src/
-├── components/
-│   ├── Inventory/           # Feature folder
-│   │   ├── Inventory.ts     # Main component
-│   │   ├── InventoryItem.ts
-│   │   └── types.ts         # Feature-specific types
-├── styles/
-│   └── components/
-│       ├── inventory.css
-│       └── inventory-item.css
-```
-
-Group by feature/domain, not by technical layer. Keep files small and focused
-(< 300 lines). One component/class per file. Co-locate related files.
-
----
-
-## Data Model
-
-### Character Properties:
-
-The authoritative definition is `src/types/character.ts`. Read it before
-touching character data — this is a summary, not a second source of truth.
-
-```typescript
-interface Character {
-  // Core Identity
-  name: string;
-  tier: number; // 1-6
-  type: string; // "Nano" | "Glaive" | "Jack"
-  descriptor: string;
-  focus: string;
-  portrait?: string; // base64 data URL
-
-  // Resources
-  xp: number;
-  shins: number;
-  armor: number;
-  effort: number;
-  maxCyphers: number;
-
-  // Stats
-  stats: {
-    might: StatPool;
-    speed: StatPool;
-    intellect: StatPool;
-  };
-
-  // Collections
-  cyphers: Cypher[];
-  artifacts: Artifact[];
-  oddities: string[]; // plain strings, NOT objects
-  abilities: Ability[];
-  equipment: EquipmentItem[];
-  attacks: Attack[];
-  specialAbilities: SpecialAbility[];
-
-  // Condition
-  recoveryRolls: RecoveryRolls;
-  damageTrack: DamageTrack; // { impairment: "healthy" | "impaired" | "debilitated" }
-
-  // Text
-  textFields: { background: string; notes: string };
-}
-
-interface StatPool {
-  pool: number; // Maximum points
-  edge: number; // Cost reduction
-  current: number; // Available points
-}
-```
-
-Things that trip people up:
-
-- **`oddities` is `string[]`**, not an array of objects. Any code that treats
-  collections uniformly must special-case it.
-- **There is no `id` and no `lastModified`.** The id is only part of the names a
-  character is stored under (`namesOf(id)`): `current` for the first one, whose other
-  names carry no id, and a UUID for every further one. Version history provides the
-  change record.
-- **Stats are nested under `stats`**, not top-level.
-- **`portrait` is excluded from version history** (`src/storage/versionHistory.ts`)
-  and from ETag generation.
-
-**Reference:** See `numenera.md` for game mechanics.
-
----
-
-## Dependency Management
-
-- Keep dependencies minimal; audit regularly
-- Prefer smaller, focused libraries
-- Consider bundle size impact
-
-### Current Tech Stack:
-
-- **Build**: Vite
-- **Styling**: Tailwind CSS
-- **Testing**: Vitest (unit), Playwright (E2E)
-- **i18n**: i18next + i18next-browser-languagedetector
-- **Linting**: ESLint + Prettier
-
----
-
-## Related Rules
-
-- **Storage:** This file (Rule #11)
-- **Code Quality:** See `code-quality.md` for code organization
-- **Testing:** See `testing.md` for architecture testing
-- **i18n:** See `i18n.md` for translation architecture
+- **All time goes through the injected `Clock`** (`@/services/clock`), so that
+  tests can move time themselves. The app creates one clock in
+  `createAppContext` and passes it to whatever needs it. ESLint rejects direct
+  timers and reads of the current time in `src/` (`eslint.config.js`).
