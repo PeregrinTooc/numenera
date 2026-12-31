@@ -41,9 +41,9 @@ async function openVerifiedIndexedDB(): Promise<IndexedDBStorageImpl> {
   let storage = new IndexedDBStorageImpl(new SystemClock());
   await storage.init();
 
-  if (!storage.hasObjectStore()) {
+  if (!(await storage.hasObjectStore())) {
     console.warn("IndexedDB has no object store, recreating it");
-    storage.close();
+    await storage.close();
     await deleteEmptyIndexedDB();
 
     storage = new IndexedDBStorageImpl(new SystemClock());

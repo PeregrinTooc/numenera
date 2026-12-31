@@ -1,7 +1,7 @@
 import type { Character } from "@/types/character";
 import type { CharacterVersion } from "@/types/versionHistory";
 import { generateETag } from "@/utils/etag";
-import { openDatabase, requireDatabase, runRequest } from "./idb.js";
+import { DatabaseConnection, openDatabase, requireDatabase, runRequest } from "./idb.js";
 import { VERSION_HISTORY_DB_NAME } from "./storageConstants.js";
 
 const DEFAULT_DB_NAME = VERSION_HISTORY_DB_NAME;
@@ -14,7 +14,7 @@ const MAX_VERSIONS = 99;
  * Stores up to 99 versions in FIFO queue, excluding portrait data
  */
 export class VersionHistoryManager {
-  private db: IDBDatabase | null = null;
+  private connection: DatabaseConnection | null = null;
   private readonly dbName: string;
 
   constructor(dbName: string = DEFAULT_DB_NAME) {
@@ -22,23 +22,26 @@ export class VersionHistoryManager {
   }
 
   async init(): Promise<void> {
-    this.db = await openDatabase(
-      this.dbName,
-      DB_VERSION,
-      (db) => {
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          const objectStore = db.createObjectStore(STORE_NAME, {
-            keyPath: "id",
-          });
-          objectStore.createIndex("timestamp", "timestamp", { unique: false });
-        }
-      },
-      () => new Error("Failed to open IndexedDB for version history")
+    this.connection = new DatabaseConnection(() =>
+      openDatabase(
+        this.dbName,
+        DB_VERSION,
+        (db) => {
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            const objectStore = db.createObjectStore(STORE_NAME, {
+              keyPath: "id",
+            });
+            objectStore.createIndex("timestamp", "timestamp", { unique: false });
+          }
+        },
+        () => new Error("Failed to open IndexedDB for version history")
+      )
     );
+    await this.connection.get();
   }
 
   async isAvailable(): Promise<boolean> {
-    return this.db !== null;
+    return this.connection !== null;
   }
 
   /**
@@ -49,8 +52,6 @@ export class VersionHistoryManager {
     description: string,
     savedAt: number
   ): Promise<CharacterVersion> {
-    this.requireDb();
-
     const { portrait: _portrait, ...characterWithoutPortrait } = character;
     const clonedCharacter = JSON.parse(JSON.stringify(characterWithoutPortrait)) as Omit<
       Character,
@@ -94,7 +95,7 @@ export class VersionHistoryManager {
 
   private async getAllVersionsInternal(): Promise<CharacterVersion[]> {
     const versions = await runRequest(
-      this.requireDb(),
+      await this.requireDb(),
       STORE_NAME,
       "readonly",
       (store) => store.index("timestamp").getAll() as IDBRequest<CharacterVersion[]>,
@@ -103,13 +104,13 @@ export class VersionHistoryManager {
     return versions || [];
   }
 
-  private requireDb(): IDBDatabase {
-    return requireDatabase(this.db, "VersionHistoryManager not initialized");
+  private requireDb(): Promise<IDBDatabase> {
+    return requireDatabase(this.connection, "VersionHistoryManager not initialized");
   }
 
   async getVersionById(id: string): Promise<CharacterVersion | null> {
     const version = await runRequest(
-      this.requireDb(),
+      await this.requireDb(),
       STORE_NAME,
       "readonly",
       (store) => store.get(id) as IDBRequest<CharacterVersion | undefined>,
@@ -150,7 +151,7 @@ export class VersionHistoryManager {
 
   async clear(): Promise<void> {
     await runRequest(
-      this.requireDb(),
+      await this.requireDb(),
       STORE_NAME,
       "readwrite",
       (store) => store.clear(),
@@ -160,7 +161,7 @@ export class VersionHistoryManager {
 
   private async saveToDb(version: CharacterVersion): Promise<void> {
     await runRequest(
-      this.requireDb(),
+      await this.requireDb(),
       STORE_NAME,
       "readwrite",
       (store) => store.put(version),
@@ -170,7 +171,7 @@ export class VersionHistoryManager {
 
   private async deleteVersion(id: string): Promise<void> {
     await runRequest(
-      this.requireDb(),
+      await this.requireDb(),
       STORE_NAME,
       "readwrite",
       (store) => store.delete(id),
@@ -179,9 +180,7 @@ export class VersionHistoryManager {
   }
 
   close(): void {
-    if (this.db) {
-      this.db.close();
-      this.db = null;
-    }
+    void this.connection?.close();
+    this.connection = null;
   }
 }
