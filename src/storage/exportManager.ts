@@ -2,7 +2,12 @@ import { downloadTextFile } from "@/utils/downloadFile";
 import type { Clock } from "@/services/clock";
 import type { Character } from "@/types/character";
 import { SCHEMA_VERSION } from "./storageConstants";
-import { characterFileTypes, type CharacterFileData } from "./fileStorage";
+import {
+  characterFileTypes,
+  type CharacterFileContent,
+  type CharacterFileData,
+  type CharacterFileEntry,
+} from "./fileStorage";
 import {
   HANDLE_STORAGE_KEY,
   persistFileHandle,
@@ -11,6 +16,13 @@ import {
 } from "./fileHandleStore";
 import { loadLayout, loadSectionColumns } from "./layoutStorage";
 import { UserFacingError } from "@/utils/UserFacingError";
+
+/** The day as YYYY-MM-DD where the user is; toISOString() would give the one in Greenwich. */
+function localDay(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 export class ExportManager {
   private fileHandle: FileSystemFileHandle | null = null;
@@ -122,24 +134,36 @@ export class ExportManager {
 
   private async writeToHandle(handle: FileSystemFileHandle, character: Character): Promise<void> {
     const writable = await handle.createWritable();
-    await writable.write(this.serialize(character));
+    await writable.write(this.serialize(this.entryFor(character)));
     await writable.close();
   }
 
   /** Download the character without asking for a location. */
   async downloadFile(character: Character): Promise<void> {
-    const filename = this.generateFilename(character);
-    downloadTextFile(filename, this.serialize(character), "application/json", this.clock);
+    this.download(this.generateFilename(character), this.entryFor(character));
   }
 
-  private serialize(character: Character): string {
+  /** Download one file that holds all of these characters. */
+  async downloadAll(characters: Character[]): Promise<void> {
+    this.download(`numenera-characters-${localDay(new Date(this.clock.now()))}.numenera`, {
+      characters: characters.map((character) => this.entryFor(character)),
+    });
+  }
+
+  private download(filename: string, content: CharacterFileContent): void {
+    downloadTextFile(filename, this.serialize(content), "application/json", this.clock);
+  }
+
+  private entryFor(character: Character): CharacterFileEntry {
+    return { character, layout: loadLayout(), sectionColumns: loadSectionColumns() };
+  }
+
+  private serialize(content: CharacterFileContent): string {
     const fileData: CharacterFileData = {
       version: "1.0",
       schemaVersion: SCHEMA_VERSION,
       exportDate: new Date(this.clock.now()).toISOString(),
-      character: character,
-      layout: loadLayout(),
-      sectionColumns: loadSectionColumns(),
+      ...content,
     };
     return JSON.stringify(fileData, null, 2);
   }

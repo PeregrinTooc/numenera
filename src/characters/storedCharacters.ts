@@ -9,10 +9,10 @@ import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { isRecord } from "@/utils/typeGuards";
 import { UserFacingError } from "@/utils/UserFacingError";
 import type { ListedCharacter } from "./CharactersModal";
-import { namesOf } from "./characterNames";
+import { namesOf, openCharacterId } from "./characterNames";
 
 /** By name; those without one come last. */
-function compareNames({ name: a }: ListedCharacter, { name: b }: ListedCharacter): number {
+function compareNames({ name: a }: Character, { name: b }: Character): number {
   if (!a.trim() !== !b.trim()) return a.trim() ? -1 : 1;
   return a.localeCompare(b);
 }
@@ -55,6 +55,21 @@ export async function loadLatest({ id, ...listed }: ListedCharacter): Promise<Ch
   // Unreadable data would come out as a blank character
   if (!isRecord(raw)) throw new UserFacingError("errors.invalidData");
   return sanitizeCharacter(raw).character;
+}
+
+/**
+ * All characters by name, the open one in the state given and the others as they are stored now.
+ * Those with unreadable data are left out, as they would come out as blank characters.
+ */
+export async function loadAllLatest(
+  openCharacter: Character
+): Promise<{ characters: Character[]; unreadableCount: number }> {
+  const all = (await loadRawCharacterStates()).set(openCharacterId, openCharacter);
+  const readable = [...all.values()].filter(isRecord);
+  return {
+    characters: readable.map((raw) => sanitizeCharacter(raw).character).sort(compareNames),
+    unreadableCount: all.size - readable.length,
+  };
 }
 
 /** Rejects if the character is still there. */

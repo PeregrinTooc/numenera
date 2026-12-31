@@ -14,6 +14,7 @@
     "openNow": "Open now",
     "new": "New character",
     "import": "Import file",
+    "exportAll": "Export all",
     "addExample": "Add example",
     "readFailed": "Failed to read the characters: {{reason}}",
     "menu": "More for {{name}}",
@@ -475,6 +476,8 @@
   "fileOperations": {
     "importFailed": "Failed to import character: {{reason}}",
     "exportFailed": "Failed to export character: {{reason}}",
+    "exportCharactersMissing_one": "{{count}} character could not be read and is missing from the file.",
+    "exportCharactersMissing_other": "{{count}} characters could not be read and are missing from the file.",
     "saveFailed": "Failed to save file: {{reason}}",
     "importNote": "Note: {{warning}}",
     "importAdjustments": "Note: {{count}} adjustments were made during import. Check console for details.",

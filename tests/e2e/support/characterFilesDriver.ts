@@ -1,23 +1,38 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { openingAnotherCharacter, waitForCharacterSheetReady } from "./app-ready.js";
+import {
+  openingAnotherCharacter,
+  waitForCharacterSheetReady,
+  waitForInitialVersionSaved,
+} from "./app-ready.js";
+import type { DeviceProfile } from "./device.js";
+import { newDeviceContext } from "./deviceContext.js";
+import { recordSavesAsTheBrowserWould, savedFile } from "./exportCapture.js";
 import { chooseImportFile } from "./fileImport.js";
+import { BASE_URL } from "./serverUrl.js";
 
-/** Importing a file from the list of characters, which has to be open. */
+/** Importing and exporting files from the list of characters, which has to be open. */
 export interface CharacterFilesDriver {
-  /** For a character the app adds without a question. */
+  /** For characters the app adds without a question. */
   importNewCharacter(content: unknown): Promise<void>;
   /** For a character whose name one of mine has. */
   importUntilAsked(content: unknown): Promise<void>;
   /** Resolves once the character is open or could not be stored. */
   replace(): Promise<void>;
   addCopy(): Promise<void>;
+  /** Resolves to the content of the file. */
+  exportAll(): Promise<unknown>;
+  /** Opens the app on a device where it was never used. */
+  openOtherDevice(): Promise<Page>;
   expectAskedAbout(name: string): Promise<void>;
   expectNamed(name: string, count: number): Promise<void>;
   expectTiersOf(name: string, tiers: number[]): Promise<void>;
 }
 
 export class PlaywrightCharacterFilesDriver implements CharacterFilesDriver {
-  constructor(private page: Page) {}
+  constructor(
+    private page: Page,
+    private device: DeviceProfile
+  ) {}
 
   private get list(): Locator {
     return this.page.getByTestId("characters-modal");
@@ -59,6 +74,21 @@ export class PlaywrightCharacterFilesDriver implements CharacterFilesDriver {
     await openingAnotherCharacter(this.page, () =>
       this.question.getByTestId("import-add-copy").click()
     );
+  }
+
+  async exportAll(): Promise<unknown> {
+    await recordSavesAsTheBrowserWould(this.page);
+    await this.list.getByTestId("export-all-button").click();
+    return JSON.parse((await savedFile(this.page)).data);
+  }
+
+  async openOtherDevice(): Promise<Page> {
+    const browser = this.page.context().browser();
+    if (!browser) throw new Error("This browser cannot provide a second device");
+    const page = await (await newDeviceContext(browser, this.device)).newPage();
+    await page.goto(BASE_URL);
+    await waitForInitialVersionSaved(page);
+    return page;
   }
 
   async expectAskedAbout(name: string): Promise<void> {

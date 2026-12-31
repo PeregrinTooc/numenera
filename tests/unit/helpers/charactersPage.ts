@@ -101,7 +101,12 @@ export async function loadCharactersPage(
   vi.resetModules();
   await (await import("@/i18n/index")).initI18n();
   const page = await import("@/characters/Characters");
-  return new page.Characters(saveOpenCharacter, download);
+  return new page.Characters(
+    saveOpenCharacter,
+    download,
+    () => named("Kael"),
+    async () => {}
+  );
 }
 
 /** What the app does when it starts: a page that leaves a deleted character loads again. */

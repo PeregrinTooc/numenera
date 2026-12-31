@@ -283,6 +283,24 @@ All features listed below have full BDD test coverage and are verified working.
   - Layout is not part of version history: going back to the version before an
     import restores the character, not the layout
 
+### Several Characters
+
+How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#several-characters)
+
+- **Several Characters** ([multiple-characters.feature](../tests/e2e/features/multiple-characters.feature))
+  - A list of my characters, opened from the header; a click opens one
+  - "New character" and "Add example" add a character and open it
+  - The menu of a character exports or deletes it; a tab that shows a character
+    deleted elsewhere says so and opens another one
+  - Each tab can show a different character; a new one shows the last one opened
+
+- **Files for Several Characters** ([character-files.feature](../tests/e2e/features/character-files.feature))
+  - "Export all" downloads one file with all my characters and their portraits,
+    the open one as it is on screen, even if the browser has no room to store it
+  - "Import file" reads files with one character or several; it asks about each
+    name I have whether to replace mine or add a copy, and cancelling imports nothing
+  - After importing several the open character stays open
+
 ### Cloud Storage Integration
 
 - **Export Enhancement** ([export-enhancement.feature](../tests/e2e/features/export-enhancement.feature))

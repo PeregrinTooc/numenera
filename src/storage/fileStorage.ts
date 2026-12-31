@@ -15,14 +15,21 @@ import { t } from "@/i18n/index";
 import { isRecord } from "@/utils/typeGuards";
 import { UserFacingError } from "@/utils/UserFacingError";
 
-export interface CharacterFileData {
-  version: string;
-  schemaVersion: string;
-  exportDate: string;
+/** What a file holds of each character. */
+export interface CharacterFileEntry {
   character: Character;
   layout?: Layout;
   sectionColumns?: SectionColumns;
 }
+
+/** A file for one character is itself its entry. */
+export type CharacterFileContent = CharacterFileEntry | { characters: CharacterFileEntry[] };
+
+export type CharacterFileData = CharacterFileContent & {
+  version: string;
+  schemaVersion: string;
+  exportDate: string;
+};
 
 export interface ImportResult {
   /** The first one in the file; the layout and the column choices are those that came with it. */

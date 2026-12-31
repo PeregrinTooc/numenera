@@ -68,7 +68,20 @@ Feature: Files for several characters
         And I choose to replace "Mira"
         Then the other tab shows my tier as 5
 
-    # Importing several characters from one file
+    # All characters in one file
+
+    Scenario: All my characters come back from one file on another device
+        Given "Mira" has a portrait
+        When I export all my characters
+        And I import that file on another device
+        Then my characters there include "Kael" and "Mira"
+        And "Mira" has the portrait there
+
+    Scenario: The file has the change that the browser has no room for
+        Given the browser storage is full
+        When I change my tier to 4
+        And I export all my characters
+        Then that file holds "Kael" with tier 4
 
     Scenario: Only the names I already have are asked about
         Given I have a file holding the characters "Mira" and "Test Hero"

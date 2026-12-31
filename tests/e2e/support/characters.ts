@@ -3,6 +3,7 @@ import { FULL_CHARACTER } from "@/data/mockCharacters";
 import type { Character } from "@/types/character";
 import type { CharacterDsl } from "./character.js";
 import type { CharactersDriver, StoredCharacter, StoredVersion } from "./charactersDriver.js";
+import { PORTRAIT } from "./historySeed.js";
 
 // Descriptions as the app stores them: i18n keys, rendered in the viewer's language.
 const INITIAL_STATE = "versionHistory.changes.initialState";
@@ -42,6 +43,10 @@ export class CharactersDsl {
   async alsoHas(name: string): Promise<void> {
     this.mine.push(stored(name));
     await this.storeAndOpen();
+  }
+
+  async hasPortrait(name: string): Promise<void> {
+    await this.is(name, { portrait: PORTRAIT });
   }
 
   async is(name: string, details: Partial<Character>): Promise<void> {

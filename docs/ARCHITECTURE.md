@@ -336,6 +336,14 @@ page, so the open character never changes during the life of a page.**
 - Another tab that shows the replaced character would store its own state over the imported one
   with its next edit, so it is told to reload, by the message that also follows a deletion.
 
+### Exporting All
+
+- "Export all" writes a list that an import can read. `ExportManager` puts the same header and the
+  same entries into it as into a file for one character.
+- The open character comes from the screen, the others from storage at that moment. Nothing is
+  saved first, so a full storage does not keep the user from taking the characters elsewhere.
+- What is unreadable is left out and counted, as it would come back as a blank character.
+
 ### Deleting
 
 - One transaction removes the character's record and leaves a **mark** that the id is

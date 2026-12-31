@@ -1,6 +1,7 @@
 import { render } from "lit-html";
 import { CHARACTERS_REQUESTED_EVENT } from "@/components/Header";
 import { FULL_CHARACTER, NEW_CHARACTER } from "@/data/mockCharacters";
+import { t } from "@/i18n/index";
 import { reportStorageWriteFailure } from "@/storage/storageWriteFailure";
 import type { Character } from "@/types/character";
 import { alertFailure } from "@/utils/alertFailure";
@@ -15,7 +16,13 @@ import { openCharacterId, openNextTime } from "./characterNames";
 import { deletionQuestion, deletionReport } from "./DeleteCharacterModal";
 import { openAnotherNextTime, reloadOtherPagesOf } from "./deletedOpenCharacter";
 import { prepareImport } from "./importCharacter";
-import { addCharacter, deleteCharacter, listCharacters, loadLatest } from "./storedCharacters";
+import {
+  addCharacter,
+  deleteCharacter,
+  listCharacters,
+  loadAllLatest,
+  loadLatest,
+} from "./storedCharacters";
 
 function tellReadFailed(error: unknown): void {
   alertFailure(error, "Error reading the characters:", "characters.readFailed");
@@ -47,21 +54,26 @@ function reportDeletion(name: string): void {
   container.focusElement('[data-testid="deleted-continue"]');
 }
 
-/** The characters on this device: lists them, opens one of them, adds, imports, exports or deletes one. */
+/** The characters on this device: lists them, opens one of them, adds, imports, exports or deletes one, exports all. */
 export class Characters {
   private isLeaving = false;
   /** From the moment the list is asked for, as loading it takes a while. */
   private isListOpen = false;
   /** From the click until the last question about the file is answered. */
   private isImporting = false;
+  private isExportingAll = false;
 
   /**
    * @param saveOpenCharacter Stores the latest state of the open character; rejects if it cannot.
    * @param download Downloads a character as a file.
+   * @param latestOpenCharacter The latest state of the open character, stored or not.
+   * @param downloadAll Downloads characters as one file.
    */
   constructor(
     private readonly saveOpenCharacter: () => Promise<void>,
-    private readonly download: (character: Character) => Promise<void>
+    private readonly download: (character: Character) => Promise<void>,
+    private readonly latestOpenCharacter: () => Character,
+    private readonly downloadAll: (characters: Character[]) => Promise<void>
   ) {
     window.addEventListener(CHARACTERS_REQUESTED_EVENT, () => void this.showList());
   }
@@ -107,6 +119,22 @@ export class Characters {
   private async export(character: ListedCharacter): Promise<void> {
     if (character.id === openCharacterId) await this.saveOpenCharacter();
     await this.download(await loadLatest(character));
+  }
+
+  private async exportAll(): Promise<void> {
+    if (this.isExportingAll) return;
+    this.isExportingAll = true;
+    try {
+      const { characters, unreadableCount } = await loadAllLatest(this.latestOpenCharacter());
+      await this.downloadAll(characters);
+      if (unreadableCount > 0) {
+        alert(t("fileOperations.exportCharactersMissing", { count: unreadableCount }));
+      }
+    } catch (error) {
+      tellExportFailed(error);
+    } finally {
+      this.isExportingAll = false;
+    }
   }
 
   /** Resolves to whether the character is deleted; if not, the user is told. */
@@ -184,6 +212,7 @@ export class Characters {
       onDelete: (character) => this.askToDelete(character, refresh),
       onNew: () => closeAndAdd(NEW_CHARACTER),
       onImport: () => void this.import(close),
+      onExportAll: () => void this.exportAll(),
       onAddExample: () => closeAndAdd(FULL_CHARACTER),
       onClose: close,
     };
