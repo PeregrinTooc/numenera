@@ -329,7 +329,8 @@ page, so the open character never changes during the life of a page.**
   to use. A list has one layout to offer, that of its first character. Only then are the
   characters stored, all of them or none, then the layout, and the page reloads. So a cancelled
   or failed import has nothing to undo.
-- The imported character opens, but after a list the open one stays open.
+- The imported character opens. After a list the open one stays open, and the page shows the list of
+  characters once it has reloaded; a note in sessionStorage says so.
 - Replacing stores the imported state under the names of the existing character. Its history is
   not touched: when the page starts, `reconcileVersionHistory` adds a version, as for any
   stored state that is newer than the history.

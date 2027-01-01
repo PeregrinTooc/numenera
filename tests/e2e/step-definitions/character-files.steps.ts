@@ -50,6 +50,10 @@ When("I choose to add a copy", async function (this: CustomWorld) {
   await this.characterFiles.addsCopy();
 });
 
+Then("I am back in my list of characters", async function (this: CustomWorld) {
+  await this.characterFiles.expectBackInList();
+});
+
 Then(
   "that file holds {string} with tier {int}",
   function (this: CustomWorld, name: string, tier: number) {

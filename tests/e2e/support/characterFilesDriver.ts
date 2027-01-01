@@ -23,6 +23,7 @@ export interface CharacterFilesDriver {
   exportAll(): Promise<unknown>;
   /** Opens the app on a device where it was never used. */
   openOtherDevice(): Promise<Page>;
+  expectListShown(): Promise<void>;
   expectAskedAbout(name: string): Promise<void>;
   expectNamed(name: string, count: number): Promise<void>;
   expectTiersOf(name: string, tiers: number[]): Promise<void>;
@@ -89,6 +90,10 @@ export class PlaywrightCharacterFilesDriver implements CharacterFilesDriver {
     await page.goto(BASE_URL);
     await waitForInitialVersionSaved(page);
     return page;
+  }
+
+  async expectListShown(): Promise<void> {
+    await expect(this.list).toBeVisible();
   }
 
   async expectAskedAbout(name: string): Promise<void> {
