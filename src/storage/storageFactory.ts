@@ -5,6 +5,7 @@ import { IndexedDBStorageImpl } from "./indexedDBStorageImpl.js";
 import { LocalStorageImpl } from "./localStorageImpl.js";
 import { VersionHistoryManager } from "./versionHistory.js";
 import { deleteFileHandle } from "./fileHandleStore";
+import { markIndexedDBUsed, wasIndexedDBUsed } from "./indexedDBMarker";
 import { CHARACTER_DB_NAME, VERSION_HISTORY_DB_NAME } from "./storageConstants.js";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { logger } from "@/utils/logger";
@@ -64,13 +65,18 @@ async function tryInitIndexedDB(): Promise<ICharacterStorage | null> {
     await storage.migrateFromLocalStorage();
     return storage;
   } catch (error) {
-    console.warn("IndexedDB initialization failed, falling back to localStorage:", error);
+    console.warn("IndexedDB initialization failed:", error);
     return null;
   }
 }
 
+/** IndexedDB holds the characters but does not work at the moment. */
+class CharactersNotLoadedError extends Error {}
+
 /**
- * Get the storage instance (singleton pattern)
+ * Get the storage instance (singleton pattern). Rejects rather than using localStorage where
+ * IndexedDB has worked before: the example character would take the place of the user's own, and
+ * with it its version history.
  */
 async function getStorage(): Promise<ICharacterStorage> {
   if (storageInstance) {
@@ -80,14 +86,28 @@ async function getStorage(): Promise<ICharacterStorage> {
   const indexedDBStorage = await tryInitIndexedDB();
   if (indexedDBStorage) {
     storageInstance = indexedDBStorage;
+    markIndexedDBUsed();
     logger.info("Using IndexedDB for character storage");
     return storageInstance;
   }
+
+  if (wasIndexedDBUsed()) throw new CharactersNotLoadedError();
 
   storageInstance = new LocalStorageImpl();
   await storageInstance.init();
   logger.info("Using localStorage for character storage");
   return storageInstance;
+}
+
+/** False if this browser holds characters that cannot be loaded; then nothing else here works. */
+export async function canLoadCharacters(): Promise<boolean> {
+  try {
+    await getStorage();
+    return true;
+  } catch (error) {
+    if (error instanceof CharactersNotLoadedError) return false;
+    throw error;
+  }
 }
 
 export async function saveCharacterState(character: Character): Promise<void> {

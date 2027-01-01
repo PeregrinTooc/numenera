@@ -1,10 +1,16 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { waitForCharacterSheetReady } from "./app-ready.js";
+import { waitForSaveComplete } from "./save.js";
 
 /** Makes the browser's character storage reject writes or a read, and lets it work again. */
 export interface StorageFailureDriver {
   failWrites(errorName: string): Promise<void>;
   restoreWrites(): Promise<void>;
-  failFirstReadOfNextStart(): Promise<void>;
+  /** Starts the app again; its first read of the characters fails, later ones work. */
+  restartWithFailingRead(): Promise<void>;
+  reloadFromMessage(): Promise<void>;
+  expectNotLoadedMessage(): Promise<void>;
+  expectNoSheet(): Promise<void>;
 }
 
 /**
@@ -39,11 +45,34 @@ export class PlaywrightStorageFailureDriver implements StorageFailureDriver {
     await this.page.evaluate(() => window.__restoreStorageWrites?.());
   }
 
+  async restartWithFailingRead(): Promise<void> {
+    await this.failFirstReadOfNextStart();
+    await waitForSaveComplete(this.page);
+    await this.page.reload();
+  }
+
+  async reloadFromMessage(): Promise<void> {
+    const reloaded = this.page.waitForEvent("load");
+    await this.page.getByTestId("characters-not-loaded-reload").click();
+    await reloaded;
+    await waitForCharacterSheetReady(this.page);
+  }
+
+  async expectNotLoadedMessage(): Promise<void> {
+    await expect(this.page.getByTestId("characters-not-loaded")).toContainText(
+      "Your characters could not be loaded"
+    );
+  }
+
+  async expectNoSheet(): Promise<void> {
+    await expect(this.page.getByTestId("character-name")).toHaveCount(0);
+  }
+
   /**
    * The script runs again on every later load of the page, so the failure is noted in
    * sessionStorage, which outlives a reload.
    */
-  async failFirstReadOfNextStart(): Promise<void> {
+  private async failFirstReadOfNextStart(): Promise<void> {
     await this.page.addInitScript(() => {
       const failedKey = "simulated-read-failure";
       const originalGet = window.IDBObjectStore.prototype.get;

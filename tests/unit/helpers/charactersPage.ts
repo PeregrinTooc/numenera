@@ -36,7 +36,7 @@ const readKeys = (db: IDBDatabase, storeName: string): Promise<unknown[]> =>
 /** Every key under which something is stored for a character; a version history counts as one. */
 export async function everythingStored(): Promise<string[]> {
   const found = Object.keys(localStorage).filter(
-    (key) => !["i18nextLng", OPEN_CHARACTER_KEY].includes(key)
+    (key) => !["i18nextLng", OPEN_CHARACTER_KEY, "numenera-characters-in-indexeddb"].includes(key)
   );
   for (const { name, version } of await indexedDB.databases()) {
     const db = await openDatabase(

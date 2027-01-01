@@ -223,12 +223,18 @@ render, save, record history and tell conflict detection, and some forgot.
 ## Storage
 
 **Character data goes through `storageFactory`**, which stores it in IndexedDB,
-or in localStorage where IndexedDB is unavailable or fails to start. Both are
+or in localStorage in a browser where IndexedDB has never worked. Both are
 behind `ICharacterStorage`, so the rest of the app does not know which one it is.
 
 - **A database is deleted only when it holds nothing.** One without its object
   store is recreated; one that fails to load is left as it is, as the character
   may still be there.
+- **Where IndexedDB has worked before, a failure stops the app at startup**, and a dialog
+  asks the user to reload. Going on in localStorage would show the example character under
+  the names of the user's own: edits would end up in its version history, and deleting the
+  example would delete that history. A marker in localStorage, set whenever IndexedDB
+  starts, tells the two cases apart. A dismissible notice was rejected, as it would leave
+  all of this possible.
 - **A copy in localStorage moves to IndexedDB** once that works, but only if
   IndexedDB has nothing for the character, so that a stale copy cannot replace
   newer data.

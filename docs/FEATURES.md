@@ -357,7 +357,8 @@ How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#several-characters)
   - Deletes and recreates an IndexedDB database only when its object store is missing, as it then holds nothing
   - Keeps the database when reading it fails for another reason; the stored character is back once reading works again
   - Validates object store existence before operations
-  - Graceful fallback to localStorage if IndexedDB cannot be read or recreated
+  - Uses localStorage in a browser where IndexedDB has never worked
+  - Where it has worked before, says that the characters could not be loaded and offers to reload, without showing or saving the example character ([storage-failure.feature](../tests/e2e/features/storage-failure.feature))
   - Prevents app crashes from Safari/browser storage corruption
   - Migration skips gracefully when database is not ready
   - Unit tests for object store validation

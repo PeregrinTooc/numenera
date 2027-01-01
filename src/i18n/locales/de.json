@@ -17,6 +17,11 @@
     "exportAll": "Alle exportieren",
     "addExample": "Beispiel hinzufügen",
     "readFailed": "Die Charaktere konnten nicht gelesen werden: {{reason}}",
+    "notLoaded": {
+      "title": "Deine Charaktere konnten nicht geladen werden",
+      "message": "Lade die Seite neu.",
+      "reload": "Neu laden"
+    },
     "menu": "Mehr zu {{name}}",
     "delete": {
       "title": "„{{name}}“ löschen?",
