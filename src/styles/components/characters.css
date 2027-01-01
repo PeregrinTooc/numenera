@@ -264,7 +264,6 @@
 }
 
 .characters-modal-footer .characters-primary {
-  grid-column: 1 / -1;
   border-color: #5c2d0c;
   background: #8b4513;
   color: white;
@@ -316,11 +315,8 @@
   }
 
   .characters-modal-footer {
-    grid-template-columns: repeat(3, 1fr);
+    /* No narrower than the longest word */
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
     padding-block: 8px;
-  }
-
-  .characters-modal-footer .characters-primary {
-    grid-column: auto;
   }
 }

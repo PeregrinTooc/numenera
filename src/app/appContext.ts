@@ -50,11 +50,15 @@ function notWired(): Promise<void> {
   return Promise.reject(new Error("AppContext.actions has not been wired"));
 }
 
-/** Storage holds the latest character, also while an old version is on screen. */
-async function saveLatestCharacter({ versionState, characterStore }: AppContext): Promise<void> {
-  await saveCharacterState(
-    versionState?.isViewingOldVersion() ? versionState.getLatestCharacter() : characterStore.get()
-  );
+/** The character on screen, or its latest state while an old version is there. */
+function latestCharacter({ versionState, characterStore }: AppContext): Character {
+  return versionState?.isViewingOldVersion()
+    ? versionState.getLatestCharacter()
+    : characterStore.get();
+}
+
+async function saveLatestCharacter(ctx: AppContext): Promise<void> {
+  await saveCharacterState(latestCharacter(ctx));
 }
 
 /**
@@ -88,7 +92,9 @@ export function createAppContext(): AppContext {
   // From here on it answers the window event that asks for the list
   new Characters(
     () => settleOpenCharacter(ctx),
-    (character) => ctx.exportManager.downloadFile(character)
+    (character) => ctx.exportManager.downloadFile(character),
+    () => latestCharacter(ctx),
+    (characters) => ctx.exportManager.downloadAll(characters)
   );
   return ctx;
 }

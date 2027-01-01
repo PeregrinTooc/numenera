@@ -145,7 +145,11 @@ export function createDsls(page: Page, device: DeviceProfile): Dsls {
     setup,
     character,
     characters,
-    characterFiles: new CharacterFilesDsl(new PlaywrightCharacterFilesDriver(page), characters),
+    characterFiles: new CharacterFilesDsl(
+      new PlaywrightCharacterFilesDriver(page, device),
+      characters,
+      (otherPage) => createDsls(otherPage, device)
+    ),
     valueEditor: new ValueEditorDsl(valueEditorDriver),
     additionalFields,
     cardEditor: new CardEditorDsl(new PlaywrightCardEditorDriver(page)),

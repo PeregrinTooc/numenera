@@ -15,13 +15,14 @@ export interface CharactersModalConfig {
   onDelete: (character: ListedCharacter) => void;
   onNew: () => void;
   onImport: () => void;
+  onExportAll: () => void;
   onAddExample: () => void;
   onClose: () => void;
 }
 
 /**
  * The list of all characters: a click on one opens it, its menu exports or deletes it, the footer
- * adds others.
+ * adds others and exports all.
  */
 export class CharactersModal extends ModalBehavior {
   private characters: ListedCharacter[] = [];
@@ -111,13 +112,16 @@ export class CharactersModal extends ModalBehavior {
   }
 
   private renderFooter(): TemplateResult {
-    const { onNew, onImport, onAddExample } = this.config;
+    const { onNew, onImport, onExportAll, onAddExample } = this.config;
     return html`
       <div class="characters-modal-footer">
         <button class="characters-primary" data-testid="new-button" @click=${onNew}>
           ${t("characters.new")}
         </button>
         <button data-testid="import-button" @click=${onImport}>${t("characters.import")}</button>
+        <button data-testid="export-all-button" @click=${onExportAll}>
+          ${t("characters.exportAll")}
+        </button>
         <button data-testid="load-button" @click=${onAddExample}>
           ${t("characters.addExample")}
         </button>
