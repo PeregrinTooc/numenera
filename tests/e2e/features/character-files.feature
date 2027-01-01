@@ -88,8 +88,8 @@ Feature: Files for several characters
         When I import that file
         Then I am asked whether to replace "Mira" or add a copy
         When I choose to replace "Mira"
-        And I open my characters
-        Then my characters are listed as "Kael", "Mira" and "Test Hero"
+        Then I am back in my list of characters
+        And my characters are listed as "Kael", "Mira" and "Test Hero"
 
     Scenario: Escape imports nothing from a file with several characters
         Given "Mira" is a tier 1 "Clever" "Nano" who "Talks to Machines"

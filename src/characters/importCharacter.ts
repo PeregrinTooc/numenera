@@ -1,4 +1,5 @@
 import { render } from "lit-html";
+import { CHARACTERS_REQUESTED_EVENT } from "@/components/Header";
 import { t } from "@/i18n/index";
 import { ModalService } from "@/services/modalService";
 import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
@@ -10,6 +11,9 @@ import { openCharacterId } from "./characterNames";
 import { reloadOtherPagesOf } from "./deletedOpenCharacter";
 import { importQuestion, type ImportProgress } from "./ImportCharacterModal";
 import { listCharacters, storeCharacters, type CharacterToStore } from "./storedCharacters";
+
+/** In sessionStorage: the page reloads after importing several characters. */
+const SEVERAL_IMPORTED_KEY = "numenera-several-imported";
 
 /** Stores what was imported and resolves to the id of the character to open. */
 type StoreImport = () => Promise<string>;
@@ -34,8 +38,28 @@ export async function prepareImport(): Promise<StoreImport | null> {
     // nobody shows a new one yet.
     ids.forEach(reloadOtherPagesOf);
     if (usesLayout) adoptLayout(imported.layout, imported.sectionColumns);
-    return imported.isList ? openCharacterId : ids[0];
+    if (!imported.isList) return ids[0];
+    window.sessionStorage.setItem(SEVERAL_IMPORTED_KEY, "true");
+    return openCharacterId;
   };
+}
+
+/** Ask for the list if the page has just reloaded after importing several characters. */
+export function showListAfterImport(): void {
+  if (!takeSeveralImported()) return;
+  window.dispatchEvent(new CustomEvent(CHARACTERS_REQUESTED_EVENT));
+}
+
+function takeSeveralImported(): boolean {
+  try {
+    const { sessionStorage } = window;
+    const wasSet = sessionStorage.getItem(SEVERAL_IMPORTED_KEY) !== null;
+    sessionStorage.removeItem(SEVERAL_IMPORTED_KEY);
+    return wasSet;
+  } catch {
+    // The browser can block its storage; then nothing was noted there.
+    return false;
+  }
 }
 
 /** False without a name: such characters have nothing in common. */

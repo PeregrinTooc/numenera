@@ -71,6 +71,50 @@ describe("importing a file with several characters", () => {
     expect(await charactersAfterReload()).toEqual(["Kael (open)", "Mira", "Test Hero", "Zed"]);
   });
 
+  describe("shows the list when the page has reloaded", () => {
+    /** What the app does when it starts. */
+    async function restart(): Promise<void> {
+      document.body.innerHTML = "";
+      await loadPage();
+      (await import("@/characters/importCharacter")).showListAfterImport();
+    }
+
+    it("once, with the new ones in it", async () => {
+      await importEntries([{ character: named("Test Hero") }, { character: named("Zed") }]);
+      await reloaded();
+
+      await restart();
+
+      await vi.waitFor(() =>
+        expect(textsOf("character-row-name")).toEqual(["Kael", "Mira", "Test Hero", "Zed"])
+      );
+      const askedAgain = vi.fn();
+      window.addEventListener("characters-requested", askedAgain, { once: true });
+      await restart();
+      expect(askedAgain).not.toHaveBeenCalled();
+    });
+
+    it("but not after a file for a single character, which is open then", async () => {
+      vi.stubGlobal("showOpenFilePicker", async () => [
+        {
+          getFile: async () => ({
+            text: async () => JSON.stringify({ character: named("Test Hero") }),
+          }),
+        },
+      ]);
+      await loadPage();
+      await openList();
+      find("import-button")!.click();
+      await reloaded();
+      const asked = vi.fn();
+      window.addEventListener("characters-requested", asked, { once: true });
+
+      await restart();
+
+      expect(asked).not.toHaveBeenCalled();
+    });
+  });
+
   describe("asks only about names I have", () => {
     it("one after another, saying how many there are", async () => {
       await importEntries([

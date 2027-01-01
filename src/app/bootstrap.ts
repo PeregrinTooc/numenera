@@ -18,6 +18,7 @@ import {
   offerUnreadableBackup,
 } from "./unreadableCharacter";
 import { leaveOnceDeleted, tellOfDeletion } from "@/characters/deletedOpenCharacter";
+import { showListAfterImport } from "@/characters/importCharacter";
 import { VersionState } from "@/services/versionState";
 import { VersionHistoryService } from "@/services/versionHistoryService";
 import { FULL_CHARACTER } from "@/data/mockCharacters";
@@ -151,6 +152,7 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
 
   await ctx.actions.renderCharacterSheet(initialCharacter);
   await offerKeptUnreadableBackup(ctx);
+  showListAfterImport();
   await initVersionHistory(ctx, initialCharacter, stored);
   await initConflictDetection(ctx, initialCharacter);
   registerUndoRedoShortcuts(ctx);

@@ -56,6 +56,7 @@ export class CharacterFilesDsl {
   async importsFileOnOtherDevice(): Promise<void> {
     this.otherDevice = this.dslsFor(await this.files.openOtherDevice());
     await this.otherDevice.characterFiles.importsWithoutQuestion(this.file);
+    await this.otherDevice.characterFiles.expectBackInList();
   }
 
   async importsNameIHave(name: string, tier: number): Promise<void> {
@@ -91,6 +92,10 @@ export class CharacterFilesDsl {
   async expectPortraitOnOtherDevice(name: string): Promise<void> {
     await this.other().characters.switchesTo(name);
     await this.other().portrait.expectShown();
+  }
+
+  async expectBackInList(): Promise<void> {
+    await this.files.expectListShown();
   }
 
   async expectAskedAbout(name: string): Promise<void> {
