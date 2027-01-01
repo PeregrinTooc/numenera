@@ -2,7 +2,7 @@ import {
   deleteCharacterUnder,
   loadRawCharacterStates,
   removeRemains,
-  saveCharacterUnder,
+  saveCharactersUnder,
 } from "@/storage/storageFactory";
 import type { Character } from "@/types/character";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
@@ -27,16 +27,25 @@ export async function listCharacters(): Promise<ListedCharacter[]> {
 /** Store a new character and return its id. */
 export async function addCharacter(character: Character): Promise<string> {
   const id = crypto.randomUUID();
-  await saveCharacterUnder(namesOf(id), character);
+  await saveCharactersUnder([[namesOf(id), character]]);
   return id;
 }
 
-/** Store `character` as the one with this id, which keeps its history, and return its id. */
-export async function replaceCharacter(id: string, character: Character): Promise<string> {
-  // Another tab may have deleted it; whatever is stored under its names then counts as deleted too.
-  if (!(await loadRawCharacterStates()).has(id)) return addCharacter(character);
-  await saveCharacterUnder(namesOf(id), character);
-  return id;
+/** A character to store as a new one, or as the one with the id `replaces`, which keeps its history. */
+export interface CharacterToStore {
+  character: Character;
+  replaces?: string;
+}
+
+/** Store all of them or, if that fails, none. Resolves to their ids, in the same order. */
+export async function storeCharacters(toStore: CharacterToStore[]): Promise<string[]> {
+  // Another tab may have deleted one; whatever is stored under its names then counts as deleted too.
+  const existing = await loadRawCharacterStates();
+  const ids = toStore.map(({ replaces }) =>
+    replaces !== undefined && existing.has(replaces) ? replaces : crypto.randomUUID()
+  );
+  await saveCharactersUnder(toStore.map(({ character }, i) => [namesOf(ids[i]), character]));
+  return ids;
 }
 
 /** The character with what other tabs have changed since it was listed. */

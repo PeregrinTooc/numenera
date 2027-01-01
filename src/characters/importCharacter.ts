@@ -1,15 +1,17 @@
 import { render } from "lit-html";
 import { t } from "@/i18n/index";
 import { ModalService } from "@/services/modalService";
-import { importCharacterFromFile } from "@/storage/fileStorage";
+import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
 import { adoptLayout } from "@/storage/layoutStorage";
 import type { Character } from "@/types/character";
 import { openContainer } from "./CharacterDialog";
+import type { ListedCharacter } from "./CharactersModal";
+import { openCharacterId } from "./characterNames";
 import { reloadOtherPagesOf } from "./deletedOpenCharacter";
-import { importQuestion } from "./ImportCharacterModal";
-import { addCharacter, listCharacters, replaceCharacter } from "./storedCharacters";
+import { importQuestion, type ImportProgress } from "./ImportCharacterModal";
+import { listCharacters, storeCharacters, type CharacterToStore } from "./storedCharacters";
 
-/** Stores the imported character and resolves to its id. */
+/** Stores what was imported and resolves to the id of the character to open. */
 type StoreImport = () => Promise<string>;
 
 /**
@@ -20,16 +22,19 @@ export async function prepareImport(): Promise<StoreImport | null> {
   const imported = await importCharacterFromFile();
   if (!imported) return null;
 
-  const storeCharacter = await askHowToStore(imported.character);
-  if (!storeCharacter) return null;
+  const toStore = await askHowToStore([imported.character, ...imported.otherCharacters]);
+  if (!toStore) return null;
 
-  showImportWarnings(imported.warnings);
+  showImportNotes(imported);
   const usesLayout = imported.hasLayoutDifference && (await askForLayout());
 
   return async () => {
-    const id = await storeCharacter();
+    const ids = await storeCharacters(toStore);
+    // Another tab that shows a replaced character would store its own state over the imported one;
+    // nobody shows a new one yet.
+    ids.forEach(reloadOtherPagesOf);
     if (usesLayout) adoptLayout(imported.layout, imported.sectionColumns);
-    return id;
+    return imported.isList ? openCharacterId : ids[0];
   };
 }
 
@@ -39,20 +44,45 @@ function haveSameName({ name: a }: Character, { name: b }: Character): boolean {
   return name !== "" && name === b.trim().toLowerCase();
 }
 
-async function askHowToStore(character: Character): Promise<StoreImport | null> {
-  const add: StoreImport = () => addCharacter(character);
-  const existing = (await listCharacters()).filter((listed) => haveSameName(listed, character));
-  if (existing.length === 0) return add;
+/** Asks about each character whose name one of mine has. Resolves to null if the user cancels. */
+async function askHowToStore(characters: Character[]): Promise<CharacterToStore[] | null> {
+  const mine = await listCharacters();
+  const mineNamedAs = (character: Character): ListedCharacter[] =>
+    mine.filter((listed) => haveSameName(listed, character));
+  const total = characters.filter((character) => mineNamedAs(character).length > 0).length;
 
+  let current = 0;
+  const toStore: CharacterToStore[] = [];
+  for (const character of characters) {
+    const existing = mineNamedAs(character);
+    if (existing.length === 0) {
+      toStore.push({ character });
+      continue;
+    }
+    const replaceable = existing.filter(
+      ({ id }) => !toStore.some(({ replaces }) => replaces === id)
+    );
+    const answer = await ask(character, replaceable, { current: ++current, total });
+    if (!answer) return null;
+    toStore.push(answer);
+  }
+  return toStore;
+}
+
+function ask(
+  character: Character,
+  existing: ListedCharacter[],
+  progress: ImportProgress
+): Promise<CharacterToStore | null> {
   const { container, close } = openContainer();
   return new Promise((resolve) => {
-    const answer = (store: StoreImport | null): void => {
+    const answer = (toStore: CharacterToStore | null): void => {
       close();
-      resolve(store);
+      resolve(toStore);
     };
-    const question = importQuestion(character, existing, {
-      onReplace: (id) => answer(() => replaceEverywhere(id, character)),
-      onAddCopy: () => answer(add),
+    const question = importQuestion(character, existing, progress, {
+      onReplace: (id) => answer({ character, replaces: id }),
+      onAddCopy: () => answer({ character }),
       onCancel: () => answer(null),
     });
     render(question.render(), container.getElement());
@@ -60,21 +90,20 @@ async function askHowToStore(character: Character): Promise<StoreImport | null> 
   });
 }
 
-async function replaceEverywhere(id: string, character: Character): Promise<string> {
-  const storedId = await replaceCharacter(id, character);
-  // Another tab that shows the character would store its own state over the imported one
-  reloadOtherPagesOf(storedId);
-  return storedId;
-}
-
-function showImportWarnings(warnings: string[]): void {
-  if (warnings.length === 0) return;
-  console.warn("Character import warnings:", warnings);
-  alert(
-    warnings.length === 1
-      ? t("fileOperations.importNote", { warning: warnings[0] })
-      : t("fileOperations.importAdjustments", { count: warnings.length })
-  );
+function showImportNotes({ leftOutCount, warnings }: ImportResult): void {
+  const notes: string[] = [];
+  if (leftOutCount > 0) {
+    notes.push(t("fileOperations.importEntriesLeftOut", { count: leftOutCount }));
+  }
+  if (warnings.length > 0) {
+    console.warn("Character import warnings:", warnings);
+    notes.push(
+      warnings.length === 1
+        ? t("fileOperations.importNote", { warning: warnings[0] })
+        : t("fileOperations.importAdjustments", { count: warnings.length })
+    );
+  }
+  if (notes.length > 0) alert(notes.join("\n\n"));
 }
 
 function askForLayout(): Promise<boolean> {

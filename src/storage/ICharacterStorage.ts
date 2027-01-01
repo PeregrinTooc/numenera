@@ -1,4 +1,4 @@
-import type { DeletionMark } from "@/characters/characterNames";
+import type { CharacterNames, DeletionMark } from "@/characters/characterNames";
 import type { Character } from "@/types/character";
 
 /**
@@ -15,6 +15,12 @@ export interface ICharacterStorage {
    * @throws Error if save operation fails
    */
   save(character: Character): Promise<void>;
+
+  /**
+   * Save characters under their own names, which need not be those of this storage.
+   * @throws Error if one of them cannot be saved; then none of them is
+   */
+  saveAll(characters: [CharacterNames, Character][]): Promise<void>;
 
   /**
    * @returns The raw stored data (untrusted, validate before use), or null if not found

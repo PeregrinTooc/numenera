@@ -67,3 +67,23 @@ Feature: Files for several characters
         When I import a character file for "Mira" with tier 5
         And I choose to replace "Mira"
         Then the other tab shows my tier as 5
+
+    # Importing several characters from one file
+
+    Scenario: Only the names I already have are asked about
+        Given I have a file holding the characters "Mira" and "Test Hero"
+        When I import that file
+        Then I am asked whether to replace "Mira" or add a copy
+        When I choose to replace "Mira"
+        And I open my characters
+        Then my characters are listed as "Kael", "Mira" and "Test Hero"
+
+    Scenario: Escape imports nothing from a file with several characters
+        Given "Mira" is a tier 1 "Clever" "Nano" who "Talks to Machines"
+        And I have a file holding the characters "Mira" and "Test Hero"
+        When I import that file
+        And I press the Escape key
+        Then the character "Kael" should be displayed
+        When I open my characters
+        Then my characters are listed as "Kael" and "Mira"
+        And "Mira" is described as "Tier 1 Clever Nano who Talks to Machines"

@@ -427,6 +427,7 @@
     "later": "Später erinnern"
   },
   "importChoice": {
+    "progress": "{{current}} von {{total}}",
     "title": "Du hast schon einen Charakter namens {{name}}",
     "message": "In der Datei: {{summary}}",
     "replace": "{{name}} ersetzen",
@@ -477,6 +478,8 @@
     "saveFailed": "Datei konnte nicht gespeichert werden: {{reason}}",
     "importNote": "Hinweis: {{warning}}",
     "importAdjustments": "Hinweis: Beim Import wurden {{count}} Anpassungen vorgenommen. Details stehen in der Konsole.",
+    "importEntriesLeftOut_one": "{{count}} Charakter in der Datei konnte nicht gelesen werden und wurde ausgelassen.",
+    "importEntriesLeftOut_other": "{{count}} Charaktere in der Datei konnten nicht gelesen werden und wurden ausgelassen.",
     "schemaMismatch": "Die Datei hat eine andere Schemaversion ({{fileVersion}}), die aktuelle Version ist {{currentVersion}}. Daten wurden eventuell angepasst.",
     "invalidLayout": "Die importierte Datei enthält eine ungültige Layout-Konfiguration. Das aktuelle Layout wird beibehalten.",
     "invalidSectionColumns": "Einige Spalteneinstellungen der importierten Datei konnten nicht übernommen werden und wurden ignoriert.",

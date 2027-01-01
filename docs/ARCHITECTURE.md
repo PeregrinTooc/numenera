@@ -322,10 +322,14 @@ page, so the open character never changes during the life of a page.**
 
 ### Importing
 
-- `importCharacter.ts` asks and tells the user everything about a file first: which character
-  it replaces if its name exists, what was repaired, whose layout to use. Only then is the
-  character stored, then the layout, and the page reloads with it. So a cancelled or failed
-  import has nothing to undo.
+- A file holds one character, or a list `characters` whose entries each hold what a file for one
+  does. `fileStorage.ts` tells them apart by that list and leaves out entries without a character.
+- `importCharacter.ts` asks and tells the user everything about a file first: for each character
+  whose name exists, which one it replaces, then what was left out or repaired, and whose layout
+  to use. A list has one layout to offer, that of its first character. Only then are the
+  characters stored, all of them or none, then the layout, and the page reloads. So a cancelled
+  or failed import has nothing to undo.
+- The imported character opens, but after a list the open one stays open.
 - Replacing stores the imported state under the names of the existing character. Its history is
   not touched: when the page starts, `reconcileVersionHistory` adds a version, as for any
   stored state that is newer than the history.

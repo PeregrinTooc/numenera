@@ -40,10 +40,14 @@ export function numeneraFile(
   character: unknown,
   schemaVersion: string = SCHEMA_VERSION
 ): Record<string, unknown> {
-  return {
-    version: "1.0",
-    schemaVersion,
-    exportDate: new Date().toISOString(),
-    character,
-  };
+  return { ...fileHeader(schemaVersion), character };
+}
+
+/** A file holding several characters, each entry with what a file for one character holds. */
+export function severalCharactersFile(characters: unknown[]): Record<string, unknown> {
+  return { ...fileHeader(SCHEMA_VERSION), characters };
+}
+
+function fileHeader(schemaVersion: string): Record<string, unknown> {
+  return { version: "1.0", schemaVersion, exportDate: new Date().toISOString() };
 }
