@@ -92,6 +92,10 @@ When("I delete {string}", async function (this: CustomWorld, name: string) {
   await this.characters.asksToDelete(name);
 });
 
+When("I click the text of the deletion question", async function (this: CustomWorld) {
+  await this.characters.clicksDeletionText();
+});
+
 When("I confirm deleting the character", async function (this: CustomWorld) {
   await this.characters.confirmsDeleting();
 });

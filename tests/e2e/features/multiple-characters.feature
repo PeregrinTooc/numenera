@@ -119,6 +119,19 @@ Feature: Keeping several characters
         And I decide against deleting the character
         Then my characters are listed as "Kael" and "Mira"
 
+    Scenario: Ctrl+Z at the deletion question does not undo my last change
+        When I change my tier to 4
+        And I delete "Mira"
+        And I undo with Ctrl+Z
+        Then my character sheet shows my tier as 4
+
+    Scenario: Ctrl+Z after clicking the text of the deletion question does not undo my last change
+        When I change my tier to 4
+        And I delete "Mira"
+        And I click the text of the deletion question
+        And I undo with Ctrl+Z
+        Then my character sheet shows my tier as 4
+
     Scenario: Exporting and deleting in one go
         When I delete "Mira"
         Then I can choose between "Delete", "Export, then delete" and "Cancel"

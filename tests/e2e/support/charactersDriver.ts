@@ -60,6 +60,7 @@ export interface CharactersDriver {
   tryToOpenCharacter(name: string): Promise<void>;
   exportFromMenu(name: string): Promise<void>;
   askToDelete(name: string): Promise<void>;
+  clickDeletionText(): Promise<void>;
   answerDeletion(answer: "confirm" | "export" | "cancel"): Promise<void>;
   /** Waits for the download that `answerDeletion("export")` or `exportFromMenu` starts. */
   downloadedCharacter(): Promise<Record<string, unknown>>;
@@ -158,6 +159,10 @@ export class PlaywrightCharactersDriver implements CharactersDriver {
   async askToDelete(name: string): Promise<void> {
     await this.chooseFromMenu(name, "character-delete");
     await expect(this.deletionQuestion).toBeVisible();
+  }
+
+  async clickDeletionText(): Promise<void> {
+    await this.deletionQuestion.getByRole("paragraph").click();
   }
 
   async answerDeletion(answer: "confirm" | "export" | "cancel"): Promise<void> {

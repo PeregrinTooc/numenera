@@ -431,7 +431,8 @@ How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#several-characters)
     - After squash: Ctrl+Z/Y navigates through saved versions
     - Works with all edit types (fields, cards, stats, recovery rolls, damage)
     - The shortcuts also work while a checkbox or radio button has the focus; text
-      fields and dialogs keep the browser's own undo
+      fields keep the browser's own undo. While a dialog is open, nothing behind it is
+      undone or redone
   - **Continuing from an old version**: an edit made to an old version becomes
     the latest character, and a dismissible notice names the version it came
     from. Undoing that edit returns to the old version

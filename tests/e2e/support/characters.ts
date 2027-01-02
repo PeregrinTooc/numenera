@@ -109,6 +109,10 @@ export class CharactersDsl {
     await this.driver.askToDelete(name);
   }
 
+  async clicksDeletionText(): Promise<void> {
+    await this.driver.clickDeletionText();
+  }
+
   async confirmsDeleting(): Promise<void> {
     await this.driver.answerDeletion("confirm");
   }
