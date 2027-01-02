@@ -31,7 +31,7 @@ import { registerAppEventListeners } from "./appEvents";
 import { initConflictDetection } from "./conflictDetection";
 import { installTestHooks, markBootComplete } from "./testHooks";
 import { registerUndoRedoShortcuts } from "./undoRedo";
-import type { AppContext } from "./appContext";
+import { activeHistoryService, type AppContext } from "./appContext";
 import type { Character } from "@/types/character";
 
 /**
@@ -48,6 +48,19 @@ function registerUnloadFlush(ctx: AppContext): void {
   window.addEventListener("pagehide", flushAutoSaveOnUnload);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushAutoSaveOnUnload();
+  });
+}
+
+/**
+ * Reload a page that comes out of the back/forward cache: no message from another tab reached it
+ * there, so its state can be out of date. Its waiting edits go into the history first: another tab
+ * may have stored its own state over them, and then they would be nowhere else.
+ */
+function registerReloadFromPageCache(ctx: AppContext): void {
+  window.addEventListener("pageshow", async ({ persisted }) => {
+    if (!persisted) return;
+    await activeHistoryService(ctx)?.recordBuffer();
+    window.location.reload();
   });
 }
 
@@ -146,6 +159,7 @@ export async function bootstrap(ctx: AppContext): Promise<void> {
     return;
   }
   registerUnloadFlush(ctx);
+  registerReloadFromPageCache(ctx);
   if (await leaveOnceDeleted()) return;
 
   await initI18n();

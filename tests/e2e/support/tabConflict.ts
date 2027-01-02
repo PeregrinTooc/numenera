@@ -33,6 +33,14 @@ export class TabConflictDsl {
     await this.otherTab().history.editsHaveSettled();
   }
 
+  async leavesPageKeptByBrowser(): Promise<void> {
+    await this.driver.leaveIntoPageCache();
+  }
+
+  async returnsToKeptPage(): Promise<void> {
+    await this.driver.returnFromPageCache();
+  }
+
   async deletesInOtherTab(name: string): Promise<void> {
     await this.otherTab().characters.comesToFront();
     await this.otherTab().characters.deletes(name);

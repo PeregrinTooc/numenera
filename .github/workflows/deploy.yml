@@ -18,6 +18,7 @@ jobs:
   # The cache entries are only markers. A manual run always verifies and deploys.
   changes:
     name: Find what changed
+    timeout-minutes: 10
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -63,6 +64,7 @@ jobs:
   # are cheap next to the E2E jobs, which that case skips.
   build-test:
     name: Build and test
+    timeout-minutes: 15
     needs: changes
     if: needs.changes.outputs.verify == 'true' || needs.changes.outputs.deploy == 'true'
     runs-on: ubuntu-24.04
@@ -123,6 +125,8 @@ jobs:
   # slowest shard: the WebKit profiles take about three times as long.
   e2e:
     name: E2E (${{ matrix.device }}, ${{ matrix.shard }}/4)
+    # An empty package cache and a slow mirror have cost 40 minutes before the tests.
+    timeout-minutes: 75
     needs: changes
     if: needs.changes.outputs.verify == 'true'
     runs-on: ubuntu-24.04
@@ -157,10 +161,17 @@ jobs:
           node --input-type=module -e 'import { resolveDevice } from "./tests/e2e/support/device.ts";
           console.log("name=" + resolveDevice(process.env.DEVICE).engine)' >> "$GITHUB_OUTPUT"
 
-      - name: Cache Playwright browsers
+      # The runner's user restores the cache below, but the directory is root's.
+      - name: Make the apt archive writable
+        run: sudo chown "$(id -u)" /var/cache/apt/archives
+
+      # Only *.deb: apt's lock file and partial directory are unreadable here.
+      - name: Cache the browser and its system packages
         uses: actions/cache@v6
         with:
-          path: ~/.cache/ms-playwright
+          path: |
+            ~/.cache/ms-playwright
+            /var/cache/apt/archives/*.deb
           key: playwright-${{ runner.os }}-${{ steps.engine.outputs.name }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
             playwright-${{ runner.os }}-${{ steps.engine.outputs.name }}-
@@ -170,6 +181,10 @@ jobs:
 
       - name: Install Playwright ${{ steps.engine.outputs.name }}
         run: npx playwright install --with-deps ${{ steps.engine.outputs.name }}
+
+      # Otherwise every new cache entry also keeps the versions of older ones.
+      - name: Drop superseded system packages
+        run: sudo apt-get autoclean
 
       - name: Build and run E2E tests on ${{ matrix.device }}, shard ${{ matrix.shard }}/4
         run: npm run test:e2e:prod
@@ -182,6 +197,7 @@ jobs:
   # counts a skipped required check as passed.
   verdict:
     name: CI verdict
+    timeout-minutes: 5
     needs: [changes, build-test, e2e]
     if: always()
     runs-on: ubuntu-24.04
@@ -197,6 +213,7 @@ jobs:
   # Marks these inputs as green, so the next run of the same content skips.
   record:
     name: Record the green inputs
+    timeout-minutes: 5
     needs: [changes, build-test, e2e]
     if: needs.changes.outputs.verify == 'true'
     runs-on: ubuntu-24.04
@@ -212,6 +229,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
+    timeout-minutes: 15
     needs: [changes, build-test, e2e]
     runs-on: ubuntu-24.04
     # Only ever publish the default branch, which the changes job decides.
