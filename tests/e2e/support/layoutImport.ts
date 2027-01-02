@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { DEFAULT_LAYOUT, cloneLayout, type Layout } from "@/types/layout";
 import { FULL_CHARACTER } from "./cardTestFixtures.js";
-import { numeneraFile } from "./fileImport.js";
+import { numeneraFile, severalCharactersFile } from "./fileImport.js";
 import type { LayoutImportDriver } from "./layoutImportDriver.js";
 import { sectionId } from "./sections.js";
 
@@ -68,12 +68,24 @@ export class LayoutImportDsl {
     });
   }
 
+  async importsSeveralWithDifferentLayout(names: string[]): Promise<void> {
+    const entries = names.map((name) => ({
+      character: { ...FULL_CHARACTER, name },
+      layout: DIFFERENT_LAYOUT,
+    }));
+    await this.imports.importFile("imported.numenera", severalCharactersFile(entries));
+  }
+
   async expectImportNote(message: string): Promise<void> {
     await expect.poll(() => this.imports.importNote()).toBe(message);
   }
 
   async expectPromptShown(): Promise<void> {
     await this.imports.expectPromptShown();
+  }
+
+  async expectPromptSays(message: string): Promise<void> {
+    await this.imports.expectPromptSays(message);
   }
 
   async expectNoPrompt(): Promise<void> {

@@ -43,13 +43,19 @@ async function handleRedo(ctx: AppContext): Promise<void> {
   }
 }
 
-/** Where the shortcuts stay with the browser: text being typed, and dialogs. */
-const HAS_OWN_KEYBOARD_INPUT =
-  'input:not([type="checkbox"], [type="radio"]), textarea, [role="dialog"]';
+const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"]), textarea';
+
+/** The focus says nothing about a modal dialog: a click on its text moves it to the body. */
+function staysWithBrowser(e: KeyboardEvent): boolean {
+  return (
+    (e.target as HTMLElement).closest(TEXT_INPUT) !== null ||
+    document.querySelector('[aria-modal="true"]') !== null
+  );
+}
 
 export function registerUndoRedoShortcuts(ctx: AppContext): void {
   document.addEventListener("keydown", async (e: KeyboardEvent) => {
-    if ((e.target as HTMLElement).closest(HAS_OWN_KEYBOARD_INPUT)) return;
+    if (staysWithBrowser(e)) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
       e.preventDefault();

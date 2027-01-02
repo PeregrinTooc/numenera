@@ -240,7 +240,9 @@ describe("importing a character", () => {
     await importFile({ character: { ...character, attacks: [damaged] } });
 
     await reloaded();
-    expect(alerts).toEqual(["Note: Missing field 'attacks[0].modifier' - using default value"]);
+    expect(alerts).toEqual([
+      "Note about “Test Hero”: Missing field 'attacks[0].modifier' - using default value",
+    ]);
     const id = window.sessionStorage.getItem(OPEN_CHARACTER_KEY)!;
     expect((await (await tabOn(id)).loadCharacterState())?.attacks[0].modifier).toBe(0);
   });

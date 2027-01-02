@@ -299,6 +299,7 @@ How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#several-characters)
     the open one as it is on screen, even if the browser has no room to store it
   - "Import file" reads files with one character or several; it asks about each
     name I have whether to replace mine or add a copy, and cancelling imports nothing
+  - A note names each character in which the import repaired something
   - After importing several the open character stays open, and the list shows them all
 
 ### Cloud Storage Integration
@@ -431,7 +432,8 @@ How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#several-characters)
     - After squash: Ctrl+Z/Y navigates through saved versions
     - Works with all edit types (fields, cards, stats, recovery rolls, damage)
     - The shortcuts also work while a checkbox or radio button has the focus; text
-      fields and dialogs keep the browser's own undo
+      fields keep the browser's own undo. While a dialog is open, nothing behind it is
+      undone or redone
   - **Continuing from an old version**: an edit made to an old version becomes
     the latest character, and a dismissible notice names the version it came
     from. Undoing that edit returns to the old version

@@ -10,6 +10,7 @@ export interface LayoutImportDriver {
   importFile(filename: string, content: unknown): Promise<void>;
   importNote(): string | undefined;
   expectPromptShown(): Promise<void>;
+  expectPromptSays(message: string): Promise<void>;
   expectNoPrompt(): Promise<void>;
   expectKeepAndUseOptions(keep: string, use: string): Promise<void>;
   expectOptionFocused(option: string): Promise<void>;
@@ -41,6 +42,10 @@ export class PlaywrightLayoutImportDriver implements LayoutImportDriver {
 
   async expectPromptShown(): Promise<void> {
     await expect(this.page.locator(testId("layout-choice-modal"))).toBeVisible();
+  }
+
+  async expectPromptSays(message: string): Promise<void> {
+    await expect(this.page.locator(testId("layout-choice-modal"))).toContainText(message);
   }
 
   async expectNoPrompt(): Promise<void> {

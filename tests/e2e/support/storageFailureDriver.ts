@@ -8,6 +8,8 @@ export interface StorageFailureDriver {
   restoreWrites(): Promise<void>;
   /** Starts the app again; its first read of the characters fails, later ones work. */
   restartWithFailingRead(): Promise<void>;
+  /** Starts the app again as in a browser that has never let it open a database. */
+  restartRefusingDatabases(): Promise<void>;
   reloadFromMessage(): Promise<void>;
   expectNotLoadedMessage(): Promise<void>;
   expectNoSheet(): Promise<void>;
@@ -48,6 +50,17 @@ export class PlaywrightStorageFailureDriver implements StorageFailureDriver {
   async restartWithFailingRead(): Promise<void> {
     await this.failFirstReadOfNextStart();
     await waitForSaveComplete(this.page);
+    await this.page.reload();
+  }
+
+  async restartRefusingDatabases(): Promise<void> {
+    await waitForSaveComplete(this.page);
+    await this.page.evaluate(() => localStorage.removeItem("numenera-characters-in-indexeddb"));
+    await this.page.addInitScript(() => {
+      window.IDBFactory.prototype.open = () => {
+        throw new DOMException("simulated refusal", "SecurityError");
+      };
+    });
     await this.page.reload();
   }
 

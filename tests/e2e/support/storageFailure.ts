@@ -15,6 +15,10 @@ export class StorageFailureDsl {
     await this.storage.restartWithFailingRead();
   }
 
+  async startsWithoutDatabase(): Promise<void> {
+    await this.storage.restartRefusingDatabases();
+  }
+
   async reloadsAsAdvised(): Promise<void> {
     await this.storage.reloadFromMessage();
   }

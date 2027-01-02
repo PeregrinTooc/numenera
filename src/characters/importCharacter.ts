@@ -5,8 +5,9 @@ import { ModalService } from "@/services/modalService";
 import { importCharacterFromFile, type ImportResult } from "@/storage/fileStorage";
 import { adoptLayout } from "@/storage/layoutStorage";
 import type { Character } from "@/types/character";
+import type { SanitizeResult } from "@/utils/characterSanitizer";
 import { openContainer } from "./CharacterDialog";
-import type { ListedCharacter } from "./CharactersModal";
+import { shownName, type ListedCharacter } from "./CharactersModal";
 import { openCharacterId } from "./characterNames";
 import { reloadOtherPagesOf } from "./deletedOpenCharacter";
 import { importQuestion, type ImportProgress } from "./ImportCharacterModal";
@@ -30,7 +31,7 @@ export async function prepareImport(): Promise<StoreImport | null> {
   if (!toStore) return null;
 
   showImportNotes(imported);
-  const usesLayout = imported.hasLayoutDifference && (await askForLayout());
+  const usesLayout = imported.hasLayoutDifference && (await askForLayout(imported));
 
   return async () => {
     const ids = await storeCharacters(toStore);
@@ -114,25 +115,37 @@ function ask(
   });
 }
 
-function showImportNotes({ leftOutCount, warnings }: ImportResult): void {
+function showImportNotes({ leftOutCount, warnings, repaired }: ImportResult): void {
   const notes: string[] = [];
   if (leftOutCount > 0) {
     notes.push(t("fileOperations.importEntriesLeftOut", { count: leftOutCount }));
   }
-  if (warnings.length > 0) {
-    console.warn("Character import warnings:", warnings);
-    notes.push(
-      warnings.length === 1
-        ? t("fileOperations.importNote", { warning: warnings[0] })
-        : t("fileOperations.importAdjustments", { count: warnings.length })
-    );
-  }
+  if (warnings.length > 0) notes.push(noteAboutFile(warnings));
+  notes.push(...repaired.map(noteAboutRepairs));
   if (notes.length > 0) alert(notes.join("\n\n"));
 }
 
-function askForLayout(): Promise<boolean> {
+function noteAboutFile(warnings: string[]): string {
+  console.warn("Import warnings about the file:", warnings);
+  return warnings.length === 1
+    ? t("fileOperations.importNote", { warning: warnings[0] })
+    : t("fileOperations.importAdjustments", { count: warnings.length });
+}
+
+function noteAboutRepairs({ character, warnings }: SanitizeResult): string {
+  const name = shownName(character.name);
+  console.warn(`Import warnings about “${name}”:`, warnings);
+  return t("fileOperations.importRepairs", {
+    count: warnings.length,
+    name,
+    warning: warnings[0],
+  });
+}
+
+function askForLayout({ otherCharacters }: ImportResult): Promise<boolean> {
   return new Promise((resolve) => {
     ModalService.openLayoutChoiceModal({
+      characterCount: 1 + otherCharacters.length,
       onKeep: () => resolve(false),
       onUseImported: () => resolve(true),
     });
