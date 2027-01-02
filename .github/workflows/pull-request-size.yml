@@ -12,6 +12,7 @@ permissions: {}
 jobs:
   size:
     name: At most 30 changed files
+    timeout-minutes: 5
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'large change') }}
     runs-on: ubuntu-24.04
     env:
