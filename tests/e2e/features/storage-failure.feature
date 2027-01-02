@@ -48,10 +48,14 @@ Feature: Storage failure is reported
         Then the save indicator should report that storage is full
         And the save indicator should be inside the viewport
 
+    Scenario: I am told when my characters cannot be loaded
+        Given I change my name to "Test Hero"
+        When the app starts again and cannot read my characters
+        Then I should be told that my characters could not be loaded
+        And no character should be shown
+
     Scenario: My character is there again after it could not be read once
         Given I change my name to "Test Hero"
-        And my character cannot be read the next time the app starts
-        When I reload the page
-        Then my character sheet shows my name as "Kael the Wanderer"
-        When I reload the page
+        And the app starts again and cannot read my characters
+        When I follow the advice to reload
         Then my character sheet shows my name as "Test Hero"

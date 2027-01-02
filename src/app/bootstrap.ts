@@ -1,4 +1,5 @@
 import {
+  canLoadCharacters,
   loadCharacterState,
   loadRawCharacterState,
   saveCharacterState,
@@ -17,6 +18,7 @@ import {
   keepUnreadableCharacter,
   offerUnreadableBackup,
 } from "./unreadableCharacter";
+import { tellNotLoaded } from "@/characters/charactersNotLoaded";
 import { leaveOnceDeleted, tellOfDeletion } from "@/characters/deletedOpenCharacter";
 import { showListAfterImport } from "@/characters/importCharacter";
 import { VersionState } from "@/services/versionState";
@@ -138,6 +140,11 @@ async function initVersionHistory(
 /** Boot sequence, run on DOMContentLoaded. */
 export async function bootstrap(ctx: AppContext): Promise<void> {
   installTestHooks(ctx);
+  if (!(await canLoadCharacters())) {
+    await initI18n();
+    tellNotLoaded();
+    return;
+  }
   registerUnloadFlush(ctx);
   if (await leaveOnceDeleted()) return;
 

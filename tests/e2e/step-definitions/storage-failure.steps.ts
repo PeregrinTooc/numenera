@@ -9,12 +9,21 @@ Given("writing to the browser storage fails", async function (this: CustomWorld)
   await this.storageFailure.writesFail();
 });
 
-Given(
-  "my character cannot be read the next time the app starts",
-  async function (this: CustomWorld) {
-    await this.storageFailure.nextStartCannotRead();
-  }
-);
+When("the app starts again and cannot read my characters", async function (this: CustomWorld) {
+  await this.storageFailure.startsWithoutReading();
+});
+
+When("I follow the advice to reload", async function (this: CustomWorld) {
+  await this.storageFailure.reloadsAsAdvised();
+});
+
+Then("I should be told that my characters could not be loaded", async function (this: CustomWorld) {
+  await this.storageFailure.expectToldNotLoaded();
+});
+
+Then("no character should be shown", async function (this: CustomWorld) {
+  await this.storageFailure.expectNoCharacterShown();
+});
 
 When("the browser storage works again", async function (this: CustomWorld) {
   await this.storageFailure.storageWorksAgain();

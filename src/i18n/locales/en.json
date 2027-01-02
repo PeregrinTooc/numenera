@@ -17,6 +17,11 @@
     "exportAll": "Export all",
     "addExample": "Add example",
     "readFailed": "Failed to read the characters: {{reason}}",
+    "notLoaded": {
+      "title": "Your characters could not be loaded",
+      "message": "Reload the page.",
+      "reload": "Reload"
+    },
     "menu": "More for {{name}}",
     "delete": {
       "title": "Delete “{{name}}”?",

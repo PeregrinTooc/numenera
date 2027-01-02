@@ -44,6 +44,19 @@ describe("storage startup", () => {
     expect(afterwards?.name).toBe("Survivor");
   });
 
+  it("does not fall back to localStorage where the characters are in IndexedDB", async () => {
+    await (await startApp()).saveCharacterState(createTestCharacter({ name: "Survivor" }));
+    vi.spyOn(IDBObjectStore.prototype, "get").mockImplementation(() => {
+      throw new DOMException("read failed", "UnknownError");
+    });
+    const { canLoadCharacters, saveCharacterState } = await startApp();
+
+    expect(await canLoadCharacters()).toBe(false);
+
+    await expect(saveCharacterState(createTestCharacter({ name: "Example" }))).rejects.toThrow();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
   it("recreates a database that has no object store and keeps using it", async () => {
     await createEmptyDatabase(CHARACTER_DB_NAME);
 
