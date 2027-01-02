@@ -442,7 +442,8 @@
   },
   "layoutChoice": {
     "title": "Importiertes Layout übernehmen?",
-    "message": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Der Charakter wird in jedem Fall importiert.",
+    "message_one": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Der Charakter wird in jedem Fall importiert.",
+    "message_other": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Die Charaktere werden in jedem Fall importiert.",
     "keep": "Aktuelles Layout behalten",
     "useImported": "Importiertes Layout verwenden"
   },
@@ -486,6 +487,8 @@
     "saveFailed": "Datei konnte nicht gespeichert werden: {{reason}}",
     "importNote": "Hinweis: {{warning}}",
     "importAdjustments": "Hinweis: Beim Import wurden {{count}} Anpassungen vorgenommen. Details stehen in der Konsole.",
+    "importRepairs_one": "Hinweis zu „{{name}}“: {{warning}}",
+    "importRepairs_other": "Hinweis: Bei „{{name}}“ wurden {{count}} Anpassungen vorgenommen. Details stehen in der Konsole.",
     "importEntriesLeftOut_one": "{{count}} Charakter in der Datei konnte nicht gelesen werden und wurde ausgelassen.",
     "importEntriesLeftOut_other": "{{count}} Charaktere in der Datei konnten nicht gelesen werden und wurden ausgelassen.",
     "schemaMismatch": "Die Datei hat eine andere Schemaversion ({{fileVersion}}), die aktuelle Version ist {{currentVersion}}. Daten wurden eventuell angepasst.",

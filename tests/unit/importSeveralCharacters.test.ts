@@ -266,16 +266,44 @@ describe("importing a file with several characters", () => {
       await reloaded();
       expect(alerts).toEqual([
         "1 character in the file could not be read and was left out.\n\n" +
-          "Note: Missing field 'focus' - using default value",
+          "Note about “Zed”: Missing field 'focus' - using default value",
       ]);
     });
 
-    it("with the number of repairs in all of them", async () => {
+    it("with a note for each that was repaired", async () => {
       await importEntries([{ character: damaged }, { character: damaged }]);
 
       await reloaded();
       expect(alerts).toEqual([
-        "Note: 2 adjustments were made during import. Check console for details.",
+        "Note about “Zed”: Missing field 'focus' - using default value\n\n" +
+          "Note about “Zed”: Missing field 'focus' - using default value",
+      ]);
+    });
+
+    it("with the number of repairs, if one had several, and the details in the console", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { type: _type, ...worse } = damaged;
+
+      await importEntries([{ character: worse }, { character: { ...damaged, name: " " } }]);
+
+      await reloaded();
+      expect(alerts).toEqual([
+        "Note: 2 adjustments were made to “Zed”. Check console for details.\n\n" +
+          "Note about “Unnamed character”: Missing field 'focus' - using default value",
+      ]);
+      expect(warn).toHaveBeenCalledWith("Import warnings about “Zed”:", [
+        "Missing field 'type' - using default value",
+        "Missing field 'focus' - using default value",
+      ]);
+    });
+
+    it("without a name for what is about the file as a whole", async () => {
+      await importEntries([{ character: damaged, sectionColumns: { futureSection: 2 } }]);
+
+      await reloaded();
+      expect(alerts).toEqual([
+        "Note: Some column choices in the imported file could not be used and were ignored.\n\n" +
+          "Note about “Zed”: Missing field 'focus' - using default value",
       ]);
     });
   });
@@ -292,6 +320,18 @@ describe("importing a file with several characters", () => {
 
       await reloaded();
       expect(loadLayout()).toEqual(REVERSED_LAYOUT);
+    });
+
+    it.each([
+      [["Test Hero"], "The character will be imported"],
+      [["Test Hero", "Zed"], "The characters will be imported"],
+    ])("and speaks of as many characters as there are: %j", async (names, sentence) => {
+      await importEntries(
+        names.map((name) => ({ character: named(name), layout: REVERSED_LAYOUT }))
+      );
+
+      await vi.waitFor(() => expect(find("layout-choice-modal")).not.toBeNull());
+      expect(find("layout-choice-modal")!.textContent).toContain(sentence);
     });
 
     it("but not if only that of a later one differs", async () => {

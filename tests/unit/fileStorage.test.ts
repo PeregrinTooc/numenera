@@ -253,7 +253,9 @@ describe("fileStorage", () => {
       expect(result!.character.tier).toBe(1);
       expect(result!.character.stats).toBeDefined();
       expect(result!.character.cyphers).toEqual([]);
-      expect(result!.warnings.length).toBeGreaterThan(0);
+      expect(result!.repaired).toHaveLength(1);
+      expect(result!.repaired[0].character).toEqual(result!.character);
+      expect(result!.repaired[0].warnings.length).toBeGreaterThan(0);
     });
 
     it("should handle other picker errors", async () => {

@@ -32,7 +32,7 @@ Feature: Character File Import
 
     Scenario: A damaged attack in an imported file is repaired
         When I import a file of "Test Hero" in which an attack has no modifier
-        Then the alert should read "Note: Missing field 'attacks[0].modifier' - using default value"
+        Then the alert should read "Note about “Test Hero”: Missing field 'attacks[0].modifier' - using default value"
         And the character "Test Hero" should be displayed
         And the attack "Test Attack" shows "Modifier: 0"
         When I change my name to "Mended Hero"

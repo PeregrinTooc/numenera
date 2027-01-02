@@ -140,6 +140,7 @@ describe("exporting all characters", () => {
       isList: true,
       leftOutCount: 0,
       warnings: [],
+      repaired: [],
       layout: DEFAULT_LAYOUT,
       hasLayoutDifference: false,
       sectionColumns: {},

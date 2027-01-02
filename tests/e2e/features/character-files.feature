@@ -100,3 +100,13 @@ Feature: Files for several characters
         When I open my characters
         Then my characters are listed as "Kael" and "Mira"
         And "Mira" is described as "Tier 1 Clever Nano who Talks to Machines"
+
+    # What the app says about a file
+
+    Scenario: The note about repaired data names the character
+        When I import a file of "Test Hero" and "Zed" in which an attack of "Zed" has no modifier
+        Then the alert should read "Note about “Zed”: Missing field 'attacks[0].modifier' - using default value"
+
+    Scenario: The layout question speaks of all characters in the file
+        When I import a file of "Test Hero" and "Zed" with a different layout
+        Then the layout choice prompt should say "The characters will be imported either way."

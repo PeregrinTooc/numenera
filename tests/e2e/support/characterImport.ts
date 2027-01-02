@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import type { CharacterDsl } from "./character.js";
 import type { CharacterImportDriver } from "./characterImportDriver.js";
 import type { TestStorageHelper } from "./testStorageHelper.js";
-import { numeneraFile } from "./fileImport.js";
+import { numeneraFile, severalCharactersFile } from "./fileImport.js";
 import { IMPORTABLE_CHARACTERS, characterWithDamagedAttack } from "./importableCharacters.js";
 
 const OUT_OF_RANGE_FILE = "test-hero.numenera";
@@ -35,6 +35,18 @@ export class CharacterImportDsl {
     this.alert = await this.imports.importFileExpectingAlert(
       "damaged.numenera",
       numeneraFile(characterWithDamagedAttack(name))
+    );
+  }
+
+  async importsSeveralWithDamagedAttackOf(names: string[], damaged: string): Promise<void> {
+    const characters = names.map((name) =>
+      name === damaged
+        ? characterWithDamagedAttack(name)
+        : { ...IMPORTABLE_CHARACTERS["test-hero.numenera"], name }
+    );
+    this.alert = await this.imports.importFileExpectingAlert(
+      "damaged.numenera",
+      severalCharactersFile(characters.map((character) => ({ character })))
     );
   }
 
