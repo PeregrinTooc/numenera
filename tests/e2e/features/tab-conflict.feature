@@ -56,5 +56,5 @@ Feature: Conflicting Changes in Two Tabs
         And a name change to "Elsewhere" is recorded in the other tab
         When I come back to the page it kept
         Then the character "Elsewhere" should be displayed
-        When I go to version 3
+        When I go to version 4
         Then the character "Mine" should be displayed

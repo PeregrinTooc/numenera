@@ -27,8 +27,8 @@ export class ConflictDetectionService {
   // stale state when the user starts editing
   private remoteVersionReceived: RemoteState | null = null;
 
-  /** Called when another tab is gone; `mayReturn` if its page waits in the back/forward cache. */
-  onTabClosed: (mayReturn: boolean) => void = () => {};
+  /** Called when another tab is gone and has left changes that it had not recorded. */
+  onTabClosed: () => void = () => {};
 
   constructor(
     private readonly clock: Clock,
@@ -38,15 +38,15 @@ export class ConflictDetectionService {
 
     // A phone can close a tab without beforeunload. The channel stays open, because the page can
     // come back from the back/forward cache.
-    window.addEventListener("pagehide", ({ persisted }) => this.announceLeaving(persisted));
+    window.addEventListener("pagehide", () => this.announceLeaving());
   }
 
   /**
    * Only with unrecorded changes: the other tabs have heard of everything else, and comparing could
    * take a change that waits to be stored there for one made here.
    */
-  private announceLeaving(mayReturn: boolean): void {
-    if (this.hasUnrecordedChanges()) this.transport.broadcast({ type: "tab-closed", mayReturn });
+  private announceLeaving(): void {
+    if (this.hasUnrecordedChanges()) this.transport.broadcast({ type: "tab-closed" });
   }
 
   private handleMessage(message: ConflictMessage): void {
@@ -58,7 +58,7 @@ export class ConflictDetectionService {
         window.dispatchEvent(new CustomEvent("tab-opened", { detail: { tabId: message.tabId } }));
         break;
       case "tab-closed":
-        this.onTabClosed(message.mayReturn === true);
+        this.onTabClosed();
         break;
     }
   }

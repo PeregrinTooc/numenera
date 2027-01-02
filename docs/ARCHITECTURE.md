@@ -311,8 +311,8 @@ the character without its portrait.
   the stored character with their own latest state. If they differ, they offer it or ask, as for a
   recorded version, and record it in the history. Without this, their next edit would overwrite it.
 - A page in the back/forward cache hears nothing. When it comes back, it records its
-  waiting edits in the history and reloads (`bootstrap.ts`), so it shows what is stored. Other
-  tabs leave the recording to it.
+  waiting edits in the history and reloads (`bootstrap.ts`), so it shows what is stored. The
+  history can then hold those edits twice, as an open tab has recorded them when the page left.
 
 ---
 

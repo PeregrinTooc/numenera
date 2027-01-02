@@ -13,8 +13,7 @@ import type { Character } from "@/types/character";
  */
 async function offerWhatClosedTabLeft(
   ctx: AppContext,
-  conflictDetectionService: ConflictDetectionService,
-  mayReturn: boolean
+  conflictDetectionService: ConflictDetectionService
 ): Promise<void> {
   const mine = latestCharacter(ctx);
   // A deleted character can still be stored: a tab may have saved it once more when it closed.
@@ -22,7 +21,7 @@ async function offerWhatClosedTabLeft(
   if (!stored || (await generateETag(stored)) === (await generateETag(mine))) return;
 
   await conflictDetectionService.offerStored(stored);
-  if (!mayReturn) await reconcileVersionHistory(await getVersionHistory(), stored, ctx.clock);
+  await reconcileVersionHistory(await getVersionHistory(), stored, ctx.clock);
 }
 
 /** Multi-tab conflict detection: service, modal, and the events that feed it. */
@@ -37,8 +36,8 @@ export async function initConflictDetection(
   ctx.characterStore.onEdit(() => conflictDetectionService.checkForStaleState());
   ctx.characterStore.onReplay(() => conflictDetectionService.checkForStaleState());
 
-  conflictDetectionService.onTabClosed = (mayReturn) =>
-    void offerWhatClosedTabLeft(ctx, conflictDetectionService, mayReturn);
+  conflictDetectionService.onTabClosed = () =>
+    void offerWhatClosedTabLeft(ctx, conflictDetectionService);
 
   await conflictDetectionService.setCurrentEtag(initialCharacter);
 

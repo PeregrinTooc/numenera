@@ -9,8 +9,6 @@ export interface ConflictMessage {
   etag?: string;
   timestamp?: number;
   characterName?: string;
-  /** With "tab-closed": the page waits in the back/forward cache. */
-  mayReturn?: boolean;
 }
 
 /**

@@ -120,12 +120,9 @@ describe("conflict detection in the app", () => {
       window.removeEventListener("version-conflict", onConflict);
     });
 
-    async function otherTabCloses(
-      stored: Record<string, unknown>,
-      mayReturn = false
-    ): Promise<void> {
+    async function otherTabCloses(stored: Record<string, unknown>): Promise<void> {
       await store(stored);
-      MockBroadcastChannel.latest().receive({ type: "tab-closed", tabId: "other-tab", mayReturn });
+      MockBroadcastChannel.latest().receive({ type: "tab-closed", tabId: "other-tab" });
     }
 
     async function expectTold(how: "offered" | "asked"): Promise<void> {
@@ -181,18 +178,6 @@ describe("conflict detection in the app", () => {
 
     it("records them in the history", async () => {
       await openTab();
-
-      await otherTabCloses({ current: changed });
-
-      await vi.waitFor(async () =>
-        expect(await recordedNames()).toEqual(["Original", "Changed there"])
-      );
-    });
-
-    it("leaves recording them to a page that may return", async () => {
-      await openTab();
-      await otherTabCloses({ current: createTestCharacter({ name: "In the cache" }) }, true);
-      await vi.waitFor(() => expect(told).toHaveLength(1));
 
       await otherTabCloses({ current: changed });
 
