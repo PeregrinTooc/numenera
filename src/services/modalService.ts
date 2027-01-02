@@ -1,7 +1,7 @@
 import { render } from "lit-html";
 import { EditFieldModal } from "@/components/EditFieldModal";
 import { UnreadableCharacterModal } from "@/components/UnreadableCharacterModal";
-import { LayoutChoiceModal } from "@/components/LayoutChoiceModal";
+import { LayoutChoiceModal, type LayoutChoiceModalConfig } from "@/components/LayoutChoiceModal";
 import { PortraitDisplayModal } from "@/components/PortraitDisplayModal";
 import { FieldType } from "@/utils/fieldValidation";
 import { ModalContainer } from "@/services/modalContainer";
@@ -88,13 +88,14 @@ export class ModalService {
    * Opens the modal asking whether an imported layout replaces the current
    * one. Every choice closes it.
    */
-  static openLayoutChoiceModal(handlers: { onKeep: () => void; onUseImported: () => void }): void {
+  static openLayoutChoiceModal(config: LayoutChoiceModalConfig): void {
     const container = new ModalContainer();
     const closeAfter = closingAfter(container);
 
     const modal = new LayoutChoiceModal({
-      onKeep: closeAfter(handlers.onKeep),
-      onUseImported: closeAfter(handlers.onUseImported),
+      ...config,
+      onKeep: closeAfter(config.onKeep),
+      onUseImported: closeAfter(config.onUseImported),
     });
 
     render(modal.render(), container.getElement());

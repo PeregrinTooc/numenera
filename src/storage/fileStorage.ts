@@ -9,7 +9,7 @@ import {
   knownSectionColumns,
 } from "@/types/sectionColumns";
 import { SCHEMA_VERSION } from "./storageConstants.js";
-import { sanitizeCharacter } from "@/utils/characterSanitizer";
+import { sanitizeCharacter, type SanitizeResult } from "@/utils/characterSanitizer";
 import { loadLayout, loadSectionColumns } from "./layoutStorage.js";
 import { t } from "@/i18n/index";
 import { isRecord } from "@/utils/typeGuards";
@@ -39,7 +39,8 @@ export interface ImportResult {
   isList: boolean;
   /** How many entries of the list hold no character. */
   leftOutCount: number;
-  warnings: string[];
+  /** About the file as a whole, or about one character that was repaired. */
+  warnings: (string | SanitizeResult)[];
   layout?: Layout;
   hasLayoutDifference: boolean;
   sectionColumns?: SectionColumns;
@@ -143,11 +144,8 @@ function parseCharacterFile(text: string): ImportResult {
 
   const warnings: string[] = [];
   checkSchemaVersion(fileData, warnings);
-  const [character, ...otherCharacters] = entries.map((entry) => {
-    const sanitized = sanitizeCharacter(entry.character);
-    warnings.push(...sanitized.warnings);
-    return sanitized.character;
-  });
+  const sanitized = entries.map((entry) => sanitizeCharacter(entry.character));
+  const [character, ...otherCharacters] = sanitized.map(({ character }) => character);
   const layout = importLayout(entries[0], warnings);
   const sectionColumns = importSectionColumns(entries[0], warnings);
 
@@ -156,7 +154,7 @@ function parseCharacterFile(text: string): ImportResult {
     otherCharacters,
     isList: Array.isArray(fileData.characters),
     leftOutCount,
-    warnings,
+    warnings: [...warnings, ...sanitized.filter(({ warnings }) => warnings.length > 0)],
     layout,
     hasLayoutDifference: layoutDiffers(layout, sectionColumns),
     sectionColumns,

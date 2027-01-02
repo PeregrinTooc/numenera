@@ -5,14 +5,16 @@ import { t } from "@/i18n/index";
 import { ModalBehavior } from "@/services/modalBehavior";
 import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 
-interface LayoutChoiceModalConfig {
+export interface LayoutChoiceModalConfig {
+  /** Whether the file holds more than one character. */
+  severalCharacters?: boolean;
   onKeep: () => void;
   onUseImported: () => void;
 }
 
 /** Escape and the backdrop keep the current layout, as the "Keep" button does. */
 export class LayoutChoiceModal extends ModalBehavior {
-  constructor(config: LayoutChoiceModalConfig) {
+  constructor(private readonly config: LayoutChoiceModalConfig) {
     super({ onConfirm: config.onUseImported, onCancel: config.onKeep });
   }
 
@@ -41,7 +43,13 @@ export class LayoutChoiceModal extends ModalBehavior {
           <h2 id="layout-choice-modal-title" class="edit-modal-title">
             ${t("layoutChoice.title")}
           </h2>
-          <p class="choice-modal-message">${t("layoutChoice.message")}</p>
+          <p class="choice-modal-message">
+            ${
+              this.config.severalCharacters
+                ? t("layoutChoice.messageForSeveral")
+                : t("layoutChoice.message")
+            }
+          </p>
           <div class="choice-modal-buttons">
             <button
               class="edit-modal-button confirm"

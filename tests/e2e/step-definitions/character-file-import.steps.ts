@@ -37,6 +37,13 @@ When(
   }
 );
 
+When(
+  "I import a file of {string} and {string} in which an attack of {string} has no modifier",
+  async function (this: CustomWorld, first: string, second: string, damaged: string) {
+    await this.characterImport.importsSeveralWithDamagedAttackOf([first, second], damaged);
+  }
+);
+
 Given(
   "my saved character {string} has an attack without a modifier",
   async function (this: CustomWorld, name: string) {

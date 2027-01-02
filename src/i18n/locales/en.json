@@ -443,6 +443,7 @@
   "layoutChoice": {
     "title": "Use the imported layout?",
     "message": "The imported file arranges the sections differently from your sheet. The character will be imported either way.",
+    "messageForSeveral": "The imported file arranges the sections differently from your sheet. The characters will be imported either way.",
     "keep": "Keep current layout",
     "useImported": "Use imported layout"
   },
@@ -486,6 +487,8 @@
     "saveFailed": "Failed to save file: {{reason}}",
     "importNote": "Note: {{warning}}",
     "importAdjustments": "Note: {{count}} adjustments were made during import. Check console for details.",
+    "importRepairs_one": "Note about “{{name}}”: {{warning}}",
+    "importRepairs_other": "Note: {{count}} adjustments were made to “{{name}}”. Check console for details.",
     "importEntriesLeftOut_one": "{{count}} character in the file could not be read and was left out.",
     "importEntriesLeftOut_other": "{{count}} characters in the file could not be read and were left out.",
     "schemaMismatch": "File has different schema version ({{fileVersion}}), current version is {{currentVersion}}. Data may have been adjusted.",

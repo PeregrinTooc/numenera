@@ -56,6 +56,13 @@ When("I import the character file", async function (this: CustomWorld) {
   await this.layoutImport.importFile();
 });
 
+When(
+  "I import a file of {string} and {string} with a different layout",
+  async function (this: CustomWorld, first: string, second: string) {
+    await this.layoutImport.importsSeveralWithDifferentLayout([first, second]);
+  }
+);
+
 Then("the import note should read {string}", async function (this: CustomWorld, message: string) {
   await this.layoutImport.expectImportNote(message);
 });
@@ -63,6 +70,13 @@ Then("the import note should read {string}", async function (this: CustomWorld, 
 Then("I should see a layout choice prompt", async function (this: CustomWorld) {
   await this.layoutImport.expectPromptShown();
 });
+
+Then(
+  "the layout choice prompt should say {string}",
+  async function (this: CustomWorld, message: string) {
+    await this.layoutImport.expectPromptSays(message);
+  }
+);
 
 When("I dismiss the layout choice prompt with the Escape key", async function (this: CustomWorld) {
   await this.layoutImport.dismissPromptWithEscape();
