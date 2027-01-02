@@ -66,12 +66,10 @@ export function textsOf(testId: string, within = "body"): string[] {
   return Array.from(elements, (element) => element.textContent!.trim());
 }
 
-/** A page gone no longer answers when the list is asked for or a page is shown again. */
+/** A page gone no longer answers when the list is asked for. */
 function leavePage(): void {
   vi.mocked(window.addEventListener).mock.calls.forEach((listener) => {
-    if (["characters-requested", "pageshow"].includes(listener[0])) {
-      window.removeEventListener(...listener);
-    }
+    if (listener[0] === "characters-requested") window.removeEventListener(...listener);
   });
 }
 

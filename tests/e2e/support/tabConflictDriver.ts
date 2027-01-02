@@ -5,6 +5,10 @@ import { BASE_URL } from "./serverUrl.js";
 /** A second tab in the same browser, and what this tab says about its changes. */
 export interface TabConflictDriver {
   openOtherTab(): Promise<Page>;
+  /** From here on this page hears nothing from other tabs. */
+  leaveIntoPageCache(): Promise<void>;
+  /** Waits for the page to reload, which it does by itself. */
+  returnFromPageCache(): Promise<void>;
   expectConflictWarning(shown: boolean): Promise<void>;
   expectNewerVersionOffered(offered: boolean): Promise<void>;
 }
@@ -17,6 +21,31 @@ export class PlaywrightTabConflictDriver implements TabConflictDriver {
     await other.goto(BASE_URL);
     await waitForInitialVersionSaved(other);
     return other;
+  }
+
+  // Browsers under automation do not use the back/forward cache, so the page only gets the events
+  // of entering and leaving it, and other tabs fall silent instead of this one going deaf.
+  async leaveIntoPageCache(): Promise<void> {
+    for (const other of this.page.context().pages()) {
+      if (other === this.page) continue;
+      await other.evaluate(() => {
+        window.BroadcastChannel.prototype.postMessage = () => {};
+      });
+    }
+    await this.dispatchPageTransition("pagehide");
+  }
+
+  async returnFromPageCache(): Promise<void> {
+    const reloaded = this.page.waitForEvent("load");
+    await this.dispatchPageTransition("pageshow");
+    await reloaded;
+    await waitForInitialVersionSaved(this.page);
+  }
+
+  private async dispatchPageTransition(type: "pagehide" | "pageshow"): Promise<void> {
+    await this.page.evaluate((eventType) => {
+      window.dispatchEvent(new window.PageTransitionEvent(eventType, { persisted: true }));
+    }, type);
   }
 
   async expectConflictWarning(shown: boolean): Promise<void> {

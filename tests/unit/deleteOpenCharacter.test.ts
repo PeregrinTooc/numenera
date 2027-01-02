@@ -79,16 +79,6 @@ describe("deleting the open character", () => {
     expect(failed).toHaveBeenCalledOnce();
   });
 
-  it("is noticed by a page that comes back from the back/forward cache", async () => {
-    await startApp();
-    await store({ "deletion-mark": { name: "Kael" }, mira: named("Mira") });
-
-    const shown = new Event("pageshow");
-    window.dispatchEvent(Object.assign(shown, { persisted: true }));
-
-    await vi.waitFor(() => expect(window.sessionStorage.getItem(OPEN_CHARACTER_KEY)).toBe("mira"));
-  });
-
   it("and leaves the open one only when told to, as reloading could stop the download", async () => {
     const reload = watchReloads();
     await loadPage();
