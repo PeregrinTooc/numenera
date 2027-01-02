@@ -202,7 +202,8 @@ export class IndexedDBStorageImpl implements ICharacterStorage {
 
       // (Some browsers report IndexedDB as available but it doesn't work in private mode)
       const testDB = "test-availability";
-      return new Promise((resolve) => {
+      // Awaited for the catch below: some browsers refuse by throwing from open()
+      return await new Promise((resolve) => {
         const request = indexedDB.open(testDB, 1);
 
         request.onsuccess = () => {
