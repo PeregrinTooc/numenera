@@ -12,6 +12,13 @@ When(
   }
 );
 
+When(
+  "the other tab is closed after a name change to {string} that is not recorded yet",
+  async function (this: CustomWorld, name: string) {
+    await this.tabConflict.changesNameInOtherTabAndClosesIt(name);
+  }
+);
+
 When("I leave the app and the browser keeps its page", async function (this: CustomWorld) {
   await this.tabConflict.leavesPageKeptByBrowser();
 });

@@ -13,18 +13,40 @@ export interface ConflictDetail {
   resolve: (resolution: ConflictResolution) => void;
 }
 
+/** A state of the character that another tab has recorded or left behind. */
+interface RemoteState {
+  etag: string;
+  timestamp: number;
+  characterName?: string;
+}
+
 export class ConflictDetectionService {
   private transport: CrossTabChannel;
   private currentEtag: string | null = null;
   // Remote update received while nothing here was unrecorded; lets us detect
   // stale state when the user starts editing
-  private remoteVersionReceived: { etag: string; timestamp: number } | null = null;
+  private remoteVersionReceived: RemoteState | null = null;
+
+  /** Called when another tab is gone; `mayReturn` if its page waits in the back/forward cache. */
+  onTabClosed: (mayReturn: boolean) => void = () => {};
 
   constructor(
     private readonly clock: Clock,
     private readonly hasUnrecordedChanges: () => boolean
   ) {
     this.transport = new CrossTabChannel((message) => this.handleMessage(message));
+
+    // A phone can close a tab without beforeunload. The channel stays open, because the page can
+    // come back from the back/forward cache.
+    window.addEventListener("pagehide", ({ persisted }) => this.announceLeaving(persisted));
+  }
+
+  /**
+   * Only with unrecorded changes: the other tabs have heard of everything else, and comparing could
+   * take a change that waits to be stored there for one made here.
+   */
+  private announceLeaving(mayReturn: boolean): void {
+    if (this.hasUnrecordedChanges()) this.transport.broadcast({ type: "tab-closed", mayReturn });
   }
 
   private handleMessage(message: ConflictMessage): void {
@@ -36,6 +58,7 @@ export class ConflictDetectionService {
         window.dispatchEvent(new CustomEvent("tab-opened", { detail: { tabId: message.tabId } }));
         break;
       case "tab-closed":
+        this.onTabClosed(message.mayReturn === true);
         break;
     }
   }
@@ -45,20 +68,17 @@ export class ConflictDetectionService {
       return;
     }
 
-    if (this.hasUnrecordedChanges() && this.currentEtag !== message.etag) {
-      this.emitConflict(message.etag, message.timestamp);
-    } else {
-      this.remoteVersionReceived = { etag: message.etag, timestamp: message.timestamp };
+    const { etag, timestamp, characterName } = message;
+    this.offerOrAsk({ etag, timestamp, characterName });
+  }
 
-      window.dispatchEvent(
-        new CustomEvent("newer-version-available", {
-          detail: {
-            etag: message.etag,
-            timestamp: message.timestamp,
-            characterName: message.characterName,
-          },
-        })
-      );
+  private offerOrAsk(remote: RemoteState): void {
+    if (this.hasUnrecordedChanges() && this.currentEtag !== remote.etag) {
+      this.emitConflict(remote.etag, remote.timestamp);
+    } else {
+      this.remoteVersionReceived = remote;
+
+      window.dispatchEvent(new CustomEvent("newer-version-available", { detail: remote }));
     }
   }
 
@@ -102,6 +122,12 @@ export class ConflictDetectionService {
 
   public async setCurrentEtag(character: Character): Promise<void> {
     this.currentEtag = await generateETag(character as unknown as Record<string, unknown>);
+  }
+
+  /** Offer what another tab has left in storage, or ask about it. */
+  public async offerStored(stored: Character): Promise<void> {
+    const etag = await generateETag(stored);
+    this.offerOrAsk({ etag, timestamp: this.clock.now(), characterName: stored.name });
   }
 
   /** Emit a conflict when the user's changes build on a state another tab has since replaced. */

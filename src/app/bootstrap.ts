@@ -39,6 +39,7 @@ import type { Character } from "@/types/character";
  * Best effort: the save is initiated synchronously, but unload cannot await it.
  * pagehide covers mobile Safari / bfcache; a second flush is a no-op.
  * A hidden page flushes too, so that another tab finds the latest state in storage.
+ * Registered before conflict detection, whose message on pagehide lets other tabs read this save.
  */
 function registerUnloadFlush(ctx: AppContext): void {
   const flushAutoSaveOnUnload = (): void => {

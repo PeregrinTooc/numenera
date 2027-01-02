@@ -51,7 +51,7 @@ function notWired(): Promise<void> {
 }
 
 /** The character on screen, or its latest state while an old version is there. */
-function latestCharacter({ versionState, characterStore }: AppContext): Character {
+export function latestCharacter({ versionState, characterStore }: AppContext): Character {
   return versionState?.isViewingOldVersion()
     ? versionState.getLatestCharacter()
     : characterStore.get();

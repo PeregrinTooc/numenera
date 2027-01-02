@@ -120,6 +120,25 @@ describe("ConflictDetectionService", () => {
     });
   });
 
+  describe("leaving the page", () => {
+    it("tells the other tabs about changes that are not recorded yet", () => {
+      const { channel } = openService();
+
+      unrecordedChanges = true;
+      window.dispatchEvent(new Event("pagehide"));
+
+      expect(channel.posted("tab-closed")).toHaveLength(1);
+    });
+
+    it("tells them nothing without such changes", () => {
+      const { channel } = openService();
+
+      window.dispatchEvent(new Event("pagehide"));
+
+      expect(channel.posted("tab-closed")).toHaveLength(0);
+    });
+  });
+
   describe("notifyVersionSaved", () => {
     it("should broadcast version-saved message", async () => {
       const { service, channel } = openService();
