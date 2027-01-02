@@ -115,23 +115,21 @@ function ask(
   });
 }
 
-function showImportNotes({ leftOutCount, warnings }: ImportResult): void {
+function showImportNotes({ leftOutCount, warnings, repaired }: ImportResult): void {
   const notes: string[] = [];
   if (leftOutCount > 0) {
     notes.push(t("fileOperations.importEntriesLeftOut", { count: leftOutCount }));
   }
-  const aboutFile = warnings.filter((warning) => typeof warning === "string");
-  if (aboutFile.length > 0) {
-    console.warn("Import warnings about the file:", aboutFile);
-    notes.push(
-      aboutFile.length === 1
-        ? t("fileOperations.importNote", { warning: aboutFile[0] })
-        : t("fileOperations.importAdjustments", { count: aboutFile.length })
-    );
-  }
-  const repaired = warnings.filter((warning) => typeof warning !== "string");
+  if (warnings.length > 0) notes.push(noteAboutFile(warnings));
   notes.push(...repaired.map(noteAboutRepairs));
   if (notes.length > 0) alert(notes.join("\n\n"));
+}
+
+function noteAboutFile(warnings: string[]): string {
+  console.warn("Import warnings about the file:", warnings);
+  return warnings.length === 1
+    ? t("fileOperations.importNote", { warning: warnings[0] })
+    : t("fileOperations.importAdjustments", { count: warnings.length });
 }
 
 function noteAboutRepairs({ character, warnings }: SanitizeResult): string {
@@ -147,7 +145,7 @@ function noteAboutRepairs({ character, warnings }: SanitizeResult): string {
 function askForLayout({ otherCharacters }: ImportResult): Promise<boolean> {
   return new Promise((resolve) => {
     ModalService.openLayoutChoiceModal({
-      severalCharacters: otherCharacters.length > 0,
+      characterCount: 1 + otherCharacters.length,
       onKeep: () => resolve(false),
       onUseImported: () => resolve(true),
     });

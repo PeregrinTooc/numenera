@@ -6,8 +6,7 @@ import { ModalBehavior } from "@/services/modalBehavior";
 import { FocusTrappingBehavior } from "@/services/focusTrappingBehavior";
 
 export interface LayoutChoiceModalConfig {
-  /** Whether the file holds more than one character. */
-  severalCharacters?: boolean;
+  characterCount: number;
   onKeep: () => void;
   onUseImported: () => void;
 }
@@ -44,11 +43,7 @@ export class LayoutChoiceModal extends ModalBehavior {
             ${t("layoutChoice.title")}
           </h2>
           <p class="choice-modal-message">
-            ${
-              this.config.severalCharacters
-                ? t("layoutChoice.messageForSeveral")
-                : t("layoutChoice.message")
-            }
+            ${t("layoutChoice.message", { count: this.config.characterCount })}
           </p>
           <div class="choice-modal-buttons">
             <button

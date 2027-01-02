@@ -442,8 +442,8 @@
   },
   "layoutChoice": {
     "title": "Use the imported layout?",
-    "message": "The imported file arranges the sections differently from your sheet. The character will be imported either way.",
-    "messageForSeveral": "The imported file arranges the sections differently from your sheet. The characters will be imported either way.",
+    "message_one": "The imported file arranges the sections differently from your sheet. The character will be imported either way.",
+    "message_other": "The imported file arranges the sections differently from your sheet. The characters will be imported either way.",
     "keep": "Keep current layout",
     "useImported": "Use imported layout"
   },

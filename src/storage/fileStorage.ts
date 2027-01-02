@@ -39,8 +39,10 @@ export interface ImportResult {
   isList: boolean;
   /** How many entries of the list hold no character. */
   leftOutCount: number;
-  /** About the file as a whole, or about one character that was repaired. */
-  warnings: (string | SanitizeResult)[];
+  /** About the file as a whole. */
+  warnings: string[];
+  /** The characters that were repaired, each with warnings of its own. */
+  repaired: SanitizeResult[];
   layout?: Layout;
   hasLayoutDifference: boolean;
   sectionColumns?: SectionColumns;
@@ -154,7 +156,8 @@ function parseCharacterFile(text: string): ImportResult {
     otherCharacters,
     isList: Array.isArray(fileData.characters),
     leftOutCount,
-    warnings: [...warnings, ...sanitized.filter(({ warnings }) => warnings.length > 0)],
+    warnings,
+    repaired: sanitized.filter(({ warnings }) => warnings.length > 0),
     layout,
     hasLayoutDifference: layoutDiffers(layout, sectionColumns),
     sectionColumns,

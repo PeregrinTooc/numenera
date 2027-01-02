@@ -442,8 +442,8 @@
   },
   "layoutChoice": {
     "title": "Importiertes Layout übernehmen?",
-    "message": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Der Charakter wird in jedem Fall importiert.",
-    "messageForSeveral": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Die Charaktere werden in jedem Fall importiert.",
+    "message_one": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Der Charakter wird in jedem Fall importiert.",
+    "message_other": "Die importierte Datei ordnet die Bereiche anders an als Dein Bogen. Die Charaktere werden in jedem Fall importiert.",
     "keep": "Aktuelles Layout behalten",
     "useImported": "Importiertes Layout verwenden"
   },

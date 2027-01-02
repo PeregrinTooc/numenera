@@ -3,7 +3,7 @@ import { ModalService } from "@/services/modalService";
 
 function open() {
   const handlers = { onKeep: vi.fn(), onUseImported: vi.fn() };
-  ModalService.openLayoutChoiceModal(handlers);
+  ModalService.openLayoutChoiceModal({ characterCount: 1, ...handlers });
   return handlers;
 }
 
