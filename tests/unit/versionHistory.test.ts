@@ -88,6 +88,20 @@ describe("VersionHistoryManager", () => {
       expect(version.character.stats.might.pool).toBe(10);
     });
 
+    it("should record the first version once when two tabs start at the same moment", async () => {
+      const otherTab = new VersionHistoryManager(testDbName);
+      await otherTab.init();
+
+      await Promise.all(
+        [manager, otherTab].map((tab) =>
+          tab.saveVersionIfChanged(mockCharacter, "Initial state", DEFAULT_START_MS)
+        )
+      );
+      await otherTab.close();
+
+      expect(await manager.getAllVersions()).toHaveLength(1);
+    });
+
     it("should store versions in IndexedDB", async () => {
       await manager.saveVersion(mockCharacter, "Version 1", DEFAULT_START_MS);
 

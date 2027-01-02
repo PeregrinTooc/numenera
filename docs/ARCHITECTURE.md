@@ -303,6 +303,9 @@ the character without its portrait.
   reloads the page.
 - A tab without any says that a newer version exists and offers to reload. If the
   user edits it instead, it asks then.
+- Tabs that start together may all find the same version missing from the history.
+  `saveVersionIfChanged` compares with the latest version and saves in one transaction, so
+  only the first tab adds it.
 - A page in the back/forward cache hears nothing. When it comes back, it records its
   waiting edits in the history and reloads (`bootstrap.ts`), so it shows what is stored.
 

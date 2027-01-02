@@ -83,4 +83,19 @@ describe("reconcileVersionHistory", () => {
 
     expect(await manager.getAllVersions()).toHaveLength(1);
   });
+
+  it("saves one version when two tabs recover the same character at once", async () => {
+    await manager.saveVersion(mockCharacter, "Initial state", DEFAULT_START_MS);
+    const stored = { ...mockCharacter, name: "Unsquashed Hero" };
+    const otherTab = new VersionHistoryManager(testDbName);
+    await otherTab.init();
+
+    await Promise.all(
+      [manager, otherTab].map((tab) => reconcileVersionHistory(tab, stored, new ManualClock()))
+    );
+    await otherTab.close();
+
+    const names = (await manager.getAllVersions()).map(({ character }) => character.name);
+    expect(names).toEqual([mockCharacter.name, "Unsquashed Hero"]);
+  });
 });
