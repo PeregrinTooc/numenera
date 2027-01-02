@@ -50,10 +50,6 @@ export function leaveOnceDeleted(): Promise<boolean> {
     // Leaving is up to the page that loads: the reload can still save a waiting edit.
     if (data.type === RELOAD_MESSAGE && data.pageId !== PAGE_ID) window.location.reload();
   };
-  window.addEventListener("pageshow", ({ persisted }) => {
-    // Out of the back/forward cache, where no message arrived
-    if (persisted) void leaveIfDeleted();
-  });
   return leaveIfDeleted();
 }
 

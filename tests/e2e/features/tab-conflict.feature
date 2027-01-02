@@ -32,3 +32,18 @@ Feature: Conflicting Changes in Two Tabs
         When I change my name to "From the old version"
         And a name change to "Elsewhere" is recorded in the other tab
         Then I am warned about conflicting changes
+
+    Scenario: Coming back to a page the browser kept shows what the other tab changed meanwhile
+        Given I leave the app and the browser keeps its page
+        And a name change to "Elsewhere" is recorded in the other tab
+        When I come back to the page it kept
+        Then the character "Elsewhere" should be displayed
+
+    Scenario: Coming back to a page the browser kept leaves my own last change in the history
+        Given I change my name to "Mine"
+        And I leave the app and the browser keeps its page
+        And a name change to "Elsewhere" is recorded in the other tab
+        When I come back to the page it kept
+        Then the character "Elsewhere" should be displayed
+        When I go to version 3
+        Then the character "Mine" should be displayed

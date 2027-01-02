@@ -12,6 +12,14 @@ When(
   }
 );
 
+When("I leave the app and the browser keeps its page", async function (this: CustomWorld) {
+  await this.tabConflict.leavesPageKeptByBrowser();
+});
+
+When("I come back to the page it kept", async function (this: CustomWorld) {
+  await this.tabConflict.returnsToKeptPage();
+});
+
 Then("I am offered the newer version", async function (this: CustomWorld) {
   await this.tabConflict.expectNewerVersionOffered();
 });

@@ -303,6 +303,8 @@ the character without its portrait.
   reloads the page.
 - A tab without any says that a newer version exists and offers to reload. If the
   user edits it instead, it asks then.
+- A page in the back/forward cache hears nothing. When it comes back, it records its
+  waiting edits in the history and reloads (`bootstrap.ts`), so it shows what is stored.
 
 ---
 
@@ -365,9 +367,8 @@ page, so the open character never changes during the life of a page.**
   IndexedDB did not work, does not hide a record in IndexedDB, which may be another state.
 - `deletedOpenCharacter.ts` is the one place where a page leaves a deleted character: when it
   starts, it removes what a late save has left, chooses the first of the others, reloads and
-  then tells the user. A running page only needs a reason to look: the message
-  `character-deleted` on the character's tab channel makes it reload, and so it looks when it
-  comes back from the back/forward cache.
+  then tells the user. The message `character-deleted` on the character's tab channel makes a
+  running page reload, and so does coming back from the back/forward cache.
 - The tab that deletes its own character has chosen the next one before it sends that message,
   so it has nothing to tell. It reloads at once, except after "Export, then delete": a
   browser can still be asking whether to download the file, and a reload would cancel that.
