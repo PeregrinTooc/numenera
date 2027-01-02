@@ -306,8 +306,13 @@ the character without its portrait.
 - Tabs that start together may all find the same version missing from the history.
   `saveVersionIfChanged` compares with the latest version and saves in one transaction, so
   only the first tab adds it.
+- A tab that goes with edits not yet recorded says so (`tab-closed`, sent on `pagehide`, as phones
+  can close a tab without `beforeunload`). Its auto-save has stored them, so the other tabs compare
+  the stored character with their own latest state. If they differ, they offer it or ask, as for a
+  recorded version, and record it in the history. Without this, their next edit would overwrite it.
 - A page in the back/forward cache hears nothing. When it comes back, it records its
-  waiting edits in the history and reloads (`bootstrap.ts`), so it shows what is stored.
+  waiting edits in the history and reloads (`bootstrap.ts`), so it shows what is stored. The
+  history can then hold those edits twice, as an open tab has recorded them when the page left.
 
 ---
 

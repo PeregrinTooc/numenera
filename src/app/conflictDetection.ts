@@ -1,8 +1,28 @@
 import { ConflictDetectionService } from "@/services/conflictDetectionService";
 import { ConflictWarningModal } from "@/components/ConflictWarningModal";
+import { reconcileVersionHistory } from "@/services/versionHistoryReconciliation";
 import type { VersionSquashedDetail } from "@/services/versionHistoryService";
-import { activeHistoryService, type AppContext } from "./appContext";
+import { getVersionHistory, loadCharacterState, loadDeletionMark } from "@/storage/storageFactory";
+import { generateETag } from "@/utils/etag";
+import { activeHistoryService, latestCharacter, type AppContext } from "./appContext";
 import type { Character } from "@/types/character";
+
+/**
+ * Another tab was closed with changes that it had stored, but not recorded. Without this, the next
+ * change here would store this tab's own state over them.
+ */
+async function offerWhatClosedTabLeft(
+  ctx: AppContext,
+  conflictDetectionService: ConflictDetectionService
+): Promise<void> {
+  const mine = latestCharacter(ctx);
+  // A deleted character can still be stored: a tab may have saved it once more when it closed.
+  const stored = (await loadDeletionMark()) ? null : await loadCharacterState();
+  if (!stored || (await generateETag(stored)) === (await generateETag(mine))) return;
+
+  await conflictDetectionService.offerStored(stored);
+  await reconcileVersionHistory(await getVersionHistory(), stored, ctx.clock);
+}
 
 /** Multi-tab conflict detection: service, modal, and the events that feed it. */
 export async function initConflictDetection(
@@ -15,6 +35,9 @@ export async function initConflictDetection(
   );
   ctx.characterStore.onEdit(() => conflictDetectionService.checkForStaleState());
   ctx.characterStore.onReplay(() => conflictDetectionService.checkForStaleState());
+
+  conflictDetectionService.onTabClosed = () =>
+    void offerWhatClosedTabLeft(ctx, conflictDetectionService);
 
   await conflictDetectionService.setCurrentEtag(initialCharacter);
 

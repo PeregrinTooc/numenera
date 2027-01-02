@@ -31,8 +31,6 @@ export class CrossTabChannel {
     };
 
     this.broadcast({ type: "tab-opened" });
-
-    window.addEventListener("beforeunload", () => this.close());
   }
 
   broadcast(message: Omit<ConflictMessage, "tabId">): void {

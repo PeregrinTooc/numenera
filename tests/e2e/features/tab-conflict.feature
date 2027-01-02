@@ -33,6 +33,17 @@ Feature: Conflicting Changes in Two Tabs
         And a name change to "Elsewhere" is recorded in the other tab
         Then I am warned about conflicting changes
 
+    Scenario: A change made in the other tab just before it is closed is offered
+        When the other tab is closed after a name change to "Elsewhere" that is not recorded yet
+        Then I am offered the newer version
+        And I am not warned about conflicting changes
+
+    Scenario: Changing something after ignoring the change of a closed tab warns me
+        Given the other tab is closed after a name change to "Elsewhere" that is not recorded yet
+        And I am offered the newer version
+        When I change my name to "Mine"
+        Then I am warned about conflicting changes
+
     Scenario: Coming back to a page the browser kept shows what the other tab changed meanwhile
         Given I leave the app and the browser keeps its page
         And a name change to "Elsewhere" is recorded in the other tab
@@ -45,5 +56,5 @@ Feature: Conflicting Changes in Two Tabs
         And a name change to "Elsewhere" is recorded in the other tab
         When I come back to the page it kept
         Then the character "Elsewhere" should be displayed
-        When I go to version 3
+        When I go to version 4
         Then the character "Mine" should be displayed

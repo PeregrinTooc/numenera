@@ -33,6 +33,11 @@ export class TabConflictDsl {
     await this.otherTab().history.editsHaveSettled();
   }
 
+  async changesNameInOtherTabAndClosesIt(name: string): Promise<void> {
+    await this.otherTab().character.changeBasicInfo("name", name);
+    await this.driver.closeOtherTab();
+  }
+
   async leavesPageKeptByBrowser(): Promise<void> {
     await this.driver.leaveIntoPageCache();
   }

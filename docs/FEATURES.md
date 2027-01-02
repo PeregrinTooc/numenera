@@ -439,6 +439,7 @@ How it works: [ARCHITECTURE.md](./ARCHITECTURE.md#several-characters)
     from. Undoing that edit returns to the old version
   - Multi-tab conflict detection ([tab-conflict.feature](../tests/e2e/features/tab-conflict.feature)):
     every edit not yet recorded in the history counts as a local change
+    - A change made just before its tab is closed is offered in the other tab as well
     - A page that comes back from the browser's back/forward cache shows the
       latest state; its own last edits are in the history
     - BroadcastChannel API for cross-tab communication

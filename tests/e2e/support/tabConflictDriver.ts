@@ -5,6 +5,8 @@ import { BASE_URL } from "./serverUrl.js";
 /** A second tab in the same browser, and what this tab says about its changes. */
 export interface TabConflictDriver {
   openOtherTab(): Promise<Page>;
+  /** Like a phone browser, this gives the page no `beforeunload`, only `pagehide`. */
+  closeOtherTab(): Promise<void>;
   /** From here on this page hears nothing from other tabs. */
   leaveIntoPageCache(): Promise<void>;
   /** Waits for the page to reload, which it does by itself. */
@@ -23,11 +25,21 @@ export class PlaywrightTabConflictDriver implements TabConflictDriver {
     return other;
   }
 
+  async closeOtherTab(): Promise<void> {
+    for (const other of this.otherPages()) await other.close();
+  }
+
+  private otherPages(): Page[] {
+    return this.page
+      .context()
+      .pages()
+      .filter((page) => page !== this.page);
+  }
+
   // Browsers under automation do not use the back/forward cache, so the page only gets the events
   // of entering and leaving it, and other tabs fall silent instead of this one going deaf.
   async leaveIntoPageCache(): Promise<void> {
-    for (const other of this.page.context().pages()) {
-      if (other === this.page) continue;
+    for (const other of this.otherPages()) {
       await other.evaluate(() => {
         window.BroadcastChannel.prototype.postMessage = () => {};
       });
