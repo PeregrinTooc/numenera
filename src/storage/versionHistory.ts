@@ -1,13 +1,28 @@
 import type { Character } from "@/types/character";
 import type { CharacterVersion } from "@/types/versionHistory";
 import { generateETag } from "@/utils/etag";
-import { DatabaseConnection, openDatabase, requireDatabase, runRequest } from "./idb.js";
+import {
+  DatabaseConnection,
+  openDatabase,
+  requestToPromise,
+  requireDatabase,
+  runRequest,
+} from "./idb.js";
 import { VERSION_HISTORY_DB_NAME } from "./storageConstants.js";
 
 const DEFAULT_DB_NAME = VERSION_HISTORY_DB_NAME;
 const STORE_NAME = "versions";
 const DB_VERSION = 1;
 const MAX_VERSIONS = 99;
+
+/**
+ * The stored versions, oldest first, in a transaction that keeps other tabs from writing.
+ * It ends as soon as anything but one of its own requests is awaited.
+ */
+interface OpenHistory {
+  store: IDBObjectStore;
+  versions: CharacterVersion[];
+}
 
 /**
  * Manages version history for characters using IndexedDB
@@ -44,64 +59,43 @@ export class VersionHistoryManager {
     return this.connection !== null;
   }
 
-  /**
-   * Automatically excludes portrait data and generates etag
-   */
   async saveVersion(
     character: Character,
     description: string,
     savedAt: number
   ): Promise<CharacterVersion> {
-    const { portrait: _portrait, ...characterWithoutPortrait } = character;
-    const clonedCharacter = JSON.parse(JSON.stringify(characterWithoutPortrait)) as Omit<
-      Character,
-      "portrait"
-    >;
+    const version = await createVersion(character, description, savedAt);
+    return append(await this.openForAppending(), version);
+  }
 
-    const etag = await generateETag(character);
-
-    // Versions are ordered by timestamp, so it must be unique and increasing
-    let timestamp = savedAt;
-    const existingVersions = await this.getAllVersionsInternal();
-    if (existingVersions.length > 0) {
-      const lastTimestamp = existingVersions[existingVersions.length - 1].timestamp;
-      if (timestamp <= lastTimestamp) {
-        timestamp = lastTimestamp + 1;
-      }
+  /**
+   * Save a version unless the latest one holds the same character. Tabs that start together
+   * recover the same change, and only the first may record it.
+   */
+  async saveVersionIfChanged(
+    character: Character,
+    description: string,
+    savedAt: number
+  ): Promise<void> {
+    const version = await createVersion(character, description, savedAt);
+    const history = await this.openForAppending();
+    if (latestOf(history.versions)?.etag !== version.etag) {
+      await append(history, version);
     }
-
-    const version: CharacterVersion = {
-      id: crypto.randomUUID(),
-      character: clonedCharacter,
-      timestamp,
-      description,
-      etag,
-    };
-
-    await this.saveToDb(version);
-
-    let versions = await this.getAllVersionsInternal();
-    while (versions.length > MAX_VERSIONS) {
-      await this.deleteVersion(versions[0].id);
-      versions = await this.getAllVersionsInternal();
-    }
-
-    return version;
   }
 
   async getAllVersions(): Promise<CharacterVersion[]> {
-    return this.getAllVersionsInternal();
+    return readVersions(await this.openStore("readonly"));
   }
 
-  private async getAllVersionsInternal(): Promise<CharacterVersion[]> {
-    const versions = await runRequest(
-      await this.requireDb(),
-      STORE_NAME,
-      "readonly",
-      (store) => store.index("timestamp").getAll() as IDBRequest<CharacterVersion[]>,
-      () => new Error("Failed to get all versions")
-    );
-    return versions || [];
+  private async openForAppending(): Promise<OpenHistory> {
+    const store = await this.openStore("readwrite");
+    return { store, versions: await readVersions(store) };
+  }
+
+  private async openStore(mode: IDBTransactionMode): Promise<IDBObjectStore> {
+    const db = await this.requireDb();
+    return db.transaction([STORE_NAME], mode).objectStore(STORE_NAME);
   }
 
   private requireDb(): Promise<IDBDatabase> {
@@ -169,18 +163,55 @@ export class VersionHistoryManager {
     );
   }
 
-  private async deleteVersion(id: string): Promise<void> {
-    await runRequest(
-      await this.requireDb(),
-      STORE_NAME,
-      "readwrite",
-      (store) => store.delete(id),
-      () => new Error("Failed to delete version")
-    );
-  }
-
   async close(): Promise<void> {
     await this.connection?.close();
     this.connection = null;
   }
+}
+
+/** Versions never hold the portrait: it would be stored again with each of them. */
+async function createVersion(
+  character: Character,
+  description: string,
+  timestamp: number
+): Promise<CharacterVersion> {
+  const { portrait: _portrait, ...characterWithoutPortrait } = character;
+  const clonedCharacter = JSON.parse(JSON.stringify(characterWithoutPortrait)) as Omit<
+    Character,
+    "portrait"
+  >;
+
+  return {
+    id: crypto.randomUUID(),
+    character: clonedCharacter,
+    timestamp,
+    description,
+    etag: await generateETag(character),
+  };
+}
+
+function readVersions(store: IDBObjectStore): Promise<CharacterVersion[]> {
+  return requestToPromise<CharacterVersion[]>(
+    store.index("timestamp").getAll(),
+    () => new Error("Failed to get all versions")
+  );
+}
+
+function latestOf(versions: CharacterVersion[]): CharacterVersion | undefined {
+  return versions[versions.length - 1];
+}
+
+/** Store the version as the latest and drop the oldest ones beyond the limit. */
+async function append(
+  { store, versions }: OpenHistory,
+  version: CharacterVersion
+): Promise<CharacterVersion> {
+  // Versions are ordered by timestamp, so it must be unique and increasing
+  const earliest = (latestOf(versions)?.timestamp ?? -Infinity) + 1;
+  const appended = { ...version, timestamp: Math.max(version.timestamp, earliest) };
+
+  const excess = Math.max(0, versions.length + 1 - MAX_VERSIONS);
+  versions.slice(0, excess).forEach(({ id }) => store.delete(id));
+  await requestToPromise(store.put(appended), () => new Error("Failed to save version"));
+  return appended;
 }

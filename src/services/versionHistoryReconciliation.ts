@@ -1,7 +1,6 @@
 import type { Character } from "@/types/character";
 import type { VersionHistoryManager } from "@/storage/versionHistory";
 import type { Clock } from "@/services/clock";
-import { generateETag } from "@/utils/etag";
 import { sanitizeCharacter } from "@/utils/characterSanitizer";
 import { describeCharacterChange } from "@/services/versionDescriptions";
 
@@ -17,8 +16,9 @@ import { describeCharacterChange } from "@/services/versionDescriptions";
  * boot recovers exactly what the unload dropped, on every browser — which is
  * why there is no unload flush of the version buffer at all.
  *
- * Safe to call on every app boot: a no-op when the stored character matches
- * the latest version. An empty history is left to the initial-state path.
+ * Safe to call on every app boot, also by several tabs at once: a no-op when
+ * the stored character matches the latest version. An empty history is left to
+ * the initial-state path.
  */
 export async function reconcileVersionHistory(
   versionHistory: VersionHistoryManager,
@@ -27,12 +27,12 @@ export async function reconcileVersionHistory(
 ): Promise<void> {
   const versions = await versionHistory.getAllVersions();
   const latest = versions[versions.length - 1];
-  if (!latest || latest.etag === (await generateETag(character))) {
+  if (!latest) {
     return;
   }
 
   const { character: previous } = sanitizeCharacter(latest.character);
-  await versionHistory.saveVersion(
+  await versionHistory.saveVersionIfChanged(
     character,
     describeCharacterChange(previous, character),
     clock.now()

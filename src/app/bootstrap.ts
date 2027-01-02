@@ -124,7 +124,7 @@ async function initVersionHistory(
   window.__versionHistoryService = historyService;
 
   if (versions.length === 0) {
-    await versionHistory.saveVersion(
+    await versionHistory.saveVersionIfChanged(
       initialCharacter,
       "versionHistory.changes.initialState",
       ctx.clock.now()
