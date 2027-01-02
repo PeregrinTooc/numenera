@@ -13,6 +13,13 @@ When("the app starts again and cannot read my characters", async function (this:
   await this.storageFailure.startsWithoutReading();
 });
 
+When(
+  "the app starts again in a browser that refuses a database",
+  async function (this: CustomWorld) {
+    await this.storageFailure.startsWithoutDatabase();
+  }
+);
+
 When("I follow the advice to reload", async function (this: CustomWorld) {
   await this.storageFailure.reloadsAsAdvised();
 });

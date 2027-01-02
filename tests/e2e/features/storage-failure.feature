@@ -59,3 +59,9 @@ Feature: Storage failure is reported
         And the app starts again and cannot read my characters
         When I follow the advice to reload
         Then my character sheet shows my name as "Test Hero"
+
+    Scenario: My character is kept where the browser refuses a database
+        Given the app starts again in a browser that refuses a database
+        And I change my name to "Test Hero"
+        When the app starts again in a browser that refuses a database
+        Then my character sheet shows my name as "Test Hero"

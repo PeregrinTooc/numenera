@@ -19,6 +19,13 @@ async function storeCharacter(character: Character): Promise<void> {
   storage.close();
 }
 
+/** As a browser can do where the user blocks site data: the call itself throws. */
+function refuseDatabases(): void {
+  vi.spyOn(indexedDB, "open").mockImplementation(() => {
+    throw new DOMException("refused", "SecurityError");
+  });
+}
+
 describe("storage startup", () => {
   beforeEach(() => {
     localStorage.clear();
@@ -55,6 +62,22 @@ describe("storage startup", () => {
 
     await expect(saveCharacterState(createTestCharacter({ name: "Example" }))).rejects.toThrow();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps the character in localStorage where the browser refuses to open a database", async () => {
+    refuseDatabases();
+
+    await (await startApp()).saveCharacterState(createTestCharacter({ name: "Fallback" }));
+    const afterwards = await (await startApp()).loadCharacterState();
+
+    expect(afterwards?.name).toBe("Fallback");
+  });
+
+  it("does not fall back either when the browser refuses to open the database that holds them", async () => {
+    await (await startApp()).saveCharacterState(createTestCharacter({ name: "Survivor" }));
+    refuseDatabases();
+
+    expect(await (await startApp()).canLoadCharacters()).toBe(false);
   });
 
   it("recreates a database that has no object store and keeps using it", async () => {
